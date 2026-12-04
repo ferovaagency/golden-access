@@ -1,7 +1,5 @@
-// Manual_Landing_Blog_SEO_Ferova_One, sec. 14: "Autores del blog" queda
-// explicitamente pendiente de confirmar. Este placeholder deja la
-// arquitectura (Person schema, biografia, enlace /autores/:slug) lista para
-// cuando existan autores reales -- reemplazar antes de publicar en serio.
+// Firma editorial del blog. Los articulos se firman como equipo hasta que se
+// confirmen autores individuales (Manual_Landing_Blog_SEO_Ferova_One, sec. 14).
 export interface Author {
   slug: string;
   name: string;
@@ -14,7 +12,7 @@ export const AUTHORS: Author[] = [
     slug: 'equipo-ferova',
     name: 'Equipo Ferova',
     role: 'Ferova Agency',
-    bio: 'Contenido editorial de Ferova Agency sobre gestión financiera, ventas y operación para pequeñas empresas. Perfil placeholder -- reemplazar con autores reales y su experiencia antes de publicar.',
+    bio: 'Contenido editorial de Ferova Agency sobre gestión financiera, ventas y operación para pequeñas empresas.',
   },
 ];
 

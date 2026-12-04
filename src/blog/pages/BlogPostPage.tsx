@@ -65,8 +65,6 @@ export default function BlogPostPage() {
             slug: post.meta.slug,
             publishedAt: post.meta.publishedAt,
             updatedAt: post.meta.updatedAt,
-            authorName: author?.name || 'Ferova Agency',
-            authorSlug: post.meta.authorSlug,
             image: post.meta.featuredImage,
           }),
           breadcrumbSchema([
@@ -98,7 +96,9 @@ export default function BlogPostPage() {
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#1f1b16] sm:text-4xl">{post.meta.title}</h1>
           <p className="mt-3 text-base text-[#57524a]">{post.meta.description}</p>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#8a8377]">
-            <span>{author?.name || 'Ferova Agency'}</span>
+            {author && (
+              <Link to={`/autores/${author.slug}`} className="hover:text-[var(--ferova-brand)]">{author.name}</Link>
+            )}
             <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {post.meta.publishedAt}</span>
             <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {readingMinutes} min de lectura</span>
           </div>
@@ -133,18 +133,6 @@ export default function BlogPostPage() {
             Empezar ahora
           </Link>
         </AnimatedCard>
-
-        {author && (
-          <div className="mt-10 flex items-start gap-3 rounded-[var(--ferova-radius-control)] border border-[var(--ferova-line)] bg-[var(--ferova-soft)] p-4">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--ferova-brand)] font-display text-sm font-bold text-white">
-              {author.name.charAt(0)}
-            </div>
-            <div>
-              <Link to={`/autores/${author.slug}`} className="font-display text-sm font-semibold text-[#1f1b16] hover:text-[var(--ferova-brand)]">{author.name}</Link>
-              <p className="mt-1 text-xs leading-5 text-[#8a8377]">{author.bio}</p>
-            </div>
-          </div>
-        )}
 
         {related.length > 0 && (
           <div className="mt-12">
