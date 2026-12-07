@@ -10,13 +10,14 @@ Ferova OS needs two **public** build variables in the browser to create its Supa
 | `SUPABASE_ANON_KEY` | Edge Functions | Validates the caller session |
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions | Privileged server-side reads and writes; never expose it to the client |
 | `LOVABLE_API_KEY` | AI Edge Functions | Lovable AI Gateway access |
-| `GOOGLE_CLIENT_ID` | Google OAuth setup | Google OAuth client identifier |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth setup | Google OAuth client secret; server only |
-| `GOOGLE_REDIRECT_URI` | Google OAuth setup | Registered OAuth callback URL |
 | `PAYPAL_PLAN_ID` | PayPal subscription validation | Server-side allow-list for the Billing Plan accepted by checkout and webhooks. Defaults to the current Ferova plan only for backward compatibility. |
 | `NOTION_CLIENT_ID` | Notion OAuth preparation | Notion OAuth client identifier |
 | `NOTION_CLIENT_SECRET` | Notion OAuth preparation | Notion OAuth client secret; server only |
 | `NOTION_REDIRECT_URI` | Notion OAuth preparation | Registered OAuth callback URL |
+
+## Google
+
+No code in this repo reads a Google key or OAuth client from environment variables. Google sign-in and the Sheets, Drive, Calendar and Gmail scopes go through Lovable Cloud auth (`lovable.auth.signInWithOAuth`). A Ferova-owned OAuth client would be configured in the Lovable Cloud auth settings, not in `.env`.
 
 ## Deployment checklist
 
@@ -25,7 +26,7 @@ Ferova OS needs two **public** build variables in the browser to create its Supa
 3. Apply migrations in `supabase/migrations/` to the intended project.
 4. Set the Edge Function secrets in the Supabase dashboard or CLI secret store.
 5. Deploy every Edge Function referenced by the frontend.
-6. Configure Google and Notion redirect URLs before exposing their connection screens.
+6. Configure Notion redirect URLs before exposing its connection screen (Google: see below).
 7. Verify RLS with two separate test users before production use.
 
 ## Scheduled work
