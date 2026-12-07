@@ -3,34 +3,36 @@ import { SeoHead } from '../../seo/SeoHead';
 import { breadcrumbSchema, softwareApplicationSchema } from '../../seo/StructuredData';
 import { FeaturePageLayout } from '../components/FeaturePageLayout';
 import { Reveal } from '../components/Reveal';
-
-const BLOCKS = [
-  { t: '09:00', label: 'Focus profundo — Cerrar propuesta Nova', tag: 'Energía alta' },
-  { t: '11:00', label: 'Llamada Mariana (CRM warm)', tag: 'Reunión' },
-  { t: '14:00', label: 'Admin ligera — Facturar octubre', tag: 'Energía baja' },
-];
+import { useTr } from '../../i18n/locale';
 
 export default function FeaturePlannerPage() {
+  const tr = useTr();
+  const BLOCKS = [
+    { t: '09:00', label: tr("Focus profundo — Cerrar propuesta Nova", "Deep focus — Close the Nova proposal"), tag: tr("Energía alta", "High energy") },
+    { t: '11:00', label: tr("Llamada Mariana (CRM warm)", "Call with Mariana (warm lead)"), tag: tr("Reunión", "Meeting") },
+    { t: '14:00', label: tr("Admin ligera — Facturar octubre", "Light admin — Invoice October"), tag: tr("Energía baja", "Low energy") },
+  ];
+
   return (
     <>
       <SeoHead
-        title="Planificación empresarial con IA"
-        description="Brain dump, priorización por energía y bloques protegidos: un planner que organiza tu día según cuándo realmente rendís, no solo según fechas límite."
+        title={tr("Planificación empresarial con IA", "AI business planning")}
+        description={tr("Brain dump, priorización por energía y bloques protegidos: un planner que organiza tu día según cuándo realmente rendís, no solo según fechas límite.", "Brain dump, energy-based prioritization and protected blocks: a planner that organizes your day around when you actually perform, not just around deadlines.")}
         path="/funciones/planner"
         jsonLd={[
           softwareApplicationSchema(),
-          breadcrumbSchema([{ name: 'Inicio', path: '/' }, { name: 'Producto', path: '/funciones' }, { name: 'Planner', path: '/funciones/planner' }]),
+          breadcrumbSchema([{ name: tr("Inicio", "Home"), path: '/' }, { name: tr("Producto", "Product"), path: '/funciones' }, { name: tr("Planner", "Planner"), path: '/funciones/planner' }]),
         ]}
       />
       <FeaturePageLayout
-        eyebrow="Planner"
-        title="Planificación empresarial con IA"
-        subtitle="Escribís lo que tenés en la cabeza. La IA lo clasifica, lo prioriza y lo distribuye en tu agenda respetando cuándo rendís mejor."
+        eyebrow={tr("Planner", "Planner")}
+        title={tr("Planificación empresarial con IA", "AI business planning")}
+        subtitle={tr("Escribís lo que tenés en la cabeza. La IA lo clasifica, lo prioriza y lo distribuye en tu agenda respetando cuándo rendís mejor.", "Write down what's on your mind. The AI sorts it, prioritizes it and places it in your calendar around the hours when you perform best.")}
         features={[
-          'Brain dump: sacá todo de la cabeza antes de priorizar',
-          'Bloques protegidos para trabajo de foco profundo',
-          'Reprogramación automática cuando algo se atrasa',
-          'Sincronización con Google Calendar',
+          tr("Brain dump: sacá todo de la cabeza antes de priorizar", "Brain dump: get everything out of your head before prioritizing"),
+          tr("Bloques protegidos para trabajo de foco profundo", "Protected blocks for deep-focus work"),
+          tr("Reprogramación automática cuando algo se atrasa", "Automatic rescheduling when something slips"),
+          tr("Sincronización con Google Calendar", "Google Calendar sync"),
         ]}
         demo={
           <div className="rounded-[var(--ferova-radius-card)] border border-[var(--ferova-line)] bg-[var(--ferova-surface)] p-4 shadow-[var(--ferova-shadow)]">
@@ -43,26 +45,25 @@ export default function FeaturePlannerPage() {
                 </div>
               ))}
               <div className="mt-2 rounded-[var(--ferova-radius-control)] p-3 text-xs" style={{ backgroundColor: 'var(--ferova-ai)' }}>
-                <span className="font-semibold text-[var(--ferova-gold)]">IA:</span>{' '}
-                <span className="text-[#1f1b16]">Detecté 2 tareas pendientes de ayer. ¿Las corro a mañana temprano?</span>
+                <span className="font-semibold text-[var(--ferova-gold)]">{tr("IA:", "AI:")}</span>{' '}
+                <span className="text-[#1f1b16]">{tr("Detecté 2 tareas pendientes de ayer. ¿Las corro a mañana temprano?", "I found 2 pending tasks from yesterday. Should I move them to early tomorrow?")}</span>
               </div>
             </div>
-            <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-[#a39a8a]">Datos de demostración</p>
+            <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-[#a39a8a]">{tr("Datos de demostración", "Demo data")}</p>
           </div>
         }
       >
         <section className="border-t border-[var(--ferova-line)] bg-[var(--ferova-soft)]">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <Reveal>
-              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">Planificar por fecha límite no es lo mismo que planificar por energía</h2>
+              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">{tr("Planificar por fecha límite no es lo mismo que planificar por energía", "Planning by deadline is not the same as planning by energy")}</h2>
               <p className="mt-3 text-[#57524a]">
-                Un calendario lleno de bloques no garantiza que el trabajo importante se haga bien. Ferova One organiza tu semana según tu energía
-                real, protegiendo el tiempo de foco profundo del resto de tus tareas.
+                {tr("Un calendario lleno de bloques no garantiza que el trabajo importante se haga bien. Ferova One organiza tu semana según tu energía real, protegiendo el tiempo de foco profundo del resto de tus tareas.", "A calendar packed with blocks doesn't guarantee the important work gets done well. Ferova One organizes your week around your real energy, protecting deep-focus time from the rest of your tasks.")}
               </p>
               <p className="mt-3 text-sm text-[#8a8377]">
-                Lee más en{' '}
+                {tr("Lee más en", "Read more in ")}{' '}
                 <Link to="/blog/organizar-semana-energia" className="font-medium text-[var(--ferova-brand)] underline">
-                  cómo organizar una semana según energía y prioridad
+                  {tr("cómo organizar una semana según energía y prioridad", "how to plan a week around energy and priority")}
                 </Link>
                 .
               </p>

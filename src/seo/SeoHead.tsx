@@ -39,7 +39,19 @@ function upsertLink(rel: string, href: string) {
   el.setAttribute("href", href);
 }
 
-/** Metadata shared by browser navigation and build-time static rendering. */
+/** URLs internas del JSON-LD (url/item/@id) apuntan a la versión del idioma. Organization no cambia. */
+function localizeJsonLd(value: unknown, key = ""): unknown {
+  if (Array.isArray(value)) return value.map((item) => localizeJsonLd(item, key));
+  if (value && typeof value === "object") {
+    if ((value as Record<string, unknown>)["@type"] === "Organization") return value;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeJsonLd(v, k)]));
+  }
+  if (typeof value === "string" && ["url", "item", "@id", "mainEntityOfPage"].includes(key) && value.startsWith(`${SITE_URL}/`)) {
+    return `${SITE_URL}${localizePath(value.slice(SITE_URL.length), "en")}`;
+  }
+  return value;
+}
+
 /** hreflang es/en + x-default (= español). null los quita (páginas noindex). */
 function setAlternates(esPath: string | null) {
   document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
@@ -60,12 +72,13 @@ export function SeoHead({
   ogImage,
   type = "website",
   noindex = false,
-  jsonLd,
+  jsonLd: esJsonLd,
 }: SeoHeadProps) {
   const collect = useContext(SeoCollector);
   // Las páginas pasan siempre la ruta en español; aquí se le antepone /en cuando toca.
   const locale = useLocale();
   const path = localizePath(esPath, locale);
+  const jsonLd = (locale === "en" && esJsonLd ? localizeJsonLd(esJsonLd) : esJsonLd) as SeoHeadProps["jsonLd"];
   collect?.({ title, description, path, ogImage, type, noindex, jsonLd });
   useEffect(() => {
     const fullTitle = `${title} | ${SITE_NAME}`;
