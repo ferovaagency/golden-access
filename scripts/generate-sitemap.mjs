@@ -96,13 +96,22 @@ const urls = [
   ...AUTHOR_SLUGS.map((slug) => ({ path: `/autores/${slug}` })),
 ];
 
+// Cada ruta existe en español (sin prefijo) y en inglés (/en). x-default = español.
+const enPath = (path) => (path === "/" ? "/en" : `/en${path}`);
+const alternates = (path) =>
+  [["es", path], ["en", enPath(path)], ["x-default", path]]
+    .map(([lang, p]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}${p}"/>`)
+    .join("");
+const entry = (u, path) =>
+  `  <url><loc>${SITE_URL}${path}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}${alternates(u.path)}</url>`;
+
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE_URL}${u.path}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}</url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.flatMap((u) => [entry(u, u.path), entry(u, enPath(u.path))]).join("\n")}
 </urlset>
 `;
 
 writeFileSync(join(ROOT, "public", "sitemap.xml"), xml);
 console.log(
-  `[generate-sitemap] public/sitemap.xml generado con ${urls.length} URLs (${posts.length} artículos publicados).`,
+  `[generate-sitemap] public/sitemap.xml generado con ${urls.length * 2} URLs (es + en) (${posts.length} artículos publicados).`,
 );

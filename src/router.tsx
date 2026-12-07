@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { LocaleContext, localeFromPath, useLocale } from "./i18n/locale";
 import { Loader2 } from "lucide-react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./components/NotFound";
@@ -58,6 +59,16 @@ function RouteFallback() {
   );
 }
 
+/** /app y /admin no tienen versión en inglés: desde /en se sale a la ruta real. */
+function SpanishOnly({ children }: { children: ReactNode }) {
+  const locale = useLocale();
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => {
+    if (locale === "en") window.location.replace(`${pathname}${search}${hash}`);
+  }, [locale, pathname, search, hash]);
+  return locale === "en" ? <RouteFallback /> : <>{children}</>;
+}
+
 export function AppRoutes() {
   if (import.meta.env.VITE_MAINTENANCE_MODE === "true") {
     return <MaintenancePage />;
@@ -90,9 +101,9 @@ export function AppRoutes() {
             <Route path="/subencargados" element={<Subencargados />} />
             <Route path="/seguridad" element={<Seguridad />} />
             <Route path="/novedades" element={<Novedades />} />
-            <Route path="/admin/*" element={<AdminCRMRoute />} />
+            <Route path="/admin/*" element={<SpanishOnly><AdminCRMRoute /></SpanishOnly>} />
             <Route path="/maintenance" element={<MaintenancePage />} />
-            <Route path="/app" element={<App />} />
+            <Route path="/app" element={<SpanishOnly><App /></SpanishOnly>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -102,9 +113,12 @@ export function AppRoutes() {
 }
 
 export default function Router() {
+  const locale = localeFromPath(window.location.pathname);
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <LocaleContext.Provider value={locale}>
+      <BrowserRouter basename={locale === "en" ? "/en" : undefined}>
+        <AppRoutes />
+      </BrowserRouter>
+    </LocaleContext.Provider>
   );
 }
