@@ -1,3 +1,7 @@
+import { useTr, useLocale } from '../../i18n/locale';
+import { AppLink, AppNotice } from '../../i18n/AppLink';
+import { localizeCategory } from '../../content/categories';
+import { localizeAuthor } from '../../content/authors';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
@@ -21,8 +25,10 @@ function slugify(text: string) {
 }
 
 export default function BlogPostPage() {
+  const tr = useTr();
+  const locale = useLocale();
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getPostBySlug(slug) : undefined;
+  const post = slug ? getPostBySlug(slug, locale) : undefined;
   const articleRef = useRef<HTMLDivElement>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
 
@@ -44,9 +50,11 @@ export default function BlogPostPage() {
 
   if (!post) return <Navigate to="/blog" replace />;
 
-  const author = getAuthor(post.meta.authorSlug);
-  const category = getCategory(post.meta.category);
-  const related = getRelatedPosts(post);
+  const baseAuthor = getAuthor(post.meta.authorSlug);
+  const author = baseAuthor && localizeAuthor(baseAuthor, locale);
+  const found = getCategory(post.meta.category);
+  const category = found && localizeCategory(found, locale);
+  const related = getRelatedPosts(post, locale);
   const readingMinutes = post.meta.readingMinutes || 6;
   const Content = post.Component;
 
@@ -70,7 +78,7 @@ export default function BlogPostPage() {
             image: post.meta.featuredImage,
           }),
           breadcrumbSchema([
-            { name: 'Inicio', path: '/' },
+            { name: tr("Inicio", "Home"), path: '/' },
             { name: 'Blog', path: '/blog' },
             ...(category ? [{ name: category.name, path: `/blog/categoria/${category.slug}` }] : []),
             { name: post.meta.title, path: `/blog/${post.meta.slug}` },
@@ -82,7 +90,7 @@ export default function BlogPostPage() {
       <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <Breadcrumb
           items={[
-            { label: 'Inicio', path: '/' },
+            { label: tr("Inicio", "Home"), path: '/' },
             { label: 'Blog', path: '/blog' },
             ...(category ? [{ label: category.name, path: `/blog/categoria/${category.slug}` }] : []),
             { label: post.meta.title },
@@ -100,13 +108,13 @@ export default function BlogPostPage() {
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#8a8377]">
             <span>{author?.name || 'Ferova Agency'}</span>
             <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {post.meta.publishedAt}</span>
-            <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {readingMinutes} min de lectura</span>
+            <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {readingMinutes}{tr(" min de lectura", " min read")}</span>
           </div>
         </header>
 
         {toc.length > 0 && (
-          <nav aria-label="Tabla de contenidos" className="mt-8 rounded-[var(--ferova-radius-control)] border border-[var(--ferova-line)] bg-[var(--ferova-soft)] p-4 lg:sticky lg:top-20">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#a39a8a]">En este artículo</p>
+          <nav aria-label={tr("Tabla de contenidos", "Table of contents")} className="mt-8 rounded-[var(--ferova-radius-control)] border border-[var(--ferova-line)] bg-[var(--ferova-soft)] p-4 lg:sticky lg:top-20">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#a39a8a]">{tr("En este artículo", "In this article")}</p>
             <ul className="mt-2 space-y-1 text-sm">
               {toc.map((item) => (
                 <li key={item.id} className={item.level === 3 ? 'pl-3' : ''}>
@@ -125,13 +133,14 @@ export default function BlogPostPage() {
 
         <AnimatedCard hoverable={false} className="mt-10 rounded-[var(--ferova-radius-card)] border border-[var(--ferova-line)] bg-[var(--ferova-surface)] p-6 text-center shadow-[var(--ferova-shadow)]">
           <p className="font-display text-lg font-semibold text-[#1f1b16]">{post.meta.cta.label}</p>
-          <Link
+          <AppLink
             to={post.meta.cta.href}
             onClick={() => trackEvent('blog_cta_click', { slug: post.meta.slug })}
             className="mt-3 inline-flex items-center gap-2 rounded-[var(--ferova-radius-pill)] bg-[var(--ferova-brand)] px-5 py-2.5 text-sm font-medium font-display text-white hover:bg-[var(--ferova-brand-2)]"
           >
-            Empezar ahora
-          </Link>
+            {tr("Empezar ahora", "Get started")}
+          </AppLink>
+          <AppNotice className="mt-3" />
         </AnimatedCard>
 
         {author && (
@@ -148,7 +157,7 @@ export default function BlogPostPage() {
 
         {related.length > 0 && (
           <div className="mt-12">
-            <p className="font-display text-lg font-semibold text-[#1f1b16]">Relacionados</p>
+            <p className="font-display text-lg font-semibold text-[#1f1b16]">{tr("Relacionados", "Related reading")}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {related.map((relatedPost) => (
                 <Link
