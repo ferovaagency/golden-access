@@ -38,7 +38,7 @@ interface Props {
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 
 const planNames: Record<string, string> = {
-  free: 'Gratis', medio: 'Medio', pro: 'Pro', basico: 'Básico', intermedio: 'Intermedio', full: 'Full',
+  free: 'Gratis', medio: 'Intermedio', pro: 'Full', basico: 'Básico', intermedio: 'Intermedio', full: 'Full',
   projects: 'Proyectos', finance: 'Finanzas', financiero: 'Finanzas', planner: 'Planner', crm: 'Ventas', crm_ventas: 'Ventas', completo: 'Todo incluido', custom: 'Personalizado',
 };
 
@@ -63,8 +63,8 @@ function PlanIncludes({ plan }: { plan: PlanId }) {
   if (nivel >= 3) return null;
   const actual = nivel === 0 ? FREE_PLAN_SUMMARY.incluye : medio.incluye;
   const siguiente = nivel === 0
-    ? { plan: 'medio' as const, texto: 'Con Medio sumas caja y bancos, cobros, impuestos (IVA y DIAN), presupuesto y Google.' }
-    : { plan: 'pro' as const, texto: `Con Pro sumas CRM, WhatsApp, reportes CEO y varias empresas. Pro trae 7 días de prueba.` };
+    ? { plan: 'medio' as const, texto: 'Con Intermedio sumas caja y bancos, cobros, impuestos (IVA y DIAN), presupuesto y Google.' }
+    : { plan: 'pro' as const, texto: `Con Full sumas CRM, WhatsApp, reportes CEO y varias empresas.` };
   return (
     <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-5 text-slate-300">
       <p className="font-semibold text-white">Tu plan incluye</p>

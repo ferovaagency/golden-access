@@ -10,12 +10,12 @@ export const HOME_FAQ = [
   {
     question: "¿Cuál es la diferencia entre los planes?",
     answer:
-      "Son acumulativos y crecen con tus clientes. Gratis (hasta 2 clientes activos) te muestra si ganas o pierdes con cada servicio. Medio (hasta 10, USD 20 al mes) suma finanzas completas, impuestos, rentabilidad por cliente y Google. Pro (ilimitado, USD 50 al mes) añade CRM, WhatsApp, varias empresas, reportes ejecutivos y equipo.",
+      "Son acumulativos y crecen con tus clientes. Gratis (hasta 2 clientes activos) te muestra si ganas o pierdes con cada servicio. Intermedio (hasta 10, USD 29 al mes) suma finanzas completas, impuestos, rentabilidad por cliente y Google. Full (ilimitado, USD 50 al mes) añade CRM, WhatsApp, varias empresas, reportes ejecutivos y equipo.",
   },
   {
     question: "¿Cómo funciona el plan Gratis?",
     answer:
-      "Creas tu cuenta sin registrar tarjeta y usas Ferova One con hasta 2 clientes activos, sin fecha de vencimiento. Cuando necesites más, subes a Medio o Pro desde Configuración → Plan y suscripción y sigues con todo lo que ya cargaste.",
+      "Creas tu cuenta sin registrar tarjeta y usas Ferova One con hasta 2 clientes activos, sin fecha de vencimiento. Cuando necesites más, subes a Intermedio o Full desde Configuración → Plan y suscripción y sigues con todo lo que ya cargaste.",
   },
   {
     question: "¿Puedo cambiar de plan?",

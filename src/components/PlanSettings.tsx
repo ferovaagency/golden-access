@@ -13,7 +13,7 @@ import { errMsg, useToast } from './ui/toast';
 // desde ahí, el checkout de Whop) y administrar el pago (portal de Whop).
 
 const NOMBRES: Record<string, string> = {
-  free: 'Gratis', medio: 'Medio', pro: 'Pro', basico: 'Básico', intermedio: 'Intermedio', full: 'Full',
+  free: 'Gratis', medio: 'Intermedio', pro: 'Full', basico: 'Básico', intermedio: 'Intermedio', full: 'Full',
   projects: 'Proyectos', finance: 'Finanzas', financiero: 'Finanzas', planner: 'Planner', crm: 'Ventas', crm_ventas: 'Ventas', completo: 'Todo incluido', custom: 'Personalizado',
 };
 

@@ -35,7 +35,7 @@ const steps = [
   {
     n: "01",
     title: "Elige tu plan.",
-    text: "Empieza con el plan Gratis, sin tarjeta. Sube a Medio o Pro cuando tu negocio lo pida.",
+    text: "Empieza con el plan Gratis, sin tarjeta. Sube a Intermedio o Full cuando tu negocio lo pida.",
   },
   {
     n: "02",

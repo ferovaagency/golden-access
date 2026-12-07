@@ -13,7 +13,7 @@ import { PLAN_PRICES_USD } from '../../lib/planService';
 
 const FAQ = [
   { q: '¿El plan Gratis tiene fecha de vencimiento?', a: 'No. Lo usas el tiempo que quieras, sin tarjeta, con hasta 2 clientes activos. Cuando necesitas más, subes de plan desde la app y no pierdes nada de lo que ya cargaste.' },
-  { q: '¿Qué pasa cuando tengo más clientes de los que permite mi plan?', a: 'La app te lo dice en el momento de activar el cliente que sobra y te muestra el plan que alcanza (3 clientes → Medio; 11 → Pro). Los clientes que ya tienes no se tocan.' },
+  { q: '¿Qué pasa cuando tengo más clientes de los que permite mi plan?', a: 'La app te lo dice en el momento de activar el cliente que sobra y te muestra el plan que alcanza (3 clientes → Intermedio; 11 → Full). Los clientes que ya tienes no se tocan.' },
   { q: '¿Puedo cambiar de plan después?', a: 'Sí, desde dentro de la app. Al pagar el plan nuevo, el anterior se cancela automáticamente.' },
   { q: '¿Qué pasa con mis datos si cancelo?', a: 'Se quedan guardados. Tu cuenta vuelve al plan Gratis y, si vuelves a un plan de pago, sigues exactamente donde ibas. Tus datos siguen siendo tuyos.' },
   { q: '¿Hay permanencia mínima?', a: 'No. Mensual o anual, cancelas cuando quieras, sin penalidades. El acceso se mantiene hasta el fin del periodo pagado.' },
@@ -25,8 +25,8 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-[var(--ferova-canvas)] text-[#1f1b16] font-sans">
       <SeoHead
-        title="Precios: plan Gratis para siempre, planes de pago desde USD 20"
-        description="Empieza gratis sin tarjeta. Medio a USD 20 y Pro a USD 50 al mes, con 30 % de ahorro en el plan anual. Sin permanencia."
+        title="Precios: plan Gratis para siempre, planes de pago desde USD 29"
+        description="Empieza gratis sin tarjeta. Intermedio a USD 29 y Full a USD 50 al mes, con 30 % de ahorro en el plan anual. Sin permanencia."
         path="/precios"
         jsonLd={[
           softwareApplicationSchema({ price: String(PLAN_PRICES_USD.medio.mensual), priceCurrency: 'USD' }),
@@ -38,7 +38,7 @@ export default function PricingPage() {
       <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
         <Reveal>
           <h1 className="font-display text-3xl font-bold text-[#1f1b16] sm:text-4xl">Empieza gratis. Paga cuando tu negocio lo pida.</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[#57524a]">Planes que crecen con tus clientes: hasta 2 gratis, hasta 10 en Medio o ilimitados en Pro. Sin tarjeta para empezar. Anual con 30 % de ahorro, sin permanencia.</p>
+          <p className="mx-auto mt-3 max-w-2xl text-[#57524a]">Planes que crecen con tus clientes: hasta 2 gratis, hasta 10 en Intermedio o ilimitados en Full. Sin tarjeta para empezar. Anual con 30 % de ahorro, sin permanencia.</p>
         </Reveal>
         <Reveal className="mt-10">
           <PlanPricingTable source="/precios" />

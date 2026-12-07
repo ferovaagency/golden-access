@@ -66,15 +66,15 @@ export function UpgradeNudge({ userId, plan, isTeam, enPrueba, activeTab, usage 
   const cercaDelTope = usage.limiteClientes !== null && usage.clientesActivos >= usage.limiteClientes - 1;
   const titulo = haciaPro ? '¿Vendes con equipo?' : 'Lleva el control completo';
   const texto = cercaDelTope
-    ? `Tienes ${usage.clientesActivos} de ${usage.limiteClientes} clientes activos. ${haciaPro ? 'Pro no tiene tope.' : 'Medio llega a 10.'}`
+    ? `Tienes ${usage.clientesActivos} de ${usage.limiteClientes} clientes activos. ${haciaPro ? 'Full no tiene tope.' : 'Intermedio llega a 10.'}`
     : haciaPro
-      ? 'Pro suma CRM, WhatsApp, reportes CEO y varias empresas. 7 días de prueba.'
-      : 'Medio suma caja, cobros, impuestos y presupuesto por USD 20 al mes.';
+      ? 'Full suma CRM, WhatsApp, reportes CEO y varias empresas.'
+      : 'Intermedio suma caja, cobros, impuestos y presupuesto por USD 29 al mes.';
 
   const verPlanes = () => {
     trackEvent('upgrade_nudge_click', { plan });
     snooze();
-    requestUpgrade({ motivo: haciaPro ? 'Pasa a Pro' : 'Pasa a Medio', planSugerido: haciaPro ? 'pro' : 'medio' });
+    requestUpgrade({ motivo: haciaPro ? 'Pasa a Full' : 'Pasa a Intermedio', planSugerido: haciaPro ? 'pro' : 'medio' });
   };
 
   return (

@@ -21,7 +21,7 @@ const details: Record<PaidTier, { description: string; features: string[] }> = {
     description: "Vende y crece con equipo: CRM, WhatsApp, varias empresas y reportes ejecutivos.",
     features: [
       "Clientes ilimitados",
-      "Todo lo incluido en Medio",
+      "Todo lo incluido en Intermedio",
       "CRM, pipeline y citas",
       "Marketing ROI, WhatsApp y Apollo",
       "Varias empresas y reportes CEO",
