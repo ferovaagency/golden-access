@@ -4,9 +4,9 @@
 // Modelo (nov 2026, cobro con Whop):
 //   free   → Gratis: saber si ganas o pierdes. Toda cuenta sin suscripción
 //            entra aquí, con topes de volumen.
-//   medio  → USD 20: controlar todo el negocio de una persona (finanzas
+//   medio  → Intermedio, USD 29: controlar todo el negocio de una persona (finanzas
 //            completas, impuestos, Google, rentabilidad por cliente).
-//   pro    → USD 50: vender y crecer con equipo (CRM, WhatsApp, Apollo, BI,
+//   pro    → Full, USD 50: vender y crecer con equipo (CRM, WhatsApp, Apollo, BI,
 //            varias empresas).
 // Los ids anteriores (basico / intermedio / full de oct 2026, y completo,
 // financiero, … de antes) siguen resolviendo para quien ya los tiene.
@@ -195,7 +195,7 @@ export function minimumPlanFor(target: { entitlement?: Entitlement; limit?: Limi
 // entorno (VITE_PLAN_PRICE_*) sin tocar código.
 // ---------------------------------------------------------------------------
 export const PLAN_PRICES_USD: Record<PaidTier, { mensual: number; anualTotal: number }> = {
-  medio: { mensual: 20, anualTotal: 168 },
+  medio: { mensual: 29, anualTotal: 243.6 },
   pro: { mensual: 50, anualTotal: 420 },
 };
 
@@ -251,14 +251,14 @@ export const FREE_PLAN_SUMMARY = {
 export function getPlanCatalog(): PlanCard[] {
   return [
     card('medio', {
-      nombre: 'Medio', etiqueta: 'Hasta 10 clientes activos', para: 'Para el freelancer que quiere controlar todo su negocio: caja, cobros, impuestos y cuánto le deja cada cliente.',
+      nombre: 'Intermedio', etiqueta: 'Hasta 10 clientes activos', para: 'Para el freelancer que quiere controlar todo su negocio: caja, cobros, impuestos y cuánto le deja cada cliente.',
       promesa: 'Sabes cuánto te deja cada cliente, cuánto cobrar y cuándo pagar impuestos.', destacado: true,
       incluye: ['Hasta 10 clientes activos', 'Todo lo del plan Gratis, sin topes de movimientos ni tareas', 'Caja y bancos, cuentas por cobrar y por pagar, presupuesto', 'Impuestos: IVA, alertas DIAN y UVT', 'Rentabilidad por cliente y por servicio', 'Proyectos ilimitados · Google Calendar y respaldo en Sheets', 'Asistente IA: 150 consultas al mes · Memoria del negocio', '2 usuarios'],
     }),
     card('pro', {
-      nombre: 'Pro', etiqueta: 'Clientes ilimitados', para: 'Para la pequeña agencia que vende, tiene equipo y maneja una o varias empresas.',
+      nombre: 'Full', etiqueta: 'Clientes ilimitados', para: 'Para la pequeña agencia que vende, tiene equipo y maneja una o varias empresas.',
       promesa: 'Vendes, cobras y ves todas tus empresas en un solo tablero.', destacado: false,
-      incluye: ['Clientes ilimitados', 'Todo lo del plan Medio', 'Ventas: CRM, pipeline y citas', 'Marketing ROI · WhatsApp, bot y Apollo', 'Reportes CEO, salud del negocio y metas de MRR', 'Varias empresas / holding', 'Asistente IA: 1.000 consultas al mes', '5 usuarios con permisos'],
+      incluye: ['Clientes ilimitados', 'Todo lo del plan Intermedio', 'Ventas: CRM, pipeline y citas', 'Marketing ROI · WhatsApp, bot y Apollo', 'Reportes CEO, salud del negocio y metas de MRR', 'Varias empresas / holding', 'Asistente IA: 1.000 consultas al mes', '5 usuarios con permisos'],
     }),
   ];
 }

@@ -94,8 +94,8 @@ assert.equal(getModules('intermedio', false).crm, true);
 
 const catalog = getPlanCatalog();
 assert.deepEqual(catalog.map((p) => p.id), ['medio', 'pro']);
-assert.deepEqual(catalog.map((p) => p.precioMensual), [20, 50]);
-assert.deepEqual(catalog.map((p) => p.precioAnualTotal), [168, 420]);
+assert.deepEqual(catalog.map((p) => p.precioMensual), [29, 50]);
+assert.deepEqual(catalog.map((p) => p.precioAnualTotal), [243.6, 420]);
 assert.ok(catalog.every((p) => p.ahorroAnualPct >= 28 && p.ahorroAnualPct <= 31), 'anual ≈ 30 % menos');
 assert.equal(catalog.filter((p) => p.destacado).length, 1);
 
