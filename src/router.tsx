@@ -52,7 +52,7 @@ function RouteFallback() {
       <div className="text-center space-y-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto" />
         <p className="text-xs font-semibold font-mono tracking-widest text-slate-500">
-          CARGANDO MÓDULO...
+          {typeof window !== "undefined" && localeFromPath(window.location.pathname) === "en" ? "LOADING..." : "CARGANDO MÓDULO..."}
         </p>
       </div>
     </div>
