@@ -1,15 +1,11 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { LegalSection as Section } from '../components/LegalSection';
+import { useLocale } from '../i18n/locale';
+import TerminosEn from './en/TerminosEn';
 import { SeoHead } from '../seo/SeoHead';
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="space-y-3">
-    <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-    <div className="space-y-3 text-sm leading-6 text-slate-700">{children}</div>
-  </section>
-);
-
 export default function Terminos() {
+  if (useLocale() === 'en') return <TerminosEn />;
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 sm:px-6">
       <SeoHead title="Términos y Condiciones" description="Términos y condiciones de uso de Ferova One." path="/terminos" />
