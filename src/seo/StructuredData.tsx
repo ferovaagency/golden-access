@@ -78,8 +78,6 @@ export function blogPostingSchema(post: {
   slug: string;
   publishedAt: string;
   updatedAt?: string;
-  authorName: string;
-  authorSlug: string;
   image?: string;
 }) {
   return {
@@ -90,11 +88,7 @@ export function blogPostingSchema(post: {
     url: `${SITE_URL}/blog/${post.slug}`,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
-    author: {
-      "@type": "Person",
-      name: post.authorName,
-      url: `${SITE_URL}/autores/${post.authorSlug}`,
-    },
+    author: { "@type": "Organization", name: "Ferova" },
     publisher: { "@type": "Organization", name: "Ferova Agency" },
     ...(post.image ? { image: post.image } : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/blog/${post.slug}` },
