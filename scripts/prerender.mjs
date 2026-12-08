@@ -48,7 +48,7 @@ for (const route of routes) {
   const isEn = route === "/en" || route.startsWith("/en/");
   const esRoute = isEn ? route.slice(3) || "/" : route;
   const enRoute = esRoute === "/" ? "/en" : `/en${esRoute}`;
-  const alternates = seo.noindex
+  const alternates = seo.noindex || !routes.includes(enRoute)
     ? ""
     : [["es", esRoute], ["en", enRoute], ["x-default", esRoute]]
         .map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${escape(origin + p)}" />`)
