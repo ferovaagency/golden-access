@@ -25,5 +25,7 @@ export const mdxComponents = {
   thead: (props: ComponentProps<'thead'>) => <thead className="bg-[var(--ferova-soft)]" {...props} />,
   th: (props: ComponentProps<'th'>) => <th className="border-b border-[var(--ferova-line)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[#57524a]" {...props} />,
   td: (props: ComponentProps<'td'>) => <td className="border-b border-[var(--ferova-line)] px-3 py-2 text-[#3a352e]" {...props} />,
+  // Formulas en bloque: parten linea en movil en vez de ensanchar la pagina.
+  pre: (props: ComponentProps<'pre'>) => <pre className="mt-6 whitespace-pre-wrap break-words rounded-lg bg-[var(--ferova-soft)] p-4 [&>code]:bg-transparent [&>code]:p-0" {...props} />,
   code: (props: ComponentProps<'code'>) => <code className="rounded bg-[var(--ferova-soft)] px-1.5 py-0.5 font-mono text-[13px] text-[#1f1b16]" {...props} />,
 };
