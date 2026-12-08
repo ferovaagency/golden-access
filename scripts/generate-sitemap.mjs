@@ -97,8 +97,11 @@ const urls = [
 ];
 
 // Cada ruta existe en español (sin prefijo) y en inglés (/en). x-default = español.
+// Sin traducción: solo URL en español (misma lista que ES_ONLY_PATHS en src/i18n/locale.ts).
+const ES_ONLY = new Set(["/reembolsos", "/subencargados", "/seguridad", "/novedades"]);
 const enPath = (path) => (path === "/" ? "/en" : `/en${path}`);
 const alternates = (path) =>
+  ES_ONLY.has(path) ? "" :
   [["es", path], ["en", enPath(path)], ["x-default", path]]
     .map(([lang, p]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}${p}"/>`)
     .join("");
@@ -107,7 +110,7 @@ const entry = (u, path) =>
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.flatMap((u) => [entry(u, u.path), entry(u, enPath(u.path))]).join("\n")}
+${urls.flatMap((u) => ES_ONLY.has(u.path) ? [entry(u, u.path)] : [entry(u, u.path), entry(u, enPath(u.path))]).join("\n")}
 </urlset>
 `;
 
