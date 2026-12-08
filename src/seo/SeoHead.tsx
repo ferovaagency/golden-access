@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect } from "react";
-import { localizePath, useLocale } from "../i18n/locale";
+import { ES_ONLY_PATHS, localizePath, useLocale } from "../i18n/locale";
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "./config";
 
 export interface SeoHeadProps {
@@ -94,7 +94,7 @@ export function SeoHead({
       noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
     );
     upsertLink("canonical", canonicalUrl);
-    setAlternates(noindex ? null : esPath);
+    setAlternates(noindex || ES_ONLY_PATHS.includes(esPath) ? null : esPath);
 
     upsertMeta("property", "og:type", type);
     upsertMeta("property", "og:site_name", SITE_NAME);
