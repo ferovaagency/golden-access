@@ -2519,9 +2519,9 @@ export default function AdminCRM({ user, embedded = false, tab: controlledTab, o
                               <option value="planner">Planner</option>
                               <option value="crm">Ventas / CRM</option>
                               <option value="free">Gratis</option>
-                              <option value="basico">Básico</option>
-                              <option value="intermedio">Intermedio</option>
-                              <option value="full">Full</option>
+                              <option value="medio">Intermedio</option>
+                              <option value="pro">Full</option>
+                              <option value="full">Full (anterior)</option>
                               <option value="completo">Completo (legado)</option>
                               <option value="custom">Personalizado</option>
                             </select>
@@ -2597,9 +2597,9 @@ export default function AdminCRM({ user, embedded = false, tab: controlledTab, o
                       <option value="planner">Planner</option>
                       <option value="crm">Ventas / CRM</option>
                       <option value="free">Gratis</option>
-                      <option value="basico">Básico</option>
-                      <option value="intermedio">Intermedio</option>
-                      <option value="full">Full</option>
+                      <option value="medio">Intermedio</option>
+                      <option value="pro">Full</option>
+                      <option value="full">Full (anterior)</option>
                       <option value="completo">Completo (legado)</option>
                       <option value="custom">Personalizado</option>
                     </select>

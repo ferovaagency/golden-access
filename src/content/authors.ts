@@ -16,6 +16,17 @@ export const AUTHORS: Author[] = [
   },
 ];
 
+const AUTHORS_EN: Record<string, Partial<Author>> = {
+  'equipo-ferova': {
+    name: 'Ferova Team',
+    bio: 'Editorial content from Ferova Agency on financial management, sales and operations for small businesses.',
+  },
+};
+
+export function localizeAuthor(author: Author, locale: 'es' | 'en'): Author {
+  return locale === 'en' ? { ...author, ...AUTHORS_EN[author.slug] } : author;
+}
+
 export function getAuthor(slug: string): Author | undefined {
   return AUTHORS.find((author) => author.slug === slug);
 }

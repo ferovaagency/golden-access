@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect } from "react";
+import { ES_ONLY_PATHS, localizePath, useLocale } from "../i18n/locale";
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "./config";
 
 export interface SeoHeadProps {
@@ -38,24 +39,53 @@ function upsertLink(rel: string, href: string) {
   el.setAttribute("href", href);
 }
 
-/** Metadata shared by browser navigation and build-time static rendering. */
+/** URLs internas del JSON-LD (url/item/@id) apuntan a la versión del idioma. Organization no cambia. */
+function localizeJsonLd(value: unknown, key = ""): unknown {
+  if (Array.isArray(value)) return value.map((item) => localizeJsonLd(item, key));
+  if (value && typeof value === "object") {
+    if ((value as Record<string, unknown>)["@type"] === "Organization") return value;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeJsonLd(v, k)]));
+  }
+  if (typeof value === "string" && ["url", "item", "@id", "mainEntityOfPage"].includes(key) && value.startsWith(`${SITE_URL}/`)) {
+    return `${SITE_URL}${localizePath(value.slice(SITE_URL.length), "en")}`;
+  }
+  return value;
+}
+
+/** hreflang es/en + x-default (= español). null los quita (páginas noindex). */
+function setAlternates(esPath: string | null) {
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+  if (esPath === null) return;
+  for (const [hreflang, locale] of [["es", "es"], ["en", "en"], ["x-default", "es"]] as const) {
+    const el = document.createElement("link");
+    el.rel = "alternate";
+    el.hreflang = hreflang;
+    el.href = `${SITE_URL}${localizePath(esPath, locale)}`;
+    document.head.appendChild(el);
+  }
+}
+
 export function SeoHead({
   title,
   description,
-  path,
+  path: esPath,
   ogImage,
   type = "website",
   noindex = false,
-  jsonLd,
+  jsonLd: esJsonLd,
 }: SeoHeadProps) {
   const collect = useContext(SeoCollector);
+  // Las páginas pasan siempre la ruta en español; aquí se le antepone /en cuando toca.
+  const locale = useLocale();
+  const path = localizePath(esPath, locale);
+  const jsonLd = (locale === "en" && esJsonLd ? localizeJsonLd(esJsonLd) : esJsonLd) as SeoHeadProps["jsonLd"];
   collect?.({ title, description, path, ogImage, type, noindex, jsonLd });
   useEffect(() => {
     const fullTitle = `${title} | ${SITE_NAME}`;
     const canonicalUrl = `${SITE_URL}${path}`;
     const image = ogImage || DEFAULT_OG_IMAGE;
 
-    document.documentElement.lang = "es-CO";
+    document.documentElement.lang = locale === "en" ? "en" : "es-CO";
     document.title = fullTitle;
     upsertMeta("name", "description", description);
     upsertMeta(
@@ -64,6 +94,7 @@ export function SeoHead({
       noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
     );
     upsertLink("canonical", canonicalUrl);
+    setAlternates(noindex || ES_ONLY_PATHS.includes(esPath) ? null : esPath);
 
     upsertMeta("property", "og:type", type);
     upsertMeta("property", "og:site_name", SITE_NAME);
@@ -85,7 +116,7 @@ export function SeoHead({
       script.textContent = JSON.stringify(jsonLd);
       document.head.appendChild(script);
     }
-  }, [title, description, path, ogImage, type, noindex, jsonLd]);
+  }, [title, description, path, esPath, locale, ogImage, type, noindex, jsonLd]);
 
   return null;
 }

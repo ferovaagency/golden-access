@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
               used,
               max: limit,
               plan,
-              message: `Tu plan ${plan === "free" ? "Gratis" : "Básico"} incluye ${limit} consultas al asistente por mes y ya usaste ${used}.`,
+              message: `Tu plan ${plan === "free" ? "Gratis" : "de pago"} incluye ${limit} consultas al asistente por mes y ya usaste ${used}.`,
             }), { status: 402, headers: { ...assistantCorsHeaders, "Content-Type": "application/json" } });
           }
         }

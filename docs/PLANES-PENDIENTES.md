@@ -15,7 +15,7 @@ la landing no puede publicar precios nuevos mientras el checkout cobre 19/29/99.
 4. **Basic 19**: retirar el plan en Whop/Paddle. En el código solo queda como alias de lectura para usuarios antiguos (`basico`).
 5. **Filas en base** con `estado = 'trial'` o plan `basico`: decidir a qué plan pasan (migración, no creada).
 6. **Pasarela**: confirmar si es Whop o Paddle. El código usa Whop; los textos legales (`routes/Privacidad`, `Reembolsos`, `Subencargados`, `en/PrivacidadEn`) todavía mencionan Paddle.
-7. **Tope de Gratis solo en la app**: falta forzarlo en servidor (RLS o edge functions). Hoy se valida en cliente (`assertWithinLimit`).
+7. **Tope de Gratis en servidor**: resuelto en `20261209060000_plan_gratis_tope_clientes.sql` (trigger de 3 clientes activos en `finance_clientes`). Falta forzar el tope en otras tablas si se agregan.
 8. **Landing**: no publicar los precios nuevos hasta cerrar 1–3.
 
 ## Conflicto de datos

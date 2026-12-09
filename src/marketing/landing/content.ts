@@ -43,3 +43,56 @@ export const HOME_FAQ = [
       "Si cancelas, tu cuenta vuelve al plan Gratis y los datos permanecen guardados. Puedes descargarlos o pedir la eliminación de tu cuenta desde la app; las condiciones están en la Política de Privacidad.",
   },
 ];
+
+const HOME_FAQ_EN: typeof HOME_FAQ = [
+  {
+    question: "Who is Ferova One designed for?",
+    answer:
+      "Freelancers and independent professionals who sell services and need to organize projects, control their finances and understand how profitable their work is. It also fits small agencies with a team and several companies (Pro plan).",
+  },
+  {
+    question: "What is the difference between the plans?",
+    answer:
+      "They build on each other and grow with your client list. Free (up to 2 active clients) shows whether you make or lose money on each service. Medio (up to 10, USD 20 a month) adds full finances, taxes, per-client profitability and Google. Pro (unlimited, USD 50 a month) adds CRM, WhatsApp, multiple companies, executive reports and your team.",
+  },
+  {
+    question: "How does the Free plan work?",
+    answer:
+      "You create your account without a card and use Ferova One with up to 2 active clients, with no expiry date. When you need more, you upgrade to Medio or Pro from the plan and subscription settings and keep everything you already added.",
+  },
+  {
+    question: "Can I change plans?",
+    answer:
+      "Yes, from inside the app. When you pay for the new plan, the previous one is cancelled automatically.",
+  },
+  {
+    question: "Is there an annual plan?",
+    answer:
+      "Yes. Annual billing is 30% cheaper than paying monthly and is charged once a year.",
+  },
+  {
+    question: "Does the platform include AI?",
+    answer:
+      "Yes, on every plan: the assistant answers using your real data and Smart Planner prioritizes your tasks. Free includes 10 assistant queries a month, Medio 150 and Pro 1,000. AI helps you decide: check its figures before acting.",
+  },
+  {
+    question: "Can I cancel my subscription?",
+    answer:
+      "Any time, from the plan and subscription settings (billing opens in Whop). There is no lock-in: you keep access until the end of the paid period and then your account returns to the Free plan.",
+  },
+  {
+    question: "What happens to my data if I stop?",
+    answer:
+      "If you cancel, your account returns to the Free plan and your data stays saved. You can download it or request deletion of your account from the app; the terms are in the Privacy Policy.",
+  },
+];
+
+export function getHomeContent(locale: "es" | "en") {
+  return locale === "en"
+    ? {
+        title: "Stop guessing what to charge",
+        description: "Ferova One helps freelancers and independent professionals know their costs, organize projects and set profitable rates. Start free, no card needed.",
+        faq: HOME_FAQ_EN,
+      }
+    : { title: HOME_TITLE, description: HOME_DESCRIPTION, faq: HOME_FAQ };
+}

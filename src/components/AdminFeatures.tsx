@@ -121,7 +121,7 @@ export default function AdminFeatures() {
                       <option value="">Todos los planes</option>
                       <option value="medio">Intermedio o superior</option>
                       <option value="pro">Solo Full</option>
-                      {f.plan_minimo && ['basico', 'intermedio', 'full'].includes(f.plan_minimo) && <option value={f.plan_minimo}>{f.plan_minimo === 'basico' ? 'Básico (anterior)' : f.plan_minimo === 'intermedio' ? 'Intermedio (anterior)' : 'Full (anterior)'}</option>}
+                      {f.plan_minimo && ['basico', 'intermedio', 'full'].includes(f.plan_minimo) && <option value={f.plan_minimo}>{f.plan_minimo === 'basico' ? 'Intermedio (anterior)' : f.plan_minimo === 'intermedio' ? 'Intermedio (anterior)' : 'Full (anterior)'}</option>}
                     </select>
                   </label>
                 </div>
