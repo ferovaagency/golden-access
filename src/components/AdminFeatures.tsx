@@ -119,8 +119,8 @@ export default function AdminFeatures() {
                   <label className="text-[11px] text-slate-500">Plan mínimo al publicar
                     <select value={f.plan_minimo ?? ''} disabled={busy === f.key} onChange={(e) => setPlan(f, (e.target.value || null) as Flag['plan_minimo'])} className="ml-2 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-800">
                       <option value="">Todos los planes</option>
-                      <option value="medio">Medio o superior</option>
-                      <option value="pro">Solo Pro</option>
+                      <option value="medio">Intermedio o superior</option>
+                      <option value="pro">Solo Full</option>
                       {f.plan_minimo && ['basico', 'intermedio', 'full'].includes(f.plan_minimo) && <option value={f.plan_minimo}>{f.plan_minimo === 'basico' ? 'Básico (anterior)' : f.plan_minimo === 'intermedio' ? 'Intermedio (anterior)' : 'Full (anterior)'}</option>}
                     </select>
                   </label>

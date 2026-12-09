@@ -31,7 +31,7 @@ export function UpgradeNudge({ userId, plan, isTeam, enPrueba, activeTab, usage 
   userId: string;
   plan: PlanId;
   isTeam: boolean;
-  enPrueba: boolean;
+  enPrueba?: boolean;
   activeTab: string;
   usage: NudgeUsage;
 }) {

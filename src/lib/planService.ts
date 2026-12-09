@@ -68,12 +68,12 @@ export interface ModuleFlags {
 export type ModuleOverrides = Partial<Record<Entitlement, boolean>>;
 
 const PLAN_ENTITLEMENTS: Record<PlanId, readonly Entitlement[]> = {
-  // Gratis: planner + finanzas básicas (movimientos, rentabilidad) + proyectos + IA, todo con tope.
-  free: ['core_projects', 'finance', 'planner', 'ai_assistant'],
-  medio: ['core_projects', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets'],
+  // Gratis (0 USD): solo CRM y Proyectos, con tope de 3 clientes / 3 proyectos.
+  free: ['core_projects', 'crm'],
+  medio: ['core_projects', 'crm', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets'],
   pro: ['core_projects', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets', 'crm', 'marketing_roi', 'advanced_analytics', 'team_management'],
   // Planes de oct 2026 (ya no se venden).
-  basico: ['core_projects', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets'],
+  basico: ['core_projects', 'crm', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets'],
   intermedio: ['core_projects', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets', 'crm', 'marketing_roi'],
   full: ['core_projects', 'finance', 'finance_advanced', 'planner', 'ai_assistant', 'google_calendar', 'google_sheets', 'crm', 'marketing_roi', 'advanced_analytics', 'team_management'],
   // Legado: quien ya pagaba finanzas conserva todo lo de finanzas.
@@ -150,8 +150,9 @@ export interface PlanLimits {
 const UNLIMITED: PlanLimits = { tareas_semana: null, movimientos_mes: null, proyectos_activos: null, consultas_ia_mes: null, miembros: null };
 
 const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  // `proyectos_activos` cuenta clientes activos (ver financeService).
-  free: { tareas_semana: 15, movimientos_mes: 30, proyectos_activos: 2, consultas_ia_mes: 10, miembros: 1 },
+  // `proyectos_activos` cuenta clientes activos (ver financeService). En la app un proyecto es un cliente
+  // (finance_clientes): el tope unico de 3 cubre "3 clientes y 3 proyectos" del plan Gratis.
+  free: { tareas_semana: 0, movimientos_mes: 0, proyectos_activos: 3, consultas_ia_mes: 0, miembros: 1 },
   medio: { tareas_semana: null, movimientos_mes: null, proyectos_activos: 10, consultas_ia_mes: 150, miembros: 2 },
   pro: { tareas_semana: null, movimientos_mes: null, proyectos_activos: null, consultas_ia_mes: 1000, miembros: 5 },
   // Planes de oct 2026: conservan sus topes.
@@ -243,9 +244,9 @@ function card(id: PaidTier, base: Omit<PlanCard, 'id' | 'precioMensual' | 'preci
 /** Lo que incluye el plan Gratis (no se cobra, así que no es una PlanCard). */
 export const FREE_PLAN_SUMMARY = {
   nombre: 'Gratis',
-  etiqueta: 'Hasta 2 clientes activos',
-  promesa: 'Sabes si con cada servicio ganas o pierdes.',
-  incluye: ['Hasta 2 clientes activos y servicios ilimitados', 'Ingresos, pagos y costos: 30 movimientos al mes', 'Rentabilidad y punto de equilibrio por servicio', '1 proyecto con horas y temporizador', 'Planner: 15 tareas por semana', 'Asistente IA: 10 consultas al mes'],
+  etiqueta: 'Hasta 3 clientes y 3 proyectos',
+  promesa: 'Ordena tus clientes y tus proyectos sin pagar nada.',
+  incluye: ['Hasta 3 clientes y 3 proyectos', 'CRM: contactos y seguimiento de ventas', 'Proyectos con horas y temporizador', 'Sin tarjeta y sin vencimiento'],
 } as const;
 
 export function getPlanCatalog(): PlanCard[] {
@@ -253,7 +254,7 @@ export function getPlanCatalog(): PlanCard[] {
     card('medio', {
       nombre: 'Intermedio', etiqueta: 'Hasta 10 clientes activos', para: 'Para el freelancer que quiere controlar todo su negocio: caja, cobros, impuestos y cuánto le deja cada cliente.',
       promesa: 'Sabes cuánto te deja cada cliente, cuánto cobrar y cuándo pagar impuestos.', destacado: true,
-      incluye: ['Hasta 10 clientes activos', 'Todo lo del plan Gratis, sin topes de movimientos ni tareas', 'Caja y bancos, cuentas por cobrar y por pagar, presupuesto', 'Impuestos: IVA, alertas DIAN y UVT', 'Rentabilidad por cliente y por servicio', 'Proyectos ilimitados · Google Calendar y respaldo en Sheets', 'Asistente IA: 150 consultas al mes · Memoria del negocio', '2 usuarios'],
+      incluye: ['Hasta 10 clientes activos', 'Todo lo del plan Gratis (CRM y Proyectos) sin tope de 3 clientes', 'Caja y bancos, cuentas por cobrar y por pagar, presupuesto', 'Impuestos: IVA, alertas DIAN y UVT', 'Rentabilidad por cliente y por servicio', 'Proyectos ilimitados · Google Calendar y respaldo en Sheets', 'Asistente IA: 150 consultas al mes · Memoria del negocio', '2 usuarios'],
     }),
     card('pro', {
       nombre: 'Full', etiqueta: 'Clientes ilimitados', para: 'Para la pequeña agencia que vende, tiene equipo y maneja una o varias empresas.',

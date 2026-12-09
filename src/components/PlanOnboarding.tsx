@@ -63,8 +63,8 @@ function PlanIncludes({ plan }: { plan: PlanId }) {
   if (nivel >= 3) return null;
   const actual = nivel === 0 ? FREE_PLAN_SUMMARY.incluye : medio.incluye;
   const siguiente = nivel === 0
-    ? { plan: 'medio' as const, texto: 'Con Intermedio sumas caja y bancos, cobros, impuestos (IVA y DIAN), presupuesto y Google.' }
-    : { plan: 'pro' as const, texto: `Con Full sumas CRM, WhatsApp, reportes CEO y varias empresas.` };
+    ? { plan: 'medio' as const, texto: 'Con Intermedio sumas caja y bancos, cobros, impuestos (IVA y DIAN), presupuesto, Google y proyectos sin tope de 3.' }
+    : { plan: 'pro' as const, texto: `Con Full sumas WhatsApp, Marketing ROI, reportes CEO y varias empresas.` };
   return (
     <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-5 text-slate-300">
       <p className="font-semibold text-white">Tu plan incluye</p>

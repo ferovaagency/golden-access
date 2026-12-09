@@ -17,7 +17,7 @@ export const WHOP_ENVIRONMENT: 'production' | 'sandbox' = env.VITE_WHOP_ENV?.tri
 // Valores por defecto: Lovable no deja configurar variables VITE_, así que los
 // ids de producción quedan aquí. Una variable de entorno los reemplaza.
 const DEFAULT_PLAN_IDS: Record<PaidTier, Record<Periodo, string>> = {
-  medio: { mensual: 'plan_ZwMC0nr2KEB5k', anual: 'plan_DJKe5WnNDnwIc' },
+  medio: { mensual: '', anual: '' }, // PENDIENTE: crear plan Whop Intermedio 29 USD/mes y 243,60 USD/año (ver docs/PLANES-PENDIENTES.md)
   pro: { mensual: 'plan_L9onuXf7jYIwA', anual: 'plan_9YW1e0bbUIXJU' },
 };
 

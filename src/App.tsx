@@ -24,7 +24,6 @@ import { useToast, errMsg } from './components/ui/toast';
 import { LoadingState } from './components/ui/AsyncState';
 import AuthScreen from './components/AuthScreen';
 import UpgradeModal from './components/UpgradeModal';
-import TrialBanner from './components/billing/TrialBanner';
 import UpgradeNudge from './components/billing/UpgradeNudge';
 import WhopCheckoutModal from './components/billing/WhopCheckoutModal';
 import { openBillingPortal } from './lib/billingActions';
@@ -329,10 +328,17 @@ function AppInner() {
   }, [activeWorkspace, workspaceResolved, activeTab]);
   useEffect(() => {
     if (!appData) return;
+    // Plan Gratis (Proyectos + CRM, sin Finanzas): conserva Proyectos, Horas,
+    // Clientes y Servicios; todo lo demás cae en Proyectos.
+    const GRATIS_TABS = ['proyectos', 'horas', 'clientes', 'servicios'];
     if (!modules.financiero && FINANCIERO_TAB_IDS.includes(activeTab)) {
-      setActiveTab(modules.crm_ventas ? 'ventas-crm' : activeTab);
+      if (modules.core_projects) {
+        if (!GRATIS_TABS.includes(activeTab)) setActiveTab('proyectos');
+      } else {
+        setActiveTab(modules.crm_ventas ? 'ventas-crm' : activeTab);
+      }
     }
-  }, [appData, modules.financiero, modules.crm_ventas, activeTab]);
+  }, [appData, modules.financiero, modules.core_projects, modules.crm_ventas, activeTab]);
 
   // Load finance data from Supabase (source of truth) on login / refresh
   const bootstrapFinanceData = async (userId: string) => {
@@ -691,7 +697,7 @@ function AppInner() {
   // ocultaron (código intacto en AdminCRM por si se reactivan).
   const CRM_GROWTH_TABS = modules.crm_ventas ? [
     { id: 'crm-citas', label: 'Citas', hint: 'Diagnósticos y Calendar' },
-    { id: 'crm-bot', label: 'Bot WhatsApp', hint: 'Conocimiento y estado' },
+    ...(modules.marketing_roi ? [{ id: 'crm-bot', label: 'Bot WhatsApp', hint: 'Conocimiento y estado' }] : []),
   ] : [];
 
   // Módulos bloqueados por plan: se muestran en el menú con candado y, al
@@ -719,7 +725,7 @@ function AppInner() {
   /** Entrada normal si el plan la trae; si no, con candado y el plan que la desbloquea. */
   const gatedItem = (id: string, label: string, hint?: string): NavigationItem => {
     const lock = LOCKED_TABS[id];
-    if (lock && !modules[lock.entitlement]) return lockedItem(id, label, minimumPlanFor({ entitlement: lock.entitlement }) === 'pro' ? 'Pro' : 'Medio');
+    if (lock && !modules[lock.entitlement]) return lockedItem(id, label, minimumPlanFor({ entitlement: lock.entitlement }) === 'pro' ? 'Full' : 'Intermedio');
     return { id, label, hint: hint ?? '' };
   };
   const handleNavigate = (requested: string) => {
@@ -784,13 +790,13 @@ function AppInner() {
         modules.crm_ventas ? { id: 'ventas-crm', label: 'Oportunidades' } : { id: 'ventas-crm', label: '🔒 Oportunidades', locked: true },
         ...(modules.crm_ventas ? [{ id: 'crm-citas', label: 'Citas' }] : []),
       ] },
-      ...(modules.marketing_roi ? [{ id: 'marketingRoi', label: 'Marketing ROI', hint: 'Campañas y calculadora' }] : [lockedItem('marketingRoi', 'Marketing ROI', 'Pro')]),
+      ...(modules.marketing_roi ? [{ id: 'marketingRoi', label: 'Marketing ROI', hint: 'Campañas y calculadora' }] : [lockedItem('marketingRoi', 'Marketing ROI', 'Full')]),
     ] },
     { id: 'settings', label: 'Configuración', icon: Settings, items: [
       ...(modules.financiero ? [{ id: 'ajustes', label: 'Negocio y equipo', hint: 'Datos, horario, empresas y colaboradores' }] : []),
       { id: 'g-integraciones', label: 'Integraciones', hint: 'Google, WhatsApp, Apollo y Notion', children: [
         { id: 'integraciones', label: 'Conexiones' },
-        ...(modules.crm_ventas ? [{ id: 'crm-bot', label: 'Bot WhatsApp' }] : []),
+        ...(modules.marketing_roi ? [{ id: 'crm-bot', label: 'Bot WhatsApp' }] : []),
         ...(modules.google_calendar ? [] : [{ id: 'locked-calendar', label: '🔒 Google Calendar', locked: true }]),
         ...(modules.google_sheets ? [] : [{ id: 'locked-sheets', label: '🔒 Google Sheets', locked: true }]),
       ] },
@@ -972,13 +978,6 @@ function AppInner() {
   const mainContent = (
     <div className={isFerovaUiV2Enabled() ? 'ferova-v2-theme' : undefined}>
       {!isFerovaUiV2Enabled() && topBarNode}
-      {subscription.estado === 'trial' && subscription.trial_ends_at && (
-        <TrialBanner
-          userId={user.id}
-          trialEndsAt={subscription.trial_ends_at}
-          onManage={() => { openBillingPortal('overview').catch((e) => toastErr(errMsg(e))); }}
-        />
-      )}
       {sheetsLoading && (
         <div className="bg-blue-50 border-b border-blue-100 text-blue-700 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
           <Loader2 className="w-3.5 h-3.5 animate-spin" /> Sincronizando tus datos…
@@ -1094,7 +1093,7 @@ function AppInner() {
             )}
             {!lockedActive && activeTab === 'memoria' && <MemoriaPanel />}
             {activeTab === 'plan' && <PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} />}
-            {modules.crm_ventas && activeTab.startsWith('crm-') && (
+            {modules.crm_ventas && activeTab.startsWith('crm-') && (activeTab !== 'crm-bot' || modules.marketing_roi) && (
               // Las pestañas de crecimiento (Pipeline, Citas, LinkedIn+Reddit,
               // Bot WhatsApp, Reseñas) son del módulo del cliente: cada cuenta
               // opera sobre sus propias filas vía RLS. Antes estaban atadas a
@@ -1127,7 +1126,6 @@ function AppInner() {
         userId={user.id}
         plan={plan}
         isTeam={isTeam}
-        enPrueba={subscription.estado === 'trial'}
         activeTab={activeTab}
         usage={{ clientesActivos: appData ? appData.clientes.filter((cliente) => cliente.activo).length : 0, limiteClientes: getLimits(plan, isTeam).proyectos_activos }}
       />
