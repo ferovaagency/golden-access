@@ -624,15 +624,15 @@ export default function Landing() {
             <b>{tr("Recursos", "Resources")}</b>
             <Link to="/blog">{tr("Guías para tu negocio", "Guides for your business")}</Link>
             <Link to="/blog/cliente-rentable">{tr("Rentabilidad por cliente", "Profitability by client")}</Link>
-            <Link to="/novedades">{tr("Novedades", "What’s new")}</Link>
-            <Link to="/seguridad">{tr("Seguridad", "Security")}</Link>
+            <a hrefLang="es" href="/novedades">{tr("Novedades", "What’s new (in Spanish)")}</a>
+            <a hrefLang="es" href="/seguridad">{tr("Seguridad", "Security (in Spanish)")}</a>
           </nav>
           <nav aria-label="Legal">
             <b>Legal</b>
             <Link to="/privacidad">{tr("Privacidad", "Privacy")}</Link>
             <Link to="/terminos">{tr("Términos", "Terms")}</Link>
-            <Link to="/reembolsos">{tr("Reembolsos", "Refunds")}</Link>
-            <Link to="/subencargados">{tr("Subencargados", "Subprocessors")}</Link>
+            <a hrefLang="es" href="/reembolsos">{tr("Reembolsos", "Refunds (in Spanish)")}</a>
+            <a hrefLang="es" href="/subencargados">{tr("Subencargados", "Subprocessors (in Spanish)")}</a>
           </nav>
         </div>
         <div className="fo-footer-bottom">
