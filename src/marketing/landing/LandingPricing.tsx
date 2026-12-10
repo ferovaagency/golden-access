@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import type { PaidTier, Periodo } from "../../lib/planService";
 import { planIntentPath } from "../../lib/planIntent";
+import { planIsPurchasable } from "../../lib/whop";
 import { trackEvent } from "../../lib/analytics";
 import { AppLink, AppNotice } from "../../i18n/AppLink";
 import { useLocale, useTr } from "../../i18n/locale";
@@ -49,7 +50,7 @@ const detailsEn: typeof details = {
     description: "Sell and grow as a team: CRM, WhatsApp, multiple companies and executive reports.",
     features: [
       "Unlimited clients",
-      "Everything in Medio",
+      "Everything in Intermedio",
       "CRM, pipeline and appointments",
       "Marketing ROI, WhatsApp and Apollo",
       "Multiple companies and CEO reports",
@@ -149,6 +150,7 @@ export function LandingPricing() {
               <br />
               {tr("Cancelas cuando quieras.", "Cancel anytime.")}
             </p>
+            {planIsPurchasable(plan.id, period) ? (
             <AppLink
               className={`fo-button ${plan.destacado ? "fo-button-primary" : "fo-button-outline"}`}
               to={planIntentPath({ plan: plan.id, periodo: period })}
@@ -164,6 +166,11 @@ export function LandingPricing() {
               {tr("Elegir", "Choose")} {plan.nombre}
               <ArrowRight size={16} aria-hidden="true" />
             </AppLink>
+            ) : (
+              <button type="button" disabled aria-disabled="true" className="fo-button fo-button-outline" style={{ cursor: "not-allowed", opacity: 0.6 }}>
+                {tr("Próximamente", "Coming soon")}
+              </button>
+            )}
             <AppNotice />
             <ul>
               {planDetails[plan.id].features.map((feature) => (

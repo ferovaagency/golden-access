@@ -10,12 +10,12 @@ export const HOME_FAQ = [
   {
     question: "¿Cuál es la diferencia entre los planes?",
     answer:
-      "Son acumulativos y crecen con tus clientes. Gratis (hasta 2 clientes activos) te muestra si ganas o pierdes con cada servicio. Intermedio (hasta 10, USD 29 al mes) suma finanzas completas, impuestos, rentabilidad por cliente y Google. Full (ilimitado, USD 50 al mes) añade CRM, WhatsApp, varias empresas, reportes ejecutivos y equipo.",
+      "Son acumulativos y crecen con tus clientes. Gratis (hasta 3 clientes y 3 proyectos) te da CRM y proyectos. Intermedio (hasta 10, USD 29 al mes) suma finanzas completas, impuestos, rentabilidad por cliente y Google. Full (ilimitado, USD 50 al mes) añade ventas (pipeline y citas), WhatsApp, varias empresas, reportes ejecutivos y equipo.",
   },
   {
     question: "¿Cómo funciona el plan Gratis?",
     answer:
-      "Creas tu cuenta sin registrar tarjeta y usas Ferova One con hasta 2 clientes activos, sin fecha de vencimiento. Cuando necesites más, subes a Intermedio o Full desde Configuración → Plan y suscripción y sigues con todo lo que ya cargaste.",
+      "Creas tu cuenta sin registrar tarjeta y usas Ferova One con hasta 3 clientes y 3 proyectos, sin fecha de vencimiento. Cuando necesites más, subes a Intermedio o Full desde Configuración → Plan y suscripción y sigues con todo lo que ya cargaste.",
   },
   {
     question: "¿Puedo cambiar de plan?",
@@ -30,7 +30,7 @@ export const HOME_FAQ = [
   {
     question: "¿La plataforma incluye inteligencia artificial?",
     answer:
-      "Sí, en todos los planes: el asistente responde con tus datos reales y el Smart Planner prioriza tus tareas. Gratis incluye 10 consultas al mes al asistente, Medio 150 y Pro 1.000. La IA es una ayuda para decidir: revisa sus cifras antes de actuar.",
+      "Sí, desde Intermedio: el asistente responde con tus datos reales y el Smart Planner prioriza tus tareas. Intermedio incluye 150 consultas al mes al asistente y Full 1.000. La IA es una ayuda para decidir: revisa sus cifras antes de actuar.",
   },
   {
     question: "¿Puedo cancelar mi suscripción?",
@@ -48,17 +48,17 @@ const HOME_FAQ_EN: typeof HOME_FAQ = [
   {
     question: "Who is Ferova One designed for?",
     answer:
-      "Freelancers and independent professionals who sell services and need to organize projects, control their finances and understand how profitable their work is. It also fits small agencies with a team and several companies (Pro plan).",
+      "Freelancers and independent professionals who sell services and need to organize projects, control their finances and understand how profitable their work is. It also fits small agencies with a team and several companies (Full plan).",
   },
   {
     question: "What is the difference between the plans?",
     answer:
-      "They build on each other and grow with your client list. Free (up to 2 active clients) shows whether you make or lose money on each service. Medio (up to 10, USD 20 a month) adds full finances, taxes, per-client profitability and Google. Pro (unlimited, USD 50 a month) adds CRM, WhatsApp, multiple companies, executive reports and your team.",
+      "They build on each other and grow with your client list. Free (up to 3 clients and 3 projects) gives you CRM and projects. Intermedio (up to 10, USD 29 a month) adds full finances, taxes, per-client profitability and Google. Full (unlimited, USD 50 a month) adds sales (pipeline and appointments), WhatsApp, multiple companies, executive reports and your team.",
   },
   {
     question: "How does the Free plan work?",
     answer:
-      "You create your account without a card and use Ferova One with up to 2 active clients, with no expiry date. When you need more, you upgrade to Medio or Pro from the plan and subscription settings and keep everything you already added.",
+      "You create your account without a card and use Ferova One with up to 3 clients and 3 projects, with no expiry date. When you need more, you upgrade to Intermedio or Full from the plan and subscription settings and keep everything you already added.",
   },
   {
     question: "Can I change plans?",
@@ -73,7 +73,7 @@ const HOME_FAQ_EN: typeof HOME_FAQ = [
   {
     question: "Does the platform include AI?",
     answer:
-      "Yes, on every plan: the assistant answers using your real data and Smart Planner prioritizes your tasks. Free includes 10 assistant queries a month, Medio 150 and Pro 1,000. AI helps you decide: check its figures before acting.",
+      "Yes, from Intermedio up: the assistant answers using your real data and Smart Planner prioritizes your tasks. Intermedio includes 150 assistant queries a month and Full 1,000. AI helps you decide: check its figures before acting.",
   },
   {
     question: "Can I cancel my subscription?",

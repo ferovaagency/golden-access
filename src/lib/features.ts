@@ -40,7 +40,7 @@ export function featureOn(key: string, plan: PlanId, isTeam: boolean, grants: Fe
   const g = (grants ?? []).find((f) => f.key === key);
   if (!g) return false;
   if (isTeam || !g.plan_minimo) return true;
-  return (ORDEN[plan] ?? 3) >= (ORDEN[g.plan_minimo] ?? 0);
+  return (ORDEN[plan] ?? 0) >= (ORDEN[g.plan_minimo] ?? 0);
 }
 
 export function useFeatures(): FeatureGrant[] | null {

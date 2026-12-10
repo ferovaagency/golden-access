@@ -64,7 +64,7 @@ export default function AdminSubscriptions() {
       </div>
       <div className="space-y-3 p-4">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="MRR estimado" value={usd(mrr)} hint={`${data.activos_pagos} de pago × ${usd(listPrice)} (Medio; el real por plan está en Whop)`} />
+          <Stat label="MRR estimado" value={usd(mrr)} hint={`${data.activos_pagos} de pago × ${usd(listPrice)} (Intermedio; el real por plan está en Whop)`} />
           <Stat label="Suscriptores de pago" value={String(data.activos_pagos)} />
           <Stat label="Nuevos este mes" value={String(data.nuevos_mes)} />
           <Stat label="Activos (incl. cortesía)" value={String(data.activos)} />

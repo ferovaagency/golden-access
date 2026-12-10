@@ -5,15 +5,13 @@ import type { Locale } from "./locale";
 
 const FREE_EN = {
   nombre: "Free",
-  etiqueta: "Up to 2 active clients",
-  promesa: "Know whether each service makes or loses money.",
+  etiqueta: "Up to 3 clients and 3 projects",
+  promesa: "Organize your clients and projects without paying anything.",
   incluye: [
-    "Up to 2 active clients and unlimited services",
-    "Income, payments and costs: 30 entries a month",
-    "Profitability and break-even point per service",
-    "1 project with time tracking and timer",
-    "Planner: 15 tasks a week",
-    "AI assistant: 10 questions a month",
+    "Up to 3 clients and 3 projects",
+    "CRM: contacts and sales follow-up",
+    "Projects with time tracking and timer",
+    "No card and no expiry",
   ],
 };
 
@@ -24,7 +22,7 @@ const PAID_EN: Record<PaidTier, { etiqueta: string; para: string; promesa: strin
     promesa: "Know what each client leaves you, what to charge and when taxes are due.",
     incluye: [
       "Up to 10 active clients",
-      "Everything in Free, with no caps on entries or tasks",
+      "Everything in Free (CRM and Projects) without the 3-client cap",
       "Cash and banks, receivables, payables and budget",
       "Taxes (Colombia): VAT, DIAN alerts and UVT",
       "Profitability by client and by service",
