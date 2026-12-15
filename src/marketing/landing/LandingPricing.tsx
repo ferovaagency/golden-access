@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
-import { FREE_PLAN_SUMMARY, getPlanCatalog, type PaidTier, type Periodo } from "../../lib/planService";
+import type { PaidTier, Periodo } from "../../lib/planService";
 import { planIntentPath } from "../../lib/planIntent";
 import { trackEvent } from "../../lib/analytics";
+import { AppLink, AppNotice } from "../../i18n/AppLink";
+import { useLocale, useTr } from "../../i18n/locale";
+import { localizedFreePlan, localizedPlans } from "../../i18n/plans";
 
 const details: Record<PaidTier, { description: string; features: string[] }> = {
   medio: {
@@ -30,10 +33,39 @@ const details: Record<PaidTier, { description: string; features: string[] }> = {
   },
 };
 
+const detailsEn: typeof details = {
+  medio: {
+    description: "Run your whole business: cash, collections, taxes and what each client really leaves you.",
+    features: [
+      "Up to 10 active clients",
+      "Full finances: cash, receivables and payables",
+      "Taxes (Colombia): VAT, DIAN alerts and UVT",
+      "Profitability by client and by service",
+      "Google Calendar and Google Sheets",
+      "150 AI questions a month · 2 users",
+    ],
+  },
+  pro: {
+    description: "Sell and grow as a team: CRM, WhatsApp, multiple companies and executive reports.",
+    features: [
+      "Unlimited clients",
+      "Everything in Medio",
+      "CRM, pipeline and appointments",
+      "Marketing ROI, WhatsApp and Apollo",
+      "Multiple companies and CEO reports",
+      "1,000 AI questions a month · 5 users",
+    ],
+  },
+};
+
 export function LandingPricing() {
+  const tr = useTr();
+  const locale = useLocale();
+  const free = localizedFreePlan(locale);
+  const planDetails = locale === "en" ? detailsEn : details;
   const [period, setPeriod] = useState<Periodo>("mensual");
   const sectionRef = useRef<HTMLDivElement>(null);
-  const plans = getPlanCatalog();
+  const plans = localizedPlans(locale);
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -51,45 +83,45 @@ export function LandingPricing() {
   }, []);
   return (
     <div ref={sectionRef}>
-      <div className="fo-billing" role="group" aria-label="Período de facturación">
+      <div className="fo-billing" role="group" aria-label={tr("Período de facturación", "Billing period")}>
         <button
           type="button"
           aria-pressed={period === "mensual"}
           onClick={() => setPeriod("mensual")}
         >
-          Mensual
+          {tr("Mensual", "Monthly")}
         </button>
         <button type="button" aria-pressed={period === "anual"} onClick={() => setPeriod("anual")}>
-          Anual <span>Hasta {Math.max(...plans.map((p) => p.ahorroAnualPct))}% menos</span>
+          {tr("Anual", "Annual")} <span>{tr("Hasta", "Up to")} {Math.max(...plans.map((p) => p.ahorroAnualPct))}% {tr("menos", "off")}</span>
         </button>
       </div>
       <div className="fo-pricing-grid">
         <article className="fo-plan">
           <div className="fo-plan-top">
-            <span>{FREE_PLAN_SUMMARY.etiqueta}</span>
+            <span>{free.etiqueta}</span>
           </div>
-          <h3>{FREE_PLAN_SUMMARY.nombre}</h3>
-          <p>{FREE_PLAN_SUMMARY.promesa}</p>
+          <h3>{free.nombre}</h3>
+          <p>{free.promesa}</p>
           <div className="fo-price">
             <span>USD</span>
             <strong>0</strong>
-            <span>/ mes</span>
+            <span>{tr("/ mes", "/ month")}</span>
           </div>
           <p className="fo-billing-detail">
-            Sin tarjeta y sin fecha de vencimiento.
+            {tr("Sin tarjeta y sin fecha de vencimiento.", "No card and no expiry date.")}
             <br />
-            Subes de plan cuando lo necesites.
+            {tr("Subes de plan cuando lo necesites.", "Upgrade when you need to.")}
           </p>
-          <Link
+          <AppLink
             className="fo-button fo-button-outline"
-            to="/app"
             onClick={() => trackEvent("pricing_cta", { path: "/", plan: "free", periodo: period, source: "landing_redesign" })}
           >
-            Empezar gratis
+            {tr("Empezar gratis", "Start for free")}
             <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          </AppLink>
+          <AppNotice />
           <ul>
-            {FREE_PLAN_SUMMARY.incluye.map((feature) => (
+            {free.incluye.map((feature) => (
               <li key={feature}>
                 <Check size={16} aria-hidden="true" />
                 {feature}
@@ -101,23 +133,23 @@ export function LandingPricing() {
           <article key={plan.id} className={`fo-plan ${plan.destacado ? "fo-plan-featured" : ""}`}>
             <div className="fo-plan-top">
               <span>{plan.etiqueta}</span>
-              {plan.destacado && <b>Recomendado</b>}
+              {plan.destacado && <b>{tr("Recomendado", "Recommended")}</b>}
             </div>
             <h3>{plan.nombre}</h3>
-            <p>{details[plan.id].description}</p>
+            <p>{planDetails[plan.id].description}</p>
             <div className="fo-price">
               <span>USD</span>
               <strong>{period === "anual" ? plan.precioAnualMes : plan.precioMensual}</strong>
-              <span>/ mes</span>
+              <span>{tr("/ mes", "/ month")}</span>
             </div>
             <p className="fo-billing-detail">
               {period === "anual"
-                ? `USD ${plan.precioAnualTotal} al año · ahorro de ${plan.ahorroAnualPct}%.`
-                : "Facturación mensual."}
+                ? tr(`USD ${plan.precioAnualTotal} al año · ahorro de ${plan.ahorroAnualPct}%.`, `USD ${plan.precioAnualTotal} a year · you save ${plan.ahorroAnualPct}%.`)
+                : tr("Facturación mensual.", "Billed monthly.")}
               <br />
-              Cancelas cuando quieras.
+              {tr("Cancelas cuando quieras.", "Cancel anytime.")}
             </p>
-            <Link
+            <AppLink
               className={`fo-button ${plan.destacado ? "fo-button-primary" : "fo-button-outline"}`}
               to={planIntentPath({ plan: plan.id, periodo: period })}
               onClick={() =>
@@ -129,11 +161,12 @@ export function LandingPricing() {
                 })
               }
             >
-              Elegir {plan.nombre}
+              {tr("Elegir", "Choose")} {plan.nombre}
               <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </AppLink>
+            <AppNotice />
             <ul>
-              {details[plan.id].features.map((feature) => (
+              {planDetails[plan.id].features.map((feature) => (
                 <li key={feature}>
                   <Check size={16} aria-hidden="true" />
                   {feature}
@@ -144,12 +177,11 @@ export function LandingPricing() {
         ))}
       </div>
       <p className="fo-pricing-note">
-        Empiezas gratis, sin tarjeta. Precios en USD antes de impuestos; el pago se procesa con
-        Whop.
+        {tr("Empiezas gratis, sin tarjeta. Precios en USD antes de impuestos; el pago se procesa con Whop.", "You start free, no card needed. Prices in USD before taxes; payments are processed by Whop.")}
         <br />
-        Si cancelas un plan de pago, tu cuenta vuelve al plan Gratis con todos tus datos.{" "}
+        {tr("Si cancelas un plan de pago, tu cuenta vuelve al plan Gratis con todos tus datos.", "If you cancel a paid plan, your account goes back to Free with all your data.")}{" "}
         <Link to="/precios">
-          Ver detalles de los planes <ArrowRight size={13} aria-hidden="true" />
+          {tr("Ver detalles de los planes", "See plan details")} <ArrowRight size={13} aria-hidden="true" />
         </Link>
       </p>
     </div>

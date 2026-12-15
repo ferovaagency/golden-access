@@ -45,11 +45,21 @@ for (const route of routes) {
   if (seo.path !== route && !(seo.path === "/maintenance" && seo.noindex))
     throw new Error(`Unexpected canonical for ${route}: ${seo.path}`);
   const title = `${seo.title} | Ferova One`;
+  const isEn = route === "/en" || route.startsWith("/en/");
+  const esRoute = isEn ? route.slice(3) || "/" : route;
+  const enRoute = esRoute === "/" ? "/en" : `/en${esRoute}`;
+  const alternates = seo.noindex || !routes.includes(enRoute)
+    ? ""
+    : [["es", esRoute], ["en", enRoute], ["x-default", esRoute]]
+        .map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${escape(origin + p)}" />`)
+        .join("\n");
   const image = seo.ogImage || `${origin}/og/ferova-one-home.png`;
   const metadata = `<title>${escape(title)}</title>
 <meta name="description" content="${escape(seo.description)}" />
 <meta name="robots" content="${seo.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}" />
 <link rel="canonical" href="${escape(origin + seo.path)}" />
+${alternates}
+<meta property="og:locale" content="${isEn ? "en_US" : "es_CO"}" />
 <meta property="og:type" content="${escape(seo.type || "website")}" />
 <meta property="og:site_name" content="Ferova One" />
 <meta property="og:title" content="${escape(title)}" />
@@ -64,6 +74,7 @@ ${seo.jsonLd ? `<script id="seo-jsonld" type="application/ld+json">${JSON.string
 ${additionalStyles}
 <noscript><style>[style*="opacity:0"]{opacity:1!important;transform:none!important}</style></noscript>`;
   const page = shell
+    .replace('<html lang="es-CO">', `<html lang="${isEn ? "en" : "es-CO"}">`)
     .replace("</head>", `${metadata}\n</head>`)
     .replace(
       '<div id="root"></div>',
