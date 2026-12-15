@@ -28,6 +28,7 @@ const FeatureFinancePage = lazy(() => import("./marketing/pages/FeatureFinancePa
 const FeatureCRMPage = lazy(() => import("./marketing/pages/FeatureCRMPage"));
 const FeaturePlannerPage = lazy(() => import("./marketing/pages/FeaturePlannerPage"));
 const FeatureAIPage = lazy(() => import("./marketing/pages/FeatureAIPage"));
+const QueEsFeroaOnePage = lazy(() => import("./marketing/pages/QueEsFeroaOnePage"));
 const PricingPage = lazy(() => import("./marketing/pages/PricingPage"));
 const BlogIndexPage = lazy(() => import("./blog/pages/BlogIndexPage"));
 const BlogCategoryPage = lazy(() => import("./blog/pages/BlogCategoryPage"));
@@ -91,6 +92,7 @@ export function AppRoutes() {
             <Route path="/funciones/crm" element={<FeatureCRMPage />} />
             <Route path="/funciones/planner" element={<FeaturePlannerPage />} />
             <Route path="/funciones/asistente-ia" element={<FeatureAIPage />} />
+            <Route path="/que-es-ferova-one" element={<SpanishOnly><QueEsFeroaOnePage /></SpanishOnly>} />
             <Route path="/precios" element={<PricingPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
             <Route path="/blog/categoria/:slug" element={<BlogCategoryPage />} />

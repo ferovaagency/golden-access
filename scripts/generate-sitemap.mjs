@@ -31,6 +31,7 @@ const STATIC_ROUTES = [
   "/subencargados",
   "/seguridad",
   "/novedades",
+  "/que-es-ferova-one",
 ];
 
 const CATEGORY_SLUGS = [
@@ -98,7 +99,7 @@ const urls = [
 
 // Cada ruta existe en español (sin prefijo) y en inglés (/en). x-default = español.
 // Sin traducción: solo URL en español (misma lista que ES_ONLY_PATHS en src/i18n/locale.ts).
-const ES_ONLY = new Set(["/reembolsos", "/subencargados", "/seguridad", "/novedades"]);
+const ES_ONLY = new Set(["/reembolsos", "/subencargados", "/seguridad", "/novedades", "/que-es-ferova-one"]);
 const enPath = (path) => (path === "/" ? "/en" : `/en${path}`);
 const alternates = (path) =>
   ES_ONLY.has(path) ? "" :
