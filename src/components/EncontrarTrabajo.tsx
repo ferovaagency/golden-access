@@ -37,11 +37,13 @@ function PerfilView({ uid, email }: { uid: string; email: string }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [hasPerfil, setHasPerfil] = useState(false);
+  const [pubSlug, setPubSlug] = useState<string | null>(null); // slug de la página pública YA guardada
+  const [confirmDel, setConfirmDel] = useState(false);
   const [f, setF] = useState({ nombre: '', slug: '', titular: '', ciudad: '', skills: '', experiencia: '', portafolio_url: '', tarifa_referencia: '', mayor_de_edad: false,
     c_publicar: false, c_ia: false, c_historial: false, c_buscadores: false, c_contacto: false });
   useEffect(() => {
     getMiPerfil(uid).then((p) => {
-      if (p) { setHasPerfil(true); setF({ nombre: p.nombre, slug: p.slug, titular: p.titular, ciudad: p.ciudad ?? '', skills: p.habilidades.join(', '), experiencia: p.experiencia,
+      if (p) { setHasPerfil(true); setPubSlug(p.c_publicar && p.c_buscadores && p.mayor_de_edad ? p.slug : null); setF({ nombre: p.nombre, slug: p.slug, titular: p.titular, ciudad: p.ciudad ?? '', skills: p.habilidades.join(', '), experiencia: p.experiencia,
         portafolio_url: p.portafolio_url ?? '', tarifa_referencia: p.tarifa_referencia ?? '', mayor_de_edad: p.mayor_de_edad,
         c_publicar: p.c_publicar, c_ia: p.c_ia, c_historial: p.c_historial, c_buscadores: p.c_buscadores, c_contacto: p.c_contacto }); }
     }).catch((e) => error(errMsg(e))).finally(() => setLoading(false));
@@ -59,12 +61,11 @@ function PerfilView({ uid, email }: { uid: string; email: string }) {
       await guardarPerfil({ user_id: uid, slug, nombre: f.nombre.trim(), titular: f.titular.trim(), ciudad: f.ciudad.trim() || null, habilidades: parseSkills(f.skills),
         experiencia: f.experiencia.trim(), portafolio_url: f.portafolio_url.trim() || null, tarifa_referencia: f.tarifa_referencia.trim() || null, mayor_de_edad: true,
         c_publicar: f.c_publicar, c_ia: f.c_ia, c_historial: f.c_historial, c_buscadores: f.c_buscadores, c_contacto: f.c_contacto });
-      setHasPerfil(true); set('slug', slug); success('Perfil guardado.');
+      setHasPerfil(true); set('slug', slug); setPubSlug(f.c_publicar && f.c_buscadores ? slug : null); success('Perfil guardado.');
     } catch (e) { error(errMsg(e)); } finally { setSaving(false); }
   };
   const del = async () => {
-    if (!window.confirm('¿Borrar tu perfil y retirar todos tus consentimientos? Esto no se puede deshacer.')) return;
-    try { await borrarPerfil(uid); setHasPerfil(false); success('Perfil borrado.'); } catch (e) { error(errMsg(e)); }
+    try { await borrarPerfil(uid); setHasPerfil(false); setPubSlug(null); setConfirmDel(false); success('Perfil borrado.'); } catch (e) { error(errMsg(e)); }
   };
   if (loading) return <LoadingState />;
   return (
@@ -92,8 +93,15 @@ function PerfilView({ uid, email }: { uid: string; email: string }) {
       </fieldset>
       <div className="flex flex-wrap gap-2">
         <button className={btn} disabled={saving} onClick={save}>{saving ? 'Guardando…' : 'Guardar perfil'}</button>
-        {hasPerfil && f.c_publicar && f.c_buscadores && <a className={btn2} href={`/talento/${f.slug}`} target="_blank" rel="noreferrer">Ver página pública</a>}
-        {hasPerfil && <button className={btn2} onClick={del}>Borrar perfil</button>}
+        {pubSlug && <a className={btn2} href={`/talento/${pubSlug}`} target="_blank" rel="noreferrer">Ver página pública</a>}
+        {hasPerfil && !confirmDel && <button className={btn2} onClick={() => setConfirmDel(true)}>Borrar perfil</button>}
+        {hasPerfil && confirmDel && (
+          <span role="alertdialog" aria-label="Confirmar borrado" className="flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-800">
+            ¿Borrar tu perfil y retirar tus consentimientos? No se puede deshacer.
+            <button className={btn2} onClick={del}>Sí, borrar</button>
+            <button className={btn2} onClick={() => setConfirmDel(false)}>Cancelar</button>
+          </span>
+        )}
       </div>
     </div>
   );
