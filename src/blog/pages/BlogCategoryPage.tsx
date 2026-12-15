@@ -38,6 +38,7 @@ export default function BlogCategoryPage() {
         <span className="mt-4 block text-xs font-semibold uppercase tracking-widest text-[var(--ferova-brand)]">{tr("Clúster", "Topic")}</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-[#1f1b16] sm:text-4xl">{category.pillarTitle}</h1>
         <p className="mt-3 max-w-2xl text-[#57524a]">{category.description}</p>
+        <p className="mt-3 max-w-2xl text-[#57524a]">{category.intro}</p>
 
         {posts.length === 0 ? (
           <p className="mt-10 text-sm text-[#8a8377]">{tr("Todavía no hay artículos publicados en este clúster.", "No articles have been published in this topic yet.")}</p>

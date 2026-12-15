@@ -4,10 +4,35 @@ import { SeoHead } from '../../seo/SeoHead';
 import { breadcrumbSchema, softwareApplicationSchema } from '../../seo/StructuredData';
 import { FeaturePageLayout } from '../components/FeaturePageLayout';
 import { Reveal } from '../components/Reveal';
+import { FeatureProse, faqPageSchema } from '../components/FeatureProse';
 import { useTr } from '../../i18n/locale';
 
 export default function FeatureCRMPage() {
   const tr = useTr();
+  const PROSE = [
+    {
+      heading: tr("Para quién es este CRM", "Who this CRM is for"),
+      paragraphs: [
+        tr("Para freelancers, consultores y agencias pequeñas que venden por relación: pocas conversaciones al mes, pero cada una vale mucho. Si hoy tus prospectos viven en chats, correos y una hoja de cálculo, un pipeline sencillo te muestra en qué etapa está cada uno.", "For freelancers, consultants and small agencies that sell through relationships: few conversations a month, but each one matters. If your leads currently live in chats, emails and a spreadsheet, a simple pipeline shows you which stage each one is in."),
+      ],
+    },
+    {
+      heading: tr("Qué problema resuelve", "What problem it solves"),
+      paragraphs: [
+        tr("Muchas oportunidades se pierden porque nadie hizo seguimiento a tiempo, no porque el cliente dijera que no. En Ferova One mueves cada prospecto por las etapas hasta cerrarlo, ves cuánto vale tu pipeline y recibes alertas cuando una oportunidad lleva demasiados días quieta.", "Many opportunities are lost because nobody followed up in time, not because the client said no. In Ferova One you move each lead through the stages until it closes, see how much your pipeline is worth and get alerts when an opportunity has sat idle for too long."),
+      ],
+    },
+    {
+      heading: tr("Cómo funciona", "How it works"),
+      paragraphs: [
+        tr("Creas el prospecto con los datos básicos, cambias su etapa a medida que avanza la conversación y registras el seguimiento. Como el CRM comparte datos con Finanzas y Proyectos, puedes comparar lo que te deja cada cliente con las horas que le dedicas, y así decidir con números a quién conviene atender primero.", "You create the lead with its basic details, change its stage as the conversation moves forward and log your follow-ups. Because the CRM shares data with Finance and Projects, you can compare what each client brings in with the hours you spend on them, and decide with numbers who deserves your attention first."),
+      ],
+    },
+  ];
+  const FAQS = [
+    { q: tr("¿Necesito configurar muchas etapas?", "Do I need to set up many stages?"), a: tr("No. Las etapas son pocas a propósito, para que mantener el pipeline al día tome minutos y no se convierta en otra tarea pendiente.", "No. The stages are few on purpose, so keeping the pipeline up to date takes minutes and does not become another chore.") },
+    { q: tr("¿Sirve si trabajo solo?", "Does it work if I work alone?"), a: tr("Sí. Está pensado para equipos de una o dos personas, y puedes compartir los datos con colaboradores si más adelante los necesitas.", "Yes. It is designed for teams of one or two people, and you can share the data with collaborators later if you need to.") },
+  ];
   const LEADS = [
     { n: 'Nova Studio', s: tr("Propuesta enviada", "Proposal sent"), temp: tr("Caliente", "Hot") },
     { n: 'Marca Alfa', s: tr("Esperando decisión", "Awaiting decision"), temp: tr("Tibio", "Warm") },
@@ -17,17 +42,18 @@ export default function FeatureCRMPage() {
   return (
     <>
       <SeoHead
-        title={tr("CRM para emprendedores y small business", "CRM for entrepreneurs and small businesses")}
-        description={tr("Pipeline simple, seguimiento y enriquecimiento de prospectos para que ninguna oportunidad se enfríe por falta de sistema.", "A simple pipeline, follow-ups and lead enrichment so no opportunity goes cold for lack of a system.")}
+        title={tr("CRM para freelancers y pequeños negocios", "CRM for freelancers and small businesses")}
+        description={tr("Un CRM simple para freelancers y agencias pequeñas: pipeline por etapas, valor en juego y alertas de seguimiento para que ningún prospecto se enfríe.", "A simple CRM for freelancers and small agencies: a staged pipeline, deal value at a glance and follow-up alerts so no lead goes cold.")}
         path="/funciones/crm"
         jsonLd={[
           softwareApplicationSchema(),
+          faqPageSchema(FAQS.map((f) => ({ q: f.q, a: f.a }))),
           breadcrumbSchema([{ name: tr("Inicio", "Home"), path: '/' }, { name: tr("Producto", "Product"), path: '/funciones' }, { name: tr("CRM", "CRM"), path: '/funciones/crm' }]),
         ]}
       />
       <FeaturePageLayout
         eyebrow={tr("CRM", "CRM")}
-        title={tr("CRM para emprendedores y small business", "CRM for entrepreneurs and small businesses")}
+        title={tr("CRM para freelancers y pequeños negocios", "CRM for freelancers and small businesses")}
         subtitle={tr("Un pipeline simple que se actualiza de verdad, con IA que avisa cuándo una oportunidad lleva demasiados días sin movimiento.", "A simple pipeline that actually stays up to date, with AI that warns you when an opportunity has been idle too long.")}
         features={[
           tr("Etapas mínimas: nada de campos que nadie usa", "Minimal stages: no fields nobody fills in"),
@@ -55,6 +81,7 @@ export default function FeatureCRMPage() {
           </div>
         }
       >
+        <FeatureProse sections={PROSE} faqs={FAQS} faqTitle={tr("Preguntas frecuentes sobre el CRM", "CRM FAQ")} />
         <section className="border-t border-[var(--ferova-line)] bg-[var(--ferova-soft)]">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <Reveal>

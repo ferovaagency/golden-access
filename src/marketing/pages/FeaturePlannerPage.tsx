@@ -3,10 +3,35 @@ import { SeoHead } from '../../seo/SeoHead';
 import { breadcrumbSchema, softwareApplicationSchema } from '../../seo/StructuredData';
 import { FeaturePageLayout } from '../components/FeaturePageLayout';
 import { Reveal } from '../components/Reveal';
+import { FeatureProse, faqPageSchema } from '../components/FeatureProse';
 import { useTr } from '../../i18n/locale';
 
 export default function FeaturePlannerPage() {
   const tr = useTr();
+  const PROSE = [
+    {
+      heading: tr("Para quién es el Planner", "Who the Planner is for"),
+      paragraphs: [
+        tr("Para freelancers y dueños de negocio que tienen más pendientes que horas y terminan el día apagando incendios. Si trabajas solo, nadie te organiza la semana: el Planner lo hace contigo.", "For freelancers and business owners who have more to-dos than hours and end the day putting out fires. If you work alone, nobody organizes your week for you: the Planner does it with you."),
+      ],
+    },
+    {
+      heading: tr("Qué problema resuelve", "What problem it solves"),
+      paragraphs: [
+        tr("Procrastinar suele ser un problema de claridad, no de disciplina: demasiadas tareas sin orden. El Planner te ayuda a vaciar la cabeza con un brain dump, a separar lo que mueve el negocio con el enfoque Pareto 80/20 y a ubicar cada tarea en tu agenda.", "Procrastination is often a clarity problem, not a discipline problem: too many tasks with no order. The Planner helps you empty your head with a brain dump, separate what moves the business using the 80/20 rule and place each task in your calendar."),
+      ],
+    },
+    {
+      heading: tr("Cómo funciona", "How it works"),
+      paragraphs: [
+        tr("Escribes tus pendientes sin filtro y la IA los ordena según tu energía, reservando bloques protegidos para el trabajo profundo. Si algo se atrasa, puedes reprogramarlo, y si conectas Google Calendar, tus tareas pueden sincronizarse con tu agenda. Con el tiempo, el Planner aprende cuánto te toma de verdad cada tarea, para que tus planes sean más realistas.", "You write down your to-dos unfiltered and the AI orders them around your energy, reserving protected blocks for deep work. If something slips you can reschedule it, and if you connect Google Calendar your tasks can sync with your calendar. Over time, the Planner learns how long each task really takes you, so your plans become more realistic."),
+      ],
+    },
+  ];
+  const FAQS = [
+    { q: tr("¿Qué es un bloque protegido?", "What is a protected block?"), a: tr("Es un espacio de tu agenda reservado para trabajo de foco que el Planner no mueve. También puedes pedírselo al asistente, por ejemplo: bloquea lunes y miércoles de 9 a 11.", "It is a slot in your calendar reserved for focused work that the Planner will not move. You can also ask the assistant, for example: block Monday and Wednesday from 9 to 11.") },
+    { q: tr("¿Qué es un brain dump?", "What is a brain dump?"), a: tr("Es escribir todo lo pendiente sin ordenarlo, para sacarlo de la cabeza. Después la IA lo clasifica y lo prioriza por ti.", "It means writing down everything that is pending without sorting it, to get it out of your head. The AI then classifies and prioritizes it for you.") },
+  ];
   const BLOCKS = [
     { t: '09:00', label: tr("Focus profundo — Cerrar propuesta Nova", "Deep focus — Close the Nova proposal"), tag: tr("Energía alta", "High energy") },
     { t: '11:00', label: tr("Llamada Mariana (CRM warm)", "Call with Mariana (warm lead)"), tag: tr("Reunión", "Meeting") },
@@ -16,20 +41,21 @@ export default function FeaturePlannerPage() {
   return (
     <>
       <SeoHead
-        title={tr("Planificación empresarial con IA", "AI business planning")}
-        description={tr("Brain dump, priorización por energía y bloques protegidos: un planner que organiza tu día según cuándo realmente rendís, no solo según fechas límite.", "Brain dump, energy-based prioritization and protected blocks: a planner that organizes your day around when you actually perform, not just around deadlines.")}
+        title={tr("Planner con IA para freelancers y pymes", "AI planner for freelancers and small teams")}
+        description={tr("Vacía la cabeza con un brain dump, prioriza con Pareto 80/20 y protege tu tiempo de foco. Un planner con IA para freelancers que organiza tu semana.", "Empty your head with a brain dump, prioritize with the 80/20 rule and protect your focus time. An AI planner for freelancers that organizes your week.")}
         path="/funciones/planner"
         jsonLd={[
           softwareApplicationSchema(),
+          faqPageSchema(FAQS.map((f) => ({ q: f.q, a: f.a }))),
           breadcrumbSchema([{ name: tr("Inicio", "Home"), path: '/' }, { name: tr("Producto", "Product"), path: '/funciones' }, { name: tr("Planner", "Planner"), path: '/funciones/planner' }]),
         ]}
       />
       <FeaturePageLayout
         eyebrow={tr("Planner", "Planner")}
-        title={tr("Planificación empresarial con IA", "AI business planning")}
-        subtitle={tr("Escribís lo que tenés en la cabeza. La IA lo clasifica, lo prioriza y lo distribuye en tu agenda respetando cuándo rendís mejor.", "Write down what's on your mind. The AI sorts it, prioritizes it and places it in your calendar around the hours when you perform best.")}
+        title={tr("Planner con IA para freelancers y pequeños negocios", "AI planner for freelancers and small businesses")}
+        subtitle={tr("Escribes lo que tienes en la cabeza. La IA lo clasifica, lo prioriza y lo distribuye en tu agenda respetando cuándo rindes mejor.", "Write down what is on your mind. The AI sorts it, prioritizes it and places it in your calendar around the hours when you perform best.")}
         features={[
-          tr("Brain dump: sacá todo de la cabeza antes de priorizar", "Brain dump: get everything out of your head before prioritizing"),
+          tr("Brain dump: saca todo de la cabeza antes de priorizar", "Brain dump: get everything out of your head before prioritizing"),
           tr("Bloques protegidos para trabajo de foco profundo", "Protected blocks for deep-focus work"),
           tr("Reprogramación automática cuando algo se atrasa", "Automatic rescheduling when something slips"),
           tr("Sincronización con Google Calendar", "Google Calendar sync"),
@@ -53,6 +79,7 @@ export default function FeaturePlannerPage() {
           </div>
         }
       >
+        <FeatureProse sections={PROSE} faqs={FAQS} faqTitle={tr("Preguntas frecuentes sobre el Planner", "Planner FAQ")} />
         <section className="border-t border-[var(--ferova-line)] bg-[var(--ferova-soft)]">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <Reveal>
