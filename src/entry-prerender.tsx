@@ -3,6 +3,7 @@ import { StaticRouter } from "react-router-dom/server";
 import { PassThrough } from "node:stream";
 import { AppRoutes } from "./router";
 import { ToastProvider } from "./components/ui/toast";
+import { LocaleContext, localeFromPath } from "./i18n/locale";
 import { SeoCollector, type SeoHeadProps } from "./seo/SeoHead";
 
 /** Same route tree as the client, but no browser or authenticated data. */
@@ -10,6 +11,7 @@ export function renderPage(path: string): Promise<{ html: string; seo: SeoHeadPr
   return new Promise((resolve, reject) => {
     let seo: SeoHeadProps | undefined;
     let failed = false;
+    const locale = localeFromPath(path);
     const output = new PassThrough();
     const chunks: Buffer[] = [];
     output.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
@@ -29,11 +31,13 @@ export function renderPage(path: string): Promise<{ html: string; seo: SeoHeadPr
           seo = value;
         }}
       >
-        <StaticRouter location={path}>
-          <ToastProvider>
-            <AppRoutes />
-          </ToastProvider>
-        </StaticRouter>
+        <LocaleContext.Provider value={locale}>
+          <StaticRouter location={path} basename={locale === "en" ? "/en" : undefined}>
+            <ToastProvider>
+              <AppRoutes />
+            </ToastProvider>
+          </StaticRouter>
+        </LocaleContext.Provider>
       </SeoCollector.Provider>,
       {
         onAllReady() {

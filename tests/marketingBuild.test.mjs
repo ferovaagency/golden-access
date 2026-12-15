@@ -33,9 +33,9 @@ for (const url of urls) {
     JSON.parse(match[1]);
 }
 const home = await readFile(resolve(dist, "index.html"), "utf8");
-assert.ok(home.includes("Tu negocio, claro."));
+assert.ok(home.includes("Deja de adivinar"));
 assert.ok(home.replace(/<!--.*?-->/g, "").includes("Elegir Medio"));
-assert.ok(home.includes("/app?plan=basico&amp;periodo=mensual"));
+assert.ok(home.includes("/app?plan=medio&amp;periodo=mensual"));
 assert.ok(home.includes("FAQPage"));
 assert.ok(!home.includes("aggregateRating"), "Do not invent ratings");
 assert.ok(!home.includes("SearchAction"), "Do not claim unsupported site search");

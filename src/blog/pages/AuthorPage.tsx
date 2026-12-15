@@ -1,3 +1,5 @@
+import { useTr, useLocale } from '../../i18n/locale';
+import { localizeAuthor } from '../../content/authors';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { MarketingHeader } from '../../marketing/components/MarketingHeader';
 import { MarketingFooter } from '../../marketing/components/MarketingFooter';
@@ -11,11 +13,14 @@ import { getAuthor } from '../../content/authors';
 const MIN_POSTS_TO_INDEX = 3;
 
 export default function AuthorPage() {
+  const tr = useTr();
+  const locale = useLocale();
   const { slug } = useParams<{ slug: string }>();
-  const author = slug ? getAuthor(slug) : undefined;
+  const found = slug ? getAuthor(slug) : undefined;
+  const author = found && localizeAuthor(found, locale);
   if (!author) return <Navigate to="/blog" replace />;
 
-  const posts = getPostsByAuthor(author.slug);
+  const posts = getPostsByAuthor(author.slug, locale);
 
   return (
     <div className="min-h-screen bg-[var(--ferova-canvas)] text-[#1f1b16] font-sans">
@@ -26,13 +31,13 @@ export default function AuthorPage() {
         noindex={posts.length < MIN_POSTS_TO_INDEX}
         jsonLd={[
           personSchema(author),
-          breadcrumbSchema([{ name: 'Inicio', path: '/' }, { name: 'Blog', path: '/blog' }, { name: author.name, path: `/autores/${author.slug}` }]),
+          breadcrumbSchema([{ name: tr("Inicio", "Home"), path: '/' }, { name: 'Blog', path: '/blog' }, { name: author.name, path: `/autores/${author.slug}` }]),
         ]}
       />
       <MarketingHeader />
 
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <Breadcrumb items={[{ label: 'Inicio', path: '/' }, { label: 'Blog', path: '/blog' }, { label: author.name }]} />
+        <Breadcrumb items={[{ label: tr("Inicio", "Home"), path: '/' }, { label: 'Blog', path: '/blog' }, { label: author.name }]} />
         <div className="mt-4 flex items-center gap-4">
           <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[var(--ferova-brand)] font-display text-xl font-bold text-white">
             {author.name.charAt(0)}
@@ -44,9 +49,9 @@ export default function AuthorPage() {
         </div>
         <p className="mt-4 text-sm leading-6 text-[#57524a]">{author.bio}</p>
 
-        <p className="mt-10 font-display text-lg font-semibold text-[#1f1b16]">Artículos</p>
+        <p className="mt-10 font-display text-lg font-semibold text-[#1f1b16]">{tr("Artículos", "Articles")}</p>
         {posts.length === 0 ? (
-          <p className="mt-3 text-sm text-[#8a8377]">Todavía no hay artículos publicados de este autor.</p>
+          <p className="mt-3 text-sm text-[#8a8377]">{tr("Todavía no hay artículos publicados de este autor.", "No articles have been published by this author yet.")}</p>
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {posts.map((post) => (

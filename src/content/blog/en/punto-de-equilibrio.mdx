@@ -1,0 +1,50 @@
+import { BreakEvenCalculator } from '../../../blog/components/BreakEvenCalculator';
+
+export const meta = {
+  title: 'Break-even point: formula, example, calculator',
+  slug: 'punto-de-equilibrio',
+  description: 'How much you need to sell before you start making real money. Formula, step-by-step example and a calculator for your own business.',
+  publishedAt: '2026-07-03',
+  authorSlug: 'equipo-ferova',
+  category: 'rentabilidad',
+  tags: ['break-even point', 'profitability', 'fixed costs'],
+  relatedSlugs: ['costo-hora-freelancer', 'flujo-de-caja-servicios', 'cliente-rentable'],
+  cta: { label: 'Want to see your break-even point updated automatically?', href: '/app' },
+  status: 'published',
+  readingMinutes: 7,
+};
+
+Selling more doesn't always mean earning more. If you don't know exactly how much you need to sell before every extra peso becomes real profit, you're flying blind. The break-even point is that number: the line between "I'm covering my costs" and "I'm making money".
+
+## What the break-even point is
+
+It's the sales level at which your income exactly covers your fixed and variable costs — you neither lose nor earn. Everything you sell above that point is, largely, profit.
+
+## The formula
+
+```
+Break-even point (units) = Fixed costs / (Selling price - Variable cost per unit)
+```
+
+The denominator is called the **contribution margin**: what's left from each sale after covering its own variable cost, before touching fixed costs.
+
+## Step-by-step example
+
+A consultancy has fixed costs of COP 4,000,000 a month (office, base salaries, software). Each project sells for COP 120,000 and has a variable cost (subcontractors, commissions) of COP 30,000.
+
+- Contribution margin: 120,000 − 30,000 = COP 90,000
+- Break-even point: 4,000,000 / 90,000 = **44.4 → 45 projects a month**
+
+Until project 45, the consultancy is paying its fixed costs. From project 45 on, each additional project adds COP 90,000 of real profit.
+
+<BreakEvenCalculator />
+
+## Common mistakes when calculating it
+
+- **Mixing up fixed and variable costs.** Rent is fixed; sales commissions are variable. Mix them and the number comes out inflated or underestimated.
+- **Using an average price when you sell several products with different margins.** In that case, calculate break-even per product or service line, not as one global figure.
+- **Calculating it once and forgetting it.** Fixed costs and prices change; review your break-even point every month, not every year.
+
+## What to do with this number
+
+Knowing your break-even point changes how you make decisions: the minimum number of clients you need, whether a discount is sustainable, and how much real room you have before taking a cheaper project just to fill the calendar.

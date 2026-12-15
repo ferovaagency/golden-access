@@ -24,7 +24,7 @@ export function websiteSchema() {
 }
 
 /** price=null cuando todavia no esta confirmado -- omite el bloque `offers` en vez de inventar un numero. */
-export function softwareApplicationSchema(options?: { price?: string; priceCurrency?: string }) {
+export function softwareApplicationSchema(options?: { price?: string; priceCurrency?: string; locale?: "es" | "en" }) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -32,7 +32,9 @@ export function softwareApplicationSchema(options?: { price?: string; priceCurre
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description:
-      "Sistema operativo empresarial para finanzas, ventas, proyectos y planificación con asistente de IA contextual.",
+      options?.locale === "en"
+        ? "Business operating system for finances, sales, projects and planning with a context-aware AI assistant."
+        : "Sistema operativo empresarial para finanzas, ventas, proyectos y planificación con asistente de IA contextual.",
     ...(options?.price
       ? {
           offers: {

@@ -10,14 +10,16 @@ import {
   FolderKanban,
 } from "lucide-react";
 import { trackEvent } from "../../lib/analytics";
+import { useTr } from "../../i18n/locale";
 
 const demoViews = [
-  { id: "hoy", label: "Mi día", icon: LayoutDashboard },
-  { id: "finanzas", label: "Mi dinero", icon: Wallet },
-  { id: "proyectos", label: "Mis proyectos", icon: FolderKanban },
+  { id: "hoy", label: ["Mi día", "My day"], icon: LayoutDashboard },
+  { id: "finanzas", label: ["Mi dinero", "My money"], icon: Wallet },
+  { id: "proyectos", label: ["Mis proyectos", "My projects"], icon: FolderKanban },
 ] as const;
 
 export function ProductPreview() {
+  const tr = useTr();
   const [view, setView] = useState<(typeof demoViews)[number]["id"]>("hoy");
   const [done, setDone] = useState(false);
   return (
@@ -28,11 +30,11 @@ export function ProductPreview() {
           <i />
           <i />
         </span>
-        <span>Tu espacio de trabajo</span>
-        <span className="fo-live-dot">Vista de ejemplo</span>
+        <span>{tr("Tu espacio de trabajo", "Your workspace")}</span>
+        <span className="fo-live-dot">{tr("Vista de ejemplo", "Sample view")}</span>
       </div>
       <div className="fo-preview-body">
-        <div className="fo-demo-nav" role="group" aria-label="Explorar demostración">
+        <div className="fo-demo-nav" role="group" aria-label={tr("Explorar demostración", "Explore the demo")}>
           {demoViews.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -44,20 +46,20 @@ export function ProductPreview() {
               }}
             >
               <Icon size={15} aria-hidden="true" />
-              {label}
+              {tr(label[0], label[1])}
             </button>
           ))}
         </div>
         <div className="fo-demo-content" aria-live="polite">
           <div className="fo-demo-heading">
             <div>
-              <span className="fo-small-label">ESTUDIO CREATIVO · EJEMPLO</span>
+              <span className="fo-small-label">{tr("ESTUDIO CREATIVO · EJEMPLO", "CREATIVE STUDIO · SAMPLE")}</span>
               <h2>
                 {view === "hoy"
-                  ? "Hoy, enfócate en avanzar."
+                  ? tr("Hoy, enfócate en avanzar.", "Today, focus on moving forward.")
                   : view === "finanzas"
-                    ? "Tus números, sin vueltas."
-                    : "Todo tiene su lugar."}
+                    ? tr("Tus números, sin vueltas.", "Your numbers, straight up.")
+                    : tr("Todo tiene su lugar.", "Everything has its place.")}
               </h2>
             </div>
             <span className="fo-avatar" aria-hidden="true">
@@ -66,28 +68,28 @@ export function ProductPreview() {
           </div>
           <div className="fo-demo-metrics">
             <div>
-              <span>Ingresos del mes</span>
-              <strong>$8.400.000</strong>
-              <small>COP · ventas registradas</small>
+              <span>{tr("Ingresos del mes", "Income this month")}</span>
+              <strong>{tr("$8.400.000", "$8,400,000")}</strong>
+              <small>{tr("COP · ventas registradas", "COP · recorded sales")}</small>
             </div>
             <div>
-              <span>Por cobrar</span>
-              <strong>$2.100.000</strong>
-              <small>2 cobros pendientes</small>
+              <span>{tr("Por cobrar", "Receivable")}</span>
+              <strong>{tr("$2.100.000", "$2,100,000")}</strong>
+              <small>{tr("2 cobros pendientes", "2 payments pending")}</small>
             </div>
             <div>
-              <span>Horas registradas</span>
+              <span>{tr("Horas registradas", "Hours logged")}</span>
               <strong>
                 64 <em>h</em>
               </strong>
-              <small>En tus proyectos</small>
+              <small>{tr("En tus proyectos", "Across your projects")}</small>
             </div>
           </div>
           {view === "hoy" && (
             <>
               <div className="fo-demo-section-label">
-                <h3>Tu siguiente paso</h3>
-                <span>{done ? "2 de 3 pendientes" : "3 pendientes"}</span>
+                <h3>{tr("Tu siguiente paso", "Your next step")}</h3>
+                <span>{done ? tr("2 de 3 pendientes", "2 of 3 left") : tr("3 pendientes", "3 to do")}</span>
               </div>
               <button
                 type="button"
@@ -102,18 +104,18 @@ export function ProductPreview() {
                   {done ? <Check size={14} /> : <Circle size={16} />}
                 </span>
                 <span>
-                  <b>Enviar propuesta a Estudio Norte</b>
-                  <small>Proyecto de identidad · 30 min</small>
+                  <b>{tr("Enviar propuesta a Estudio Norte", "Send the proposal to Estudio Norte")}</b>
+                  <small>{tr("Proyecto de identidad · 30 min", "Brand identity project · 30 min")}</small>
                 </span>
-                <span className="fo-tag">{done ? "Listo" : "Prioridad"}</span>
+                <span className="fo-tag">{done ? tr("Listo", "Done") : tr("Prioridad", "Priority")}</span>
               </button>
               <div className="fo-task">
                 <span className="fo-check-circle">
                   <Circle size={16} />
                 </span>
                 <span>
-                  <b>Revisar el cobro de Casa Oliva</b>
-                  <small>Saldo pendiente · $1.200.000</small>
+                  <b>{tr("Revisar el cobro de Casa Oliva", "Check the Casa Oliva payment")}</b>
+                  <small>{tr("Saldo pendiente · $1.200.000", "Outstanding · COP 1,200,000")}</small>
                 </span>
                 <ChevronRight size={16} />
               </div>
@@ -122,8 +124,8 @@ export function ProductPreview() {
                   <Circle size={16} />
                 </span>
                 <span>
-                  <b>Diseñar la primera propuesta</b>
-                  <small>Estudio Norte · bloque de 90 min</small>
+                  <b>{tr("Diseñar la primera propuesta", "Design the first proposal")}</b>
+                  <small>{tr("Estudio Norte · bloque de 90 min", "Estudio Norte · 90 min block")}</small>
                 </span>
                 <Clock3 size={16} />
               </div>
@@ -132,9 +134,9 @@ export function ProductPreview() {
                   ✦
                 </span>
                 <p>
-                  Menos pendientes en tu cabeza.
+                  {tr("Menos pendientes en tu cabeza.", "Fewer things to keep in your head.")}
                   <br />
-                  <b>Más claridad para tu siguiente paso.</b>
+                  <b>{tr("Más claridad para tu siguiente paso.", "More clarity for your next step.")}</b>
                 </p>
               </div>
             </>
@@ -142,13 +144,13 @@ export function ProductPreview() {
           {view === "finanzas" && (
             <>
               <div className="fo-demo-section-label">
-                <h3>Ingresos y costos registrados</h3>
-                <span>Ejemplo · COP</span>
+                <h3>{tr("Ingresos y costos registrados", "Recorded income and costs")}</h3>
+                <span>{tr("Ejemplo · COP", "Sample · COP")}</span>
               </div>
               <div
                 className="fo-chart"
                 role="img"
-                aria-label="Ejemplo: ingresos crecen de enero a junio; los costos son menores que los ingresos."
+                aria-label={tr("Ejemplo: ingresos crecen de enero a junio; los costos son menores que los ingresos.", "Sample: income grows from January to June; costs stay below income.")}
               >
                 {[40, 54, 47, 72, 62, 90].map((h, i) => (
                   <div key={i}>
@@ -156,28 +158,28 @@ export function ProductPreview() {
                       <i style={{ height: `${h}%` }} />
                       <i style={{ height: `${h * 0.52}%` }} />
                     </span>
-                    <small>{["Ene", "Feb", "Mar", "Abr", "May", "Jun"][i]}</small>
+                    <small>{tr("Ene,Feb,Mar,Abr,May,Jun", "Jan,Feb,Mar,Apr,May,Jun").split(",")[i]}</small>
                   </div>
                 ))}
               </div>
               <div className="fo-chart-key">
-                <span>● Ingresos</span>
-                <span>● Costos</span>
+                <span>{tr("● Ingresos", "● Income")}</span>
+                <span>{tr("● Costos", "● Costs")}</span>
               </div>
               <p className="fo-demo-footnote">
-                Cruza lo que cobras, lo que gastas y el tiempo que dedicas.
+                {tr("Cruza lo que cobras, lo que gastas y el tiempo que dedicas.", "Compare what you charge, what you spend and the time you put in.")}
               </p>
             </>
           )}
           {view === "proyectos" && (
             <>
               <div className="fo-demo-section-label">
-                <h3>Proyectos en marcha</h3>
-                <span>2 activos</span>
+                <h3>{tr("Proyectos en marcha", "Projects in progress")}</h3>
+                <span>{tr("2 activos", "2 active")}</span>
               </div>
               {[
-                { name: "Estudio Norte", work: "Identidad de marca", progress: 65 },
-                { name: "Casa Oliva", work: "Sitio web", progress: 40 },
+                { name: "Estudio Norte", work: tr("Identidad de marca", "Brand identity"), progress: 65 },
+                { name: "Casa Oliva", work: tr("Sitio web", "Website"), progress: 40 },
               ].map((p) => (
                 <div className="fo-demo-project" key={p.name}>
                   <span>
@@ -193,9 +195,9 @@ export function ProductPreview() {
               <div className="fo-demo-note">
                 <FolderKanban size={20} />
                 <p>
-                  Cliente, objetivos y entregables.
+                  {tr("Cliente, objetivos y entregables.", "Client, goals and deliverables.")}
                   <br />
-                  <b>El contexto completo, en un lugar.</b>
+                  <b>{tr("El contexto completo, en un lugar.", "The full context, in one place.")}</b>
                 </p>
               </div>
             </>
@@ -203,7 +205,7 @@ export function ProductPreview() {
         </div>
       </div>
       <div className="fo-preview-caption">
-        <span>Demostración interactiva · datos ficticios</span>
+        <span>{tr("Demostración interactiva · datos ficticios", "Interactive demo · fictional data")}</span>
         <ArrowUpRight size={14} aria-hidden="true" />
       </div>
     </div>

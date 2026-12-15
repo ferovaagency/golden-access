@@ -3,35 +3,37 @@ import { SeoHead } from '../../seo/SeoHead';
 import { breadcrumbSchema, softwareApplicationSchema } from '../../seo/StructuredData';
 import { FeaturePageLayout } from '../components/FeaturePageLayout';
 import { Reveal } from '../components/Reveal';
-
-const ROWS = [
-  { c: 'Ingresos octubre', v: '$ 18.420.000', d: '+12%', up: true },
-  { c: 'Egresos operativos', v: '$ 6.870.000', d: '−4%', up: true },
-  { c: 'IVA a pagar', v: '$ 1.240.000', d: 'Vence 20', up: false },
-  { c: 'Flujo proyectado 30d', v: '$ 9.310.000', d: 'Sano', up: true },
-];
+import { useTr } from '../../i18n/locale';
 
 export default function FeatureFinancePage() {
+  const tr = useTr();
+  const ROWS = [
+    { c: tr("Ingresos octubre", "October income"), v: tr("$ 18.420.000", "$ 18,420,000"), d: '+12%', up: true },
+    { c: tr("Egresos operativos", "Operating expenses"), v: tr("$ 6.870.000", "$ 6,870,000"), d: '−4%', up: true },
+    { c: tr("IVA a pagar", "VAT payable"), v: tr("$ 1.240.000", "$ 1,240,000"), d: tr("Vence 20", "Due on the 20th"), up: false },
+    { c: tr("Flujo proyectado 30d", "30-day projected cash flow"), v: tr("$ 9.310.000", "$ 9,310,000"), d: tr("Sano", "Healthy"), up: true },
+  ];
+
   return (
     <>
       <SeoHead
-        title="Software financiero para pequeñas empresas"
-        description="Centraliza ingresos, egresos, flujo de caja e IVA colombiano en un solo lugar, con punto de equilibrio y alertas tributarias calculadas automáticamente."
+        title={tr("Software financiero para pequeñas empresas", "Finance software for small businesses")}
+        description={tr("Centraliza ingresos, egresos, flujo de caja e IVA colombiano en un solo lugar, con punto de equilibrio y alertas tributarias calculadas automáticamente.", "Keep income, expenses, cash flow and Colombian VAT in one place, with break-even and tax alerts calculated automatically.")}
         path="/funciones/finanzas"
         jsonLd={[
           softwareApplicationSchema(),
-          breadcrumbSchema([{ name: 'Inicio', path: '/' }, { name: 'Producto', path: '/funciones' }, { name: 'Finanzas', path: '/funciones/finanzas' }]),
+          breadcrumbSchema([{ name: tr("Inicio", "Home"), path: '/' }, { name: tr("Producto", "Product"), path: '/funciones' }, { name: tr("Finanzas", "Finance"), path: '/funciones/finanzas' }]),
         ]}
       />
       <FeaturePageLayout
-        eyebrow="Finanzas"
-        title="Software financiero para pequeñas empresas"
-        subtitle="Ingresos, egresos, costos y flujo de caja proyectado en un solo panel, con el IVA colombiano calculado sin hojas de cálculo aparte."
+        eyebrow={tr("Finanzas", "Finance")}
+        title={tr("Software financiero para pequeñas empresas", "Finance software for small businesses")}
+        subtitle={tr("Ingresos, egresos, costos y flujo de caja proyectado en un solo panel, con el IVA colombiano calculado sin hojas de cálculo aparte.", "Income, expenses, costs and projected cash flow in a single dashboard, with Colombian VAT calculated without side spreadsheets.")}
         features={[
-          'Punto de equilibrio y margen por servicio calculados automáticamente',
-          'Flujo de caja proyectado, no solo histórico',
-          'Alertas tributarias antes de que venzan los plazos',
-          'Respaldo e importación desde Google Sheets cuando lo necesites',
+          tr("Punto de equilibrio y margen por servicio calculados automáticamente", "Break-even point and margin per service calculated automatically"),
+          tr("Flujo de caja proyectado, no solo histórico", "Projected cash flow, not just historical"),
+          tr("Alertas tributarias antes de que venzan los plazos", "Tax alerts before deadlines hit"),
+          tr("Respaldo e importación desde Google Sheets cuando lo necesites", "Backup and import from Google Sheets whenever you need it"),
         ]}
         demo={
           <div className="rounded-[var(--ferova-radius-card)] border border-[var(--ferova-line)] bg-[var(--ferova-surface)] p-4 shadow-[var(--ferova-shadow)]">
@@ -51,26 +53,25 @@ export default function FeatureFinancePage() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-[#a39a8a]">Datos de demostración</p>
+            <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-[#a39a8a]">{tr("Datos de demostración", "Demo data")}</p>
           </div>
         }
       >
         <section className="border-t border-[var(--ferova-line)] bg-[var(--ferova-soft)]">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <Reveal>
-              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">Por qué separar finanzas en varias herramientas te cuesta margen</h2>
+              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">{tr("Por qué separar finanzas en varias herramientas te cuesta margen", "Why splitting finances across several tools costs you margin")}</h2>
               <p className="mt-3 text-[#57524a]">
-                Cuando ingresos, egresos y horas viven en archivos distintos, calcular tu rentabilidad real requiere cruzar datos manualmente cada vez.
-                Ferova One calcula punto de equilibrio, margen por servicio y flujo de caja proyectado en tiempo real, a partir de los mismos datos que ya registrás.
+                {tr("Cuando ingresos, egresos y horas viven en archivos distintos, calcular tu rentabilidad real requiere cruzar datos manualmente cada vez. Ferova One calcula punto de equilibrio, margen por servicio y flujo de caja proyectado en tiempo real, a partir de los mismos datos que ya registrás.", "When income, expenses and hours live in separate files, working out your real profitability means cross-checking data by hand every time. Ferova One calculates break-even, margin per service and projected cash flow in real time, from the same data you already record.")}
               </p>
               <p className="mt-3 text-sm text-[#8a8377]">
-                Lee más sobre el tema en{' '}
+                {tr("Lee más sobre el tema en", "Read more in ")}{' '}
                 <Link to="/blog/punto-de-equilibrio" className="font-medium text-[var(--ferova-brand)] underline">
-                  punto de equilibrio: fórmula, ejemplo y calculadora
+                  {tr("punto de equilibrio: fórmula, ejemplo y calculadora", "break-even point: formula, example and calculator")}
                 </Link>{' '}
-                o en{' '}
+                {tr("o en", " or in ")}{' '}
                 <Link to="/blog/flujo-de-caja-servicios" className="font-medium text-[var(--ferova-brand)] underline">
-                  flujo de caja para empresas de servicios
+                  {tr("flujo de caja para empresas de servicios", "cash flow for service businesses")}
                 </Link>
                 .
               </p>
