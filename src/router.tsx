@@ -18,6 +18,7 @@ const Terminos = lazy(() => import("./routes/Terminos"));
 const Reembolsos = lazy(() => import("./routes/Reembolsos"));
 const Subencargados = lazy(() => import("./routes/Subencargados"));
 const Seguridad = lazy(() => import("./routes/Seguridad"));
+const TalentoPerfil = lazy(() => import("./routes/TalentoPerfil"));
 const Novedades = lazy(() => import("./routes/Novedades"));
 const Landing = lazy(() => import("./routes/Landing"));
 
@@ -27,6 +28,7 @@ const FeatureFinancePage = lazy(() => import("./marketing/pages/FeatureFinancePa
 const FeatureCRMPage = lazy(() => import("./marketing/pages/FeatureCRMPage"));
 const FeaturePlannerPage = lazy(() => import("./marketing/pages/FeaturePlannerPage"));
 const FeatureAIPage = lazy(() => import("./marketing/pages/FeatureAIPage"));
+const QueEsFeroaOnePage = lazy(() => import("./marketing/pages/QueEsFeroaOnePage"));
 const PricingPage = lazy(() => import("./marketing/pages/PricingPage"));
 const BlogIndexPage = lazy(() => import("./blog/pages/BlogIndexPage"));
 const BlogCategoryPage = lazy(() => import("./blog/pages/BlogCategoryPage"));
@@ -90,6 +92,7 @@ export function AppRoutes() {
             <Route path="/funciones/crm" element={<FeatureCRMPage />} />
             <Route path="/funciones/planner" element={<FeaturePlannerPage />} />
             <Route path="/funciones/asistente-ia" element={<FeatureAIPage />} />
+            <Route path="/que-es-ferova-one" element={<SpanishOnly><QueEsFeroaOnePage /></SpanishOnly>} />
             <Route path="/precios" element={<PricingPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
             <Route path="/blog/categoria/:slug" element={<BlogCategoryPage />} />
@@ -100,6 +103,7 @@ export function AppRoutes() {
             <Route path="/reembolsos" element={<Reembolsos />} />
             <Route path="/subencargados" element={<Subencargados />} />
             <Route path="/seguridad" element={<Seguridad />} />
+            <Route path="/talento/:slug" element={<TalentoPerfil />} />
             <Route path="/novedades" element={<Novedades />} />
             <Route path="/admin/*" element={<SpanishOnly><AdminCRMRoute /></SpanishOnly>} />
             <Route path="/maintenance" element={<MaintenancePage />} />

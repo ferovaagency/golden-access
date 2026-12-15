@@ -85,15 +85,21 @@ function TrialLink({
   className?: string;
 }) {
   const tr = useTr();
+  const track = () => trackEvent("hero_primary_cta", { path: "/", source });
+  // "Empezar gratis" siempre va a /app; los enlaces que dicen "planes" bajan a #precios.
+  if (children) {
+    return (
+      <a className={`fo-button ${className}`} href="#precios" onClick={track}>
+        {children}
+        <ArrowRight size={17} aria-hidden="true" />
+      </a>
+    );
+  }
   return (
-    <a
-      className={`fo-button ${className}`}
-      href="#precios"
-      onClick={() => trackEvent("hero_primary_cta", { path: "/", source })}
-    >
-      {children ?? tr("Empezar gratis", "Start for free")}
+    <AppLink className={`fo-button ${className}`} onClick={track}>
+      {tr("Empezar gratis", "Start for free")}
       <ArrowRight size={17} aria-hidden="true" />
-    </a>
+    </AppLink>
   );
 }
 
@@ -131,7 +137,7 @@ function LandingHeader() {
           >
             {tr("Entrar", "Log in (app in Spanish)")}
           </AppLink>
-          <TrialLink source="header">{tr("Probar gratis", "Try it free")}</TrialLink>
+          <TrialLink source="header" />
           <button
             ref={menuButton}
             type="button"
