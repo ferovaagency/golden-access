@@ -125,7 +125,7 @@ CREATE POLICY "solicitudes responde freelancer" ON public.trabajo_solicitudes FO
 -- inmutable (publicador_id, freelancer_id, puesto_id, mensaje, created_at).
 -- La política no puede comparar OLD con NEW, por eso va un trigger.
 CREATE OR REPLACE FUNCTION public.trabajo_solicitudes_solo_responder()
-RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF current_user IN ('postgres', 'service_role', 'supabase_admin') THEN RETURN NEW; END IF;
   IF NEW.id IS DISTINCT FROM OLD.id
@@ -141,7 +141,7 @@ BEGIN
   END IF;
   NEW.respondida_at := now();
   RETURN NEW;
-END $;
+END $$;
 DROP TRIGGER IF EXISTS trg_trabajo_solicitudes_solo_responder ON public.trabajo_solicitudes;
 CREATE TRIGGER trg_trabajo_solicitudes_solo_responder BEFORE UPDATE ON public.trabajo_solicitudes
   FOR EACH ROW EXECUTE FUNCTION public.trabajo_solicitudes_solo_responder();
