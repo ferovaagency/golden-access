@@ -8,19 +8,19 @@ export default function TerminosEn() {
       <SeoHead title="Terms and Conditions" description="Ferova One terms and conditions of use." path="/terminos" />
       <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
         <header className="border-b border-slate-200 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova OS</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova One</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Terms and Conditions of Use</h1>
-          <p className="mt-3 text-sm text-slate-500">Version 1.1 · In force since July 17, 2026 · Last updated: October 9, 2026</p>
+          <p className="mt-3 text-sm text-slate-500">Version 1.1 · In force since July 17, 2026 · Last updated: December 14, 2026</p>
         </header>
 
         <div className="mt-8 space-y-8">
           <Section title="1. Acceptance and service provider">
-            <p>By creating an account you accept these Terms and the <Link className="font-semibold text-blue-700 underline" to="/privacidad">Personal Data Processing Policy</Link>. If you do not agree, do not use Ferova OS.</p>
-            <p>The service is provided by María Fernanda Calderón, a natural person registered as a merchant, trading as Ferova Agency, tax ID (NIT) 1000502437-0, with address at Calle 74 #15-80, Bogotá D.C., Colombia.</p>
+            <p>By creating an account you accept these Terms and the <Link className="font-semibold text-blue-700 underline" to="/privacidad">Personal Data Processing Policy</Link>. If you do not agree, do not use Ferova One.</p>
+            <p>The service is provided by María Fernanda Calderón Osorio, a natural person operating under the brand Ferova, tax ID (NIT) 1000502437-0, with address at Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia.</p>
           </Section>
 
           <Section title="2. Service and users">
-            <p>Ferova OS is a SaaS platform for managing finances, CRM, planning and artificial intelligence assistance, intended for people over 18 acting in a business or professional activity.</p>
+            <p>Ferova One is a SaaS platform for managing finances, CRM, planning and artificial intelligence assistance, intended for people over 18 acting in a business or professional activity.</p>
             <p>It is not certified accounting software, an electronic invoicing system or professional advice. You are responsible for protecting your credentials and for the activity carried out from your account.</p>
           </Section>
 
@@ -58,7 +58,7 @@ export default function TerminosEn() {
           <Section title="8. Termination, changes and contact">
             <p>You can cancel your subscription and request deletion of your account. If there is an active subscription, you must also cancel it through the payment processor; deleting the account does not by itself stop charges.</p>
             <p>We may modify these Terms with at least 30 days' notice where applicable. They are governed by Colombian law, without prejudice to any applicable mandatory consumer protection rules.</p>
-            <p>Contact: María Fernanda Calderón — Ferova Agency · gerencia@seoparaecommerce.co · Calle 74 #15-80, Bogotá D.C., Colombia.</p>
+            <p>Contact: María Fernanda Calderón Osorio — Ferova · Gerencia@seoparaecommerce.co · Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia.</p>
           </Section>
         </div>
       </article>

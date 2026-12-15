@@ -8,15 +8,15 @@ export default function PrivacidadEn() {
       <SeoHead title="Personal Data Processing Policy" description="How Ferova One processes personal data." path="/privacidad" />
       <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
         <header className="border-b border-slate-200 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova OS</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova One</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Personal Data Processing Policy</h1>
-          <p className="mt-3 text-sm text-slate-500">Version 1.1 · In force since July 17, 2026 · Last updated: October 9, 2026</p>
+          <p className="mt-3 text-sm text-slate-500">Version 1.1 · In force since July 17, 2026 · Last updated: December 14, 2026</p>
         </header>
 
         <div className="mt-8 space-y-8">
           <Section title="1. Who the data controller is">
-            <p><strong>María Fernanda Calderón</strong>, a sole proprietor doing business under the trade name <strong>Ferova Agency</strong>, tax ID (NIT) 1000502437-0, domiciled at Calle 74 #15-80, Bogotá D.C., Colombia, is the Data Controller for the personal data collected through Ferova OS.</p>
-            <p>Contact: gerencia@seoparaecommerce.co · WhatsApp +1 786 578 7671 · Calle 74 #15-80, Bogotá D.C., Colombia.</p>
+            <p><strong>María Fernanda Calderón Osorio</strong>, a natural person operating under the brand <strong>Ferova</strong>, tax ID (NIT) 1000502437-0, domiciled at Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia, is the Data Controller for the personal data collected through Ferova One.</p>
+            <p>Contact: Gerencia@seoparaecommerce.co · WhatsApp +1 786 578 7671 · Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia.</p>
             <p>This policy is issued under Colombian Law 1581 of 2012, Decree 1074 of 2015 and the other applicable Colombian regulations.</p>
           </Section>
 
@@ -49,7 +49,7 @@ export default function PrivacidadEn() {
 
           <Section title="5. International transfers">
             <p>To provide the service, data may be processed by Google LLC, OpenAI, Lovable and Supabase in the United States, as processors providing technology services. If you connect optional integrations (Google Workspace, Notion, Apollo, WhatsApp), the data you choose to sync travels to those providers as described in the <Link className="font-semibold text-blue-700 underline" to="/subencargados">list of sub-processors</Link>. Whop, Inc. processes purchase data as an independent controller of the transaction, from the United States or other jurisdictions where it operates.</p>
-            <p>By accepting this policy you expressly authorize these transfers, which are necessary to run Ferova OS. If you do not authorize them, we cannot provide you with the service.</p>
+            <p>By accepting this policy you expressly authorize these transfers, which are necessary to run Ferova One. If you do not authorize them, we cannot provide you with the service.</p>
           </Section>
 
           <Section title="6. Third-party data">
@@ -59,16 +59,16 @@ export default function PrivacidadEn() {
 
           <Section title="7. Your rights">
             <p>You may access, update and correct your data, ask for proof of authorization, be informed about how your data is used, withdraw authorization, request deletion and access your data free of charge. You may also file complaints with Colombia’s Superintendence of Industry and Commerce.</p>
-            <p>To exercise these rights, write to gerencia@seoparaecommerce.co with your name, the right you are requesting and the facts. Inquiries are answered within 10 business days, extendable by 5; claims within 15 business days, extendable by 8. From the app you can download a copy of your data and request the deletion of your account in Settings.</p>
+            <p>To exercise these rights, write to Gerencia@seoparaecommerce.co with your name, the right you are requesting and the facts. Inquiries are answered within 10 business days, extendable by 5; claims within 15 business days, extendable by 8. From the app you can download a copy of your data and request the deletion of your account in Settings.</p>
           </Section>
 
           <Section title="8. Retention, security and changes">
-            <p>We keep account data while the account is active and for up to 30 days after you ask to delete it (a grace period in case you change your mind); it is then deleted, unless legal obligations apply. Conversations with the assistant and onboarding, and AI usage logs, are kept for up to 12 months. Payment records are kept by Paddle according to its obligations.</p>
+            <p>We keep account data while the account is active and for up to 30 days after you ask to delete it (a grace period in case you change your mind); it is then deleted, unless legal obligations apply. Conversations with the assistant and onboarding, and AI usage logs, are kept for up to 12 months. Payment records are kept by Whop according to its obligations.</p>
             <p>We apply encryption in transit, access controls and credential management. No measure is infallible. Material changes to this policy will be communicated and will require new authorization where applicable.</p>
           </Section>
         </div>
 
-        <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">Term of the policy and the databases: for as long as Ferova OS provides the service and the data is needed for these purposes.</footer>
+        <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">Term of the policy and the databases: for as long as Ferova One provides the service and the data is needed for these purposes.</footer>
       </article>
     </main>
   );
