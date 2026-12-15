@@ -15,9 +15,9 @@ export default function Seguridad() {
       <SeoHead title="Seguridad" description="Cómo Ferova One protege tus datos: aislamiento por cuenta, cifrado, respaldos y proveedores." path="/seguridad" />
       <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
         <header className="border-b border-slate-200 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova OS</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova One</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Seguridad</h1>
-          <p className="mt-3 text-sm text-slate-500">Cómo protegemos tus datos. Última actualización: 12 de agosto de 2026.</p>
+          <p className="mt-3 text-sm text-slate-500">Cómo protegemos tus datos. Última actualización: 14 de diciembre de 2026.</p>
         </header>
 
         <div className="mt-8 space-y-8">
@@ -63,12 +63,12 @@ export default function Seguridad() {
           </Section>
 
           <Section title="Soporte y respuesta">
-            <p>Canal de soporte: <strong>gerencia@seoparaecommerce.co</strong>. Horario de atención: lunes a viernes, 9:00–18:00 (hora Colombia). Nos comprometemos a una primera respuesta en un día hábil.</p>
+            <p>Canal de soporte: <strong>Gerencia@seoparaecommerce.co</strong>. Horario de atención: lunes a viernes, 9:00–18:00 (hora Colombia). Nos comprometemos a una primera respuesta en un día hábil.</p>
             <p>Ante un incidente que afecte el servicio, comunicamos el estado de forma proactiva hasta resolverlo.</p>
           </Section>
 
           <Section title="Reportar un problema de seguridad">
-            <p>Si encuentras una posible vulnerabilidad, escríbenos a <strong>gerencia@seoparaecommerce.co</strong> con el asunto «Seguridad». Respondemos con prioridad y agradecemos el reporte responsable. Por favor no divulgues públicamente el hallazgo hasta que lo hayamos resuelto.</p>
+            <p>Si encuentras una posible vulnerabilidad, escríbenos a <strong>Gerencia@seoparaecommerce.co</strong> con el asunto «Seguridad». Respondemos con prioridad y agradecemos el reporte responsable. Por favor no divulgues públicamente el hallazgo hasta que lo hayamos resuelto.</p>
           </Section>
         </div>
       </article>

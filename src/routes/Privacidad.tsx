@@ -11,15 +11,15 @@ export default function Privacidad() {
       <SeoHead title="Política de Tratamiento de Datos" description="Política de tratamiento de datos personales de Ferova One." path="/privacidad" />
       <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
         <header className="border-b border-slate-200 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova OS</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Ferova One</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Política de Tratamiento de Datos Personales</h1>
-          <p className="mt-3 text-sm text-slate-500">Versión 1.1 · Vigente desde el 17 de julio de 2026 · Última actualización: 9 de octubre de 2026</p>
+          <p className="mt-3 text-sm text-slate-500">Versión 1.1 · Vigente desde el 17 de julio de 2026 · Última actualización: 14 de diciembre de 2026</p>
         </header>
 
         <div className="mt-8 space-y-8">
           <Section title="1. Quién es el responsable">
-            <p><strong>María Fernanda Calderón</strong>, persona natural comerciante que actúa bajo el nombre comercial <strong>Ferova Agency</strong>, NIT 1000502437-0, con domicilio en Calle 74 #15-80, Bogotá D.C., Colombia, es la Responsable del Tratamiento de los datos personales recolectados mediante Ferova OS.</p>
-            <p>Contacto: gerencia@seoparaecommerce.co · WhatsApp +1 786 578 7671 · Calle 74 #15-80, Bogotá D.C., Colombia.</p>
+            <p><strong>María Fernanda Calderón Osorio</strong>, persona natural que opera bajo la marca <strong>Ferova</strong>, NIT 1000502437-0, con domicilio en Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia, es la Responsable del Tratamiento de los datos personales recolectados mediante Ferova One.</p>
+            <p>Contacto: Gerencia@seoparaecommerce.co · WhatsApp +1 786 578 7671 · Carrera 7 # 156-78, Torre 2, Oficina 1004, Bogotá, Colombia.</p>
             <p>Esta política se expide conforme a la Ley 1581 de 2012, el Decreto 1074 de 2015 y las normas colombianas aplicables.</p>
           </Section>
 
@@ -52,7 +52,7 @@ export default function Privacidad() {
 
           <Section title="5. Transferencias internacionales">
             <p>Para prestar el servicio, los datos pueden ser tratados por Google LLC, OpenAI, Lovable y Supabase en Estados Unidos, como encargados que prestan servicios tecnológicos. Si conectas integraciones opcionales (Google Workspace, Notion, Apollo, WhatsApp), los datos que decidas sincronizar viajan a esos proveedores según se describe en la <Link className="font-semibold text-blue-700 underline" to="/subencargados">lista de subencargados</Link>. Whop, Inc. trata los datos de compra como responsable independiente de la transacción, desde Estados Unidos u otras jurisdicciones donde opere.</p>
-            <p>Al aceptar esta política autorizas de manera expresa estas transmisiones necesarias para operar Ferova OS. Si no las autorizas, no podremos prestarte el servicio.</p>
+            <p>Al aceptar esta política autorizas de manera expresa estas transmisiones necesarias para operar Ferova One. Si no las autorizas, no podremos prestarte el servicio.</p>
           </Section>
 
           <Section title="6. Datos de terceros">
@@ -62,16 +62,16 @@ export default function Privacidad() {
 
           <Section title="7. Tus derechos">
             <p>Puedes conocer, actualizar, rectificar, solicitar prueba de autorización, ser informado sobre el uso, revocar autorización, pedir supresión y acceder gratuitamente a tus datos. También puedes presentar quejas ante la Superintendencia de Industria y Comercio.</p>
-            <p>Para ejercerlos, escribe a gerencia@seoparaecommerce.co con tu nombre, derecho solicitado y hechos. Las consultas se atienden en hasta 10 días hábiles prorrogables por 5; los reclamos, en hasta 15 días hábiles prorrogables por 8. Desde la app puedes descargar una copia de tus datos y solicitar la eliminación de tu cuenta en Configuración.</p>
+            <p>Para ejercerlos, escribe a Gerencia@seoparaecommerce.co con tu nombre, derecho solicitado y hechos. Las consultas se atienden en hasta 10 días hábiles prorrogables por 5; los reclamos, en hasta 15 días hábiles prorrogables por 8. Desde la app puedes descargar una copia de tus datos y solicitar la eliminación de tu cuenta en Configuración.</p>
           </Section>
 
           <Section title="8. Conservación, seguridad y cambios">
-            <p>Conservamos datos de cuenta mientras esté activa y hasta 30 días después de que pidas eliminarla (plazo de gracia para arrepentirte); luego se suprimen, salvo obligaciones legales aplicables. Las conversaciones con el asistente y el onboarding, y los registros de uso de la IA, se conservan hasta 12 meses. Los registros de pago los conserva Paddle según sus obligaciones.</p>
+            <p>Conservamos datos de cuenta mientras esté activa y hasta 30 días después de que pidas eliminarla (plazo de gracia para arrepentirte); luego se suprimen, salvo obligaciones legales aplicables. Las conversaciones con el asistente y el onboarding, y los registros de uso de la IA, se conservan hasta 12 meses. Los registros de pago los conserva Whop según sus obligaciones.</p>
             <p>Aplicamos cifrado en tránsito, controles de acceso y gestión de credenciales. Ninguna medida es infalible. Los cambios sustanciales a esta política se comunicarán y requerirán nueva autorización cuando aplique.</p>
           </Section>
         </div>
 
-        <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">Vigencia de la política y las bases de datos: mientras Ferova OS preste el servicio y sea necesario para estas finalidades.</footer>
+        <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">Vigencia de la política y las bases de datos: mientras Ferova One preste el servicio y sea necesario para estas finalidades.</footer>
       </article>
     </main>
   );
