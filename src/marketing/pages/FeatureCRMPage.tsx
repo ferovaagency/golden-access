@@ -19,7 +19,7 @@ export default function FeatureCRMPage() {
     {
       heading: tr("Qué problema resuelve", "What problem it solves"),
       paragraphs: [
-        tr("Muchas oportunidades se pierden porque nadie hizo seguimiento a tiempo, no porque el cliente dijera que no. En Ferova One mueves cada prospecto por las etapas hasta cerrarlo, ves cuánto vale tu pipeline y recibes alertas cuando una oportunidad lleva demasiados días quieta.", "Many opportunities are lost because nobody followed up in time, not because the client said no. In Ferova One you move each lead through the stages until it closes, see how much your pipeline is worth and get alerts when an opportunity has sat idle for too long."),
+        tr("Muchas oportunidades se pierden porque nadie hizo seguimiento a tiempo, no porque el cliente dijera que no. En Ferova One mueves cada prospecto por las etapas hasta cerrarlo, ves cuánto vale tu pipeline y tienes un plan de acción para cada oportunidad.", "Many opportunities are lost because nobody followed up in time, not because the client said no. In Ferova One you move each lead through the stages until it closes, see how much your pipeline is worth and have an action plan for each opportunity."),
       ],
     },
     {
@@ -31,7 +31,7 @@ export default function FeatureCRMPage() {
   ];
   const FAQS = [
     { q: tr("¿Necesito configurar muchas etapas?", "Do I need to set up many stages?"), a: tr("No. Las etapas son pocas a propósito, para que mantener el pipeline al día tome minutos y no se convierta en otra tarea pendiente.", "No. The stages are few on purpose, so keeping the pipeline up to date takes minutes and does not become another chore.") },
-    { q: tr("¿Sirve si trabajo solo?", "Does it work if I work alone?"), a: tr("Sí. Está pensado para equipos de una o dos personas, y puedes compartir los datos con colaboradores si más adelante los necesitas.", "Yes. It is designed for teams of one or two people, and you can share the data with collaborators later if you need to.") },
+    { q: tr("¿Sirve si trabajo solo?", "Does it work if I work alone?"), a: tr("Sí. Puedes usarlo solo, y puedes compartir los datos con colaboradores si más adelante los necesitas.", "Yes. You can use it on your own, and you can share the data with collaborators later if you need to.") },
   ];
   const LEADS = [
     { n: 'Nova Studio', s: tr("Propuesta enviada", "Proposal sent"), temp: tr("Caliente", "Hot") },
@@ -43,7 +43,7 @@ export default function FeatureCRMPage() {
     <>
       <SeoHead
         title={tr("CRM para freelancers y pequeños negocios", "CRM for freelancers and small businesses")}
-        description={tr("Un CRM simple para freelancers y agencias pequeñas: pipeline por etapas, valor en juego y alertas de seguimiento para que ningún prospecto se enfríe.", "A simple CRM for freelancers and small agencies: a staged pipeline, deal value at a glance and follow-up alerts so no lead goes cold.")}
+        description={tr("Un CRM simple para freelancers y agencias pequeñas: pipeline por etapas, valor en juego y un plan de acción para cada oportunidad.", "A simple CRM for freelancers and small agencies: a staged pipeline, deal value at a glance and an action plan for each opportunity.")}
         path="/funciones/crm"
         jsonLd={[
           softwareApplicationSchema(),
@@ -57,7 +57,7 @@ export default function FeatureCRMPage() {
         subtitle={tr("Un pipeline simple que se actualiza de verdad, con IA que avisa cuándo una oportunidad lleva demasiados días sin movimiento.", "A simple pipeline that actually stays up to date, with AI that warns you when an opportunity has been idle too long.")}
         features={[
           tr("Etapas mínimas: nada de campos que nadie usa", "Minimal stages: no fields nobody fills in"),
-          tr("Alertas de oportunidades sin seguimiento", "Alerts for opportunities with no follow-up"),
+          tr("Plan de acción por oportunidad", "An action plan for each opportunity"),
           tr("Enriquecimiento de prospectos y outreach generado por IA", "Lead enrichment and AI-generated outreach"),
           tr("Conectado con Finanzas y Proyectos, sin duplicar datos", "Connected to Finance and Projects, with no duplicate data"),
         ]}
@@ -85,7 +85,7 @@ export default function FeatureCRMPage() {
         <section className="border-t border-[var(--ferova-line)] bg-[var(--ferova-soft)]">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <Reveal>
-              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">{tr("Un CRM que un equipo de una o dos personas realmente usa", "A CRM a one or two person team will actually use")}</h2>
+              <h2 className="font-display text-2xl font-semibold text-[#1f1b16]">{tr("Un CRM simple para trabajar solo o con tu equipo", "A simple CRM for working alone or with your team")}</h2>
               <p className="mt-3 text-[#57524a]">
                 {tr("Los CRM diseñados para equipos grandes tienen más campos de los que un negocio chico necesita. Ferova One usa las etapas mínimas que evitan perder oportunidades, sin la fricción de mantener actualizado un sistema complejo.", "CRMs built for large teams have more fields than a small business needs. Ferova One uses the minimum stages that keep opportunities from slipping, without the friction of maintaining a complex system.")}
               </p>

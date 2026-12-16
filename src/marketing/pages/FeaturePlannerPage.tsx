@@ -24,7 +24,7 @@ export default function FeaturePlannerPage() {
     {
       heading: tr("Cómo funciona", "How it works"),
       paragraphs: [
-        tr("Escribes tus pendientes sin filtro y la IA los ordena según tu energía, reservando bloques protegidos para el trabajo profundo. Si algo se atrasa, puedes reprogramarlo, y si conectas Google Calendar, tus tareas pueden sincronizarse con tu agenda. Con el tiempo, el Planner aprende cuánto te toma de verdad cada tarea, para que tus planes sean más realistas.", "You write down your to-dos unfiltered and the AI orders them around your energy, reserving protected blocks for deep work. If something slips you can reschedule it, and if you connect Google Calendar your tasks can sync with your calendar. Over time, the Planner learns how long each task really takes you, so your plans become more realistic."),
+        tr("Escribes tus pendientes sin filtro y la IA los ordena según tu energía, reservando bloques protegidos para el trabajo profundo. Si algo se atrasa, puedes reprogramarlo, y si conectas Google Calendar, tus tareas pueden sincronizarse con tu agenda. El Planner usa tu historial para estimar cuánto te toman las tareas, para que tus planes sean más realistas.", "You write down your to-dos unfiltered and the AI orders them around your energy, reserving protected blocks for deep work. If something slips you can reschedule it, and if you connect Google Calendar your tasks can sync with your calendar. The Planner uses your history to estimate how long tasks take you, so your plans become more realistic."),
       ],
     },
   ];
