@@ -18,6 +18,7 @@ const Terminos = lazy(() => import("./routes/Terminos"));
 const Reembolsos = lazy(() => import("./routes/Reembolsos"));
 const Subencargados = lazy(() => import("./routes/Subencargados"));
 const Seguridad = lazy(() => import("./routes/Seguridad"));
+const TalentoPerfil = lazy(() => import("./routes/TalentoPerfil"));
 const Novedades = lazy(() => import("./routes/Novedades"));
 const Landing = lazy(() => import("./routes/Landing"));
 
@@ -100,6 +101,7 @@ export function AppRoutes() {
             <Route path="/reembolsos" element={<Reembolsos />} />
             <Route path="/subencargados" element={<Subencargados />} />
             <Route path="/seguridad" element={<Seguridad />} />
+            <Route path="/talento/:slug" element={<TalentoPerfil />} />
             <Route path="/novedades" element={<Novedades />} />
             <Route path="/admin/*" element={<SpanishOnly><AdminCRMRoute /></SpanishOnly>} />
             <Route path="/maintenance" element={<MaintenancePage />} />

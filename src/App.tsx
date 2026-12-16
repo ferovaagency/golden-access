@@ -11,6 +11,7 @@ import { trackActivationOnce } from './lib/analytics';
 import { identifyUser, setActiveAccount } from './lib/observability';
 import { setActiveAccountId } from './lib/activeAccount';
 import { syncMemoria } from './lib/brainService';
+import { useFeature } from './lib/features';
 import PlanOnboarding from './components/PlanOnboarding';
 import ProductTour from './components/ProductTour';
 import IntegracionesView from './components/IntegracionesView';
@@ -69,6 +70,7 @@ const OperatingKpiDashboard = lazy(() => import('./components/OperatingKpiDashbo
 const FinanceOperativa = lazy(() => import('./components/FinanceOperativa'));
 const MarketingROI = lazy(() => import('./components/MarketingROI'));
 const MemoriaPanel = lazy(() => import('./components/MemoriaPanel'));
+const EncontrarTrabajo = lazy(() => import('./components/EncontrarTrabajo'));
 const PlanSettings = lazy(() => import('./components/PlanSettings'));
 
 import {
@@ -120,6 +122,7 @@ function AppInner() {
     handleSignOut, refreshAccess,
   } = useAuthAndAccess();
   const { success: toastOk, error: toastErr, confirm: askConfirm } = useToast();
+  const trabajoOn = useFeature('encontrar_trabajo', plan, isTeam);
   // Plan elegido en la landing (/app?plan=…&periodo=…). Se captura una sola
   // vez al montar, antes de que el gate de auth decida qué pantalla mostrar.
   const [planIntent] = useState<PlanIntent | null>(() => capturePlanIntentFromUrl());
@@ -713,7 +716,7 @@ function AppInner() {
     kpisOperativos: { entitlement: 'advanced_analytics', nombre: 'Metas de MRR y seguimiento' },
     holding: { entitlement: 'team_management', nombre: 'Varias empresas (holding)' },
   };
-  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
+  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
   const lockedActive = !!LOCKED_TABS[activeTab] && !modules[LOCKED_TABS[activeTab].entitlement];
   const lockedItem = (id: string, label: string, plan: string): NavigationItem => ({ id, label: `🔒 ${label}`, hint: `Disponible desde el plan ${plan}`, locked: true });
   /** Entrada normal si el plan la trae; si no, con candado y el plan que la desbloquea. */
@@ -794,6 +797,7 @@ function AppInner() {
         ...(modules.google_calendar ? [] : [{ id: 'locked-calendar', label: '🔒 Google Calendar', locked: true }]),
         ...(modules.google_sheets ? [] : [{ id: 'locked-sheets', label: '🔒 Google Sheets', locked: true }]),
       ] },
+      ...(trabajoOn ? [{ id: 'trabajo', label: 'Encontrar trabajo', hint: 'Perfiles de freelancers y puestos gratis' }] : []),
       { id: 'plan', label: 'Plan y suscripción', hint: 'Plan, pagos y cancelación' },
       gatedItem('memoria', 'Memoria', 'Cerebro del negocio: lo que sabe de ti y de tu operación'),
       ...(isTeam ? [{ id: 'admin', label: 'Administración Ferova', hint: 'Usuarios, planes, feedback y operaciones' }] : []),
@@ -1093,6 +1097,7 @@ function AppInner() {
               />
             )}
             {!lockedActive && activeTab === 'memoria' && <MemoriaPanel />}
+            {trabajoOn && activeTab === 'trabajo' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} />}
             {activeTab === 'plan' && <PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} />}
             {modules.crm_ventas && activeTab.startsWith('crm-') && (
               // Las pestañas de crecimiento (Pipeline, Citas, LinkedIn+Reddit,
