@@ -102,6 +102,7 @@ export function AppRoutes() {
             <Route path="/subencargados" element={<Subencargados />} />
             <Route path="/seguridad" element={<Seguridad />} />
             <Route path="/talento/:slug" element={<TalentoPerfil />} />
+            <Route path="/talento/:slug/:servicio" element={<TalentoPerfil />} />
             <Route path="/novedades" element={<Novedades />} />
             <Route path="/admin/*" element={<SpanishOnly><AdminCRMRoute /></SpanishOnly>} />
             <Route path="/maintenance" element={<MaintenancePage />} />

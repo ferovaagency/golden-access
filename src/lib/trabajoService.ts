@@ -3,12 +3,14 @@
 // (RLS + llave `encontrar_trabajo`); aquí solo se consulta y se valida lo básico.
 import { db } from './db';
 import { supabase } from './supabase';
+import { normalizarPerfilPlan, type PerfilPlan, type Servicio, type Testimonio } from './perfilPlan';
 
 export interface TrabajoPerfil {
   user_id: string; slug: string; nombre: string; titular: string; ciudad: string | null;
   habilidades: string[]; experiencia: string; portafolio_url: string | null; tarifa_referencia: string | null;
   c_publicar: boolean; c_ia: boolean; c_historial: boolean; c_buscadores: boolean; c_contacto: boolean;
   mayor_de_edad: boolean; consentimiento_version: string; consentimiento_at: string | null;
+  origen: 'manual' | 'pdf' | 'ia'; sitio_url: string | null; testimonios: Testimonio[]; servicios: Servicio[];
 }
 export interface TrabajoPuesto {
   id: string; publicador_id: string; titulo: string; descripcion: string; habilidades: string[];
@@ -22,6 +24,15 @@ export interface TrabajoSolicitud {
 export interface PerfilPublico {
   slug: string; nombre: string; titular: string; ciudad: string | null; habilidades: string[];
   experiencia: string; portafolio_url: string | null; tarifa_referencia: string | null;
+  plan: PerfilPlan; indexable: boolean; sitio_url: string | null; testimonios: Testimonio[]; servicios: Servicio[];
+}
+export interface TalentoResultado {
+  busqueda_id: string; user_id: string; slug: string; nombre: string; titular: string; ciudad: string | null;
+  habilidades: string[]; experiencia: string; tarifa_referencia: string | null; portafolio_url?: string | null; destacado: boolean;
+}
+export interface PerfilBorrador {
+  nombre: string; titular: string; ciudad: string; habilidades: string[]; experiencia: string;
+  portafolio_url: string; sitio_url: string; testimonios: Testimonio[]; servicios: Servicio[];
 }
 
 export const CONSENT_VERSION = 'v1.0-2026-12-05';
@@ -52,13 +63,30 @@ export async function borrarPerfil(uid: string): Promise<void> {
   const { error } = await (supabase as any).from('trabajo_perfiles').delete().eq('user_id', uid);
   if (error) throw new Error(error.message);
 }
-export async function buscarTalento(habilidad: string): Promise<TrabajoPerfil[]> {
-  let q = (supabase as any).from('trabajo_perfiles').select('*').eq('c_publicar', true).order('updated_at', { ascending: false }).limit(60);
-  const h = habilidad.trim();
-  if (h) q = q.or(`habilidades.cs.{${h.replace(/[{},"]/g, '')}},titular.ilike.%${h.replace(/[%,()]/g, '')}%`);
-  const { data, error } = await q;
+// Solo perfiles con plan Medio o Pro. Pro primero; luego coincidencias y elecciones recientes.
+// La base registra cada búsqueda para aprender de ella (sin puntaje visible).
+export async function buscarTalento(habilidad: string): Promise<TalentoResultado[]> {
+  const { data, error } = await (supabase as any).rpc('trabajo_buscar', { p_habilidad: habilidad.trim().slice(0, 80), p_limite: 60 });
   if (error) throw new Error(error.message);
-  return (data ?? []) as TrabajoPerfil[];
+  return (data ?? []) as TalentoResultado[];
+}
+/** Los 3 candidatos que sugiere la IA: máximo 3, sin puntaje. */
+export const TOP_CANDIDATOS = 3;
+export function sugeridos(rows: TalentoResultado[]): TalentoResultado[] { return rows.slice(0, TOP_CANDIDATOS); }
+/** El empleador eligió ver este perfil: alimenta el aprendizaje del buscador. No bloquea la navegación. */
+export function registrarSeleccion(busquedaId: string | null, slug: string): void {
+  (supabase as any).rpc('trabajo_registrar_seleccion', { p_busqueda: busquedaId, p_slug: slug }).then(() => undefined, () => undefined);
+}
+export async function miPlanTrabajo(): Promise<PerfilPlan> {
+  const { data } = await (supabase as any).rpc('trabajo_mi_plan');
+  return normalizarPerfilPlan(data);
+}
+/** Perfil estándar a partir de un PDF (LinkedIn "Guardar en PDF" o CV) y/o enlaces propios. No lee LinkedIn. */
+export async function perfilDesdeFuentes(input: { pdfBase64?: string; pdfNombre?: string; urls: string[] }): Promise<{ borrador: PerfilBorrador; origen: 'pdf' | 'ia' }> {
+  const { data, error } = await supabase.functions.invoke('perfil-desde-fuentes', { body: input });
+  if (error) throw new Error(error.message);
+  if (!data?.ok) throw new Error(data?.message ?? 'No se pudo armar el perfil.');
+  return { borrador: data.borrador as PerfilBorrador, origen: data.origen };
 }
 export async function listarPuestos(): Promise<TrabajoPuesto[]> {
   const { data, error } = await (supabase as any).from('trabajo_puestos').select('*').order('created_at', { ascending: false }).limit(100);
@@ -98,5 +126,6 @@ export async function contactoDe(solicitudId: string): Promise<string | null> {
 export async function perfilPublico(slug: string): Promise<PerfilPublico | null> {
   const { data, error } = await (supabase as any).rpc('trabajo_perfil_publico', { p_slug: slug });
   if (error) throw new Error(error.message);
-  return (data?.[0] as PerfilPublico | undefined) ?? null;
+  const r = data?.[0] as PerfilPublico | undefined;
+  return r ? { ...r, plan: normalizarPerfilPlan(r.plan), testimonios: r.testimonios ?? [], servicios: r.servicios ?? [] } : null;
 }
