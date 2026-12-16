@@ -57,7 +57,9 @@ export function DemoVideo() {
           onTimeUpdate={onTime}
           onPlay={() => { if (!iniciado) { setIniciado(true); trackEvent("demo_play", { path: "/", escena: activa }); } }}
           aria-label={tr("Demostración de Ferova One: costos, precio recomendado y resumen financiero", "Ferova One demo: costs, recommended price and financial summary")}
-        />
+        >
+          <a href="/demo/ferova-one-demo.mp4">{tr("Descargar la demostración de Ferova One (video MP4, 24 s)", "Download the Ferova One demo (MP4 video, 24 s)")}</a>
+        </video>
         {!iniciado && (
           <button type="button" className="fo-demo-play" onClick={() => ir(0)} aria-label={tr("Reproducir la demostración", "Play the demo")}>
             <Play size={22} aria-hidden="true" /> {tr("Ver la demo · 24 s", "Watch the demo · 24 s · app shown in Spanish")}
