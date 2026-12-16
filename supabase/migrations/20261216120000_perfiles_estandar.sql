@@ -15,7 +15,23 @@ ALTER TABLE public.trabajo_perfiles
 ALTER TABLE public.trabajo_perfiles
   ADD COLUMN IF NOT EXISTS plan_perfil text NOT NULL DEFAULT 'free' CHECK (plan_perfil IN ('free', 'medio', 'pro'));
 UPDATE public.trabajo_perfiles SET plan_perfil = 'free' WHERE plan_perfil <> 'free';
-REVOKE UPDATE (plan_perfil) ON public.trabajo_perfiles FROM public, anon, authenticated;
+-- El REVOKE por columna no sirve: el GRANT UPDATE de tabla (encontrar_trabajo) lo cubre. Se protege con un trigger,
+-- que cubre INSERT y UPDATE: el navegador (authenticated/anon) no puede crear ni subir el plan; service_role sí.
+CREATE OR REPLACE FUNCTION public.trabajo_perfiles_proteger_plan()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user IN ('authenticated', 'anon') THEN
+    IF TG_OP = 'INSERT' AND NEW.plan_perfil IS DISTINCT FROM 'free' THEN
+      RAISE EXCEPTION 'plan_perfil solo lo cambia el servidor' USING ERRCODE = '42501';
+    ELSIF TG_OP = 'UPDATE' AND NEW.plan_perfil IS DISTINCT FROM OLD.plan_perfil THEN
+      RAISE EXCEPTION 'plan_perfil solo lo cambia el servidor' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_trabajo_perfiles_proteger_plan ON public.trabajo_perfiles;
+CREATE TRIGGER trg_trabajo_perfiles_proteger_plan BEFORE INSERT OR UPDATE ON public.trabajo_perfiles
+  FOR EACH ROW EXECUTE FUNCTION public.trabajo_perfiles_proteger_plan();
 
 -- Plan efectivo: el guardado en el perfil; sin perfil → free.
 CREATE OR REPLACE FUNCTION public.trabajo_plan_de(p_uid uuid)
