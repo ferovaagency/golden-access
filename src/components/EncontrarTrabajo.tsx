@@ -1,8 +1,8 @@
 // Encontrar trabajo (Cola #54): perfil público de freelancer, puestos de
 // servicios independientes (publicar es gratis) y solicitudes de contacto.
 // Solo servicios: no es bolsa de vacantes laborales. La IA sugiere máximo 3 perfiles y no muestra puntajes.
-// Cola #93: perfil estándar (PDF/IA), plan Gratis/Medio/Pro. OJO legal: el texto de consentimiento v1.0 dice
-// "sin ranking"; la prioridad Pro lo contradice y requiere nueva versión del consentimiento (ver PR).
+// Cola #93: perfil estándar (PDF/IA), plan Gratis/Medio/Pro. el consentimiento es v1.1: la prioridad Pro solo
+// desempata entre perfiles igual de relevantes.
 import { useCallback, useEffect, useState } from 'react';
 import { useToast, errMsg } from './ui/toast';
 import { EmptyState, ErrorState, LoadingState } from './ui/AsyncState';
@@ -30,7 +30,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 
 const CONSENTS: { key: 'c_publicar' | 'c_ia' | 'c_historial' | 'c_buscadores' | 'c_contacto'; text: string }[] = [
   { key: 'c_publicar', text: 'Autorizo publicar mi perfil (nombre, titular, ciudad, habilidades, experiencia y portafolio) dentro de Ferova One para que otros usuarios me encuentren.' },
-  { key: 'c_ia', text: 'Autorizo que la IA de Ferova use los datos de mi perfil solo para sugerir (máximo 3 sugerencias, sin puntaje ni ranking) perfiles a quien busca talento.' },
+  { key: 'c_ia', text: 'Autorizo que la IA de Ferova use los datos de mi perfil solo para sugerir (máximo 3 sugerencias) perfiles a quien busca talento. El plan Pro da prioridad solo entre perfiles igual de relevantes; la relevancia siempre va primero.' },
   { key: 'c_historial', text: 'Autorizo mostrar en mi perfil mi historial de trabajo dentro de Ferova One. No incluyo datos sensibles.' },
   { key: 'c_buscadores', text: 'Autorizo una página pública de mi perfil que los buscadores (Google) puedan indexar. Si no marco esto, mi página pública no se muestra.' },
   { key: 'c_contacto', text: 'Autorizo compartir mi correo con quien me envíe una solicitud, únicamente después de que yo la acepte.' },

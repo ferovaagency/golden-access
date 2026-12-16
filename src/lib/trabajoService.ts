@@ -35,7 +35,7 @@ export interface PerfilBorrador {
   portafolio_url: string; sitio_url: string; testimonios: Testimonio[]; servicios: Servicio[];
 }
 
-export const CONSENT_VERSION = 'v1.0-2026-12-05';
+export const CONSENT_VERSION = 'v1.1-2026-12-16';
 
 export function slugify(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

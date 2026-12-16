@@ -10,22 +10,18 @@ ALTER TABLE public.trabajo_perfiles
   ADD COLUMN IF NOT EXISTS testimonios jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(testimonios) = 'array' AND jsonb_array_length(testimonios) <= 6),
   ADD COLUMN IF NOT EXISTS servicios jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(servicios) = 'array' AND jsonb_array_length(servicios) <= 6);
 
--- Plan efectivo: suscripción activa y no vencida → su plan; cortesía → su plan; nada → free.
+-- Plan del perfil (decisión de Mafe, 16-dic): todos los perfiles que ya existen pasan a Gratis y todo
+-- perfil nuevo nace en Gratis. El plan solo sube cuando el servidor (service_role) lo cambia; nunca el navegador.
+ALTER TABLE public.trabajo_perfiles
+  ADD COLUMN IF NOT EXISTS plan_perfil text NOT NULL DEFAULT 'free' CHECK (plan_perfil IN ('free', 'medio', 'pro'));
+UPDATE public.trabajo_perfiles SET plan_perfil = 'free' WHERE plan_perfil <> 'free';
+REVOKE UPDATE (plan_perfil) ON public.trabajo_perfiles FROM public, anon, authenticated;
+
+-- Plan efectivo: el guardado en el perfil; sin perfil → free.
 CREATE OR REPLACE FUNCTION public.trabajo_plan_de(p_uid uuid)
-RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-DECLARE v_plan text;
-BEGIN
-  SELECT s.plan INTO v_plan FROM public.user_subscriptions s
-  WHERE s.user_id = p_uid AND s.status = 'active' AND (s.expires_at IS NULL OR s.expires_at >= now())
-  ORDER BY s.created_at DESC LIMIT 1;
-  IF v_plan IS NULL THEN
-    SELECT g.plan INTO v_plan FROM public.courtesy_access_grants g
-    JOIN auth.users u ON lower(u.email) = lower(g.email) WHERE u.id = p_uid LIMIT 1;
-    IF NOT FOUND THEN RETURN 'free'; END IF;
-    v_plan := COALESCE(v_plan, 'full');
-  END IF;
-  RETURN CASE WHEN v_plan IN ('pro', 'full') THEN 'pro' WHEN v_plan = 'free' THEN 'free' ELSE 'medio' END;
-END $$;
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT COALESCE((SELECT p.plan_perfil FROM public.trabajo_perfiles p WHERE p.user_id = p_uid LIMIT 1), 'free');
+$$;
 REVOKE ALL ON FUNCTION public.trabajo_plan_de(uuid) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trabajo_plan_de(uuid) TO service_role;
 
