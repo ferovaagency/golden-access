@@ -1,13 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { SeoHead } from '../seo/SeoHead';
+import { useLocale } from '../i18n/locale';
 
 // Nota: el hosting responde 200 con el HTML de otra ruta para URLs inexistentes
 // (no hay reglas HTTP). El noindex sale de aquí y, antes de hidratar, del script
 // que scripts/prerender.mjs pone en el <head> de cada página.
 export default function NotFound() {
   const { pathname } = useLocation();
-  const en = pathname === '/en' || pathname.startsWith('/en/');
+  const en = useLocale() === "en";
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <SeoHead
