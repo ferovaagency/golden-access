@@ -20,6 +20,10 @@ const shell = template.replace(
   /<title>[\s\S]*?<\/title>|<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link\b[^>]*rel="canonical"[^>]*>/g,
   "",
 );
+// Hosting sin reglas HTTP: una URL inexistente recibe el HTML de otra ruta (soft 404).
+// Este script mínimo, en el <head> de cada HTML, marca noindex apenas la ruta
+// pedida no coincide con la ruta prerenderizada.
+const guard = (route) => `<script>(function(){var p=location.pathname.replace(/\\/+$/,"")||"/";if(p!==${JSON.stringify(route)}&&p!==${JSON.stringify(route)}+".html"){var m=document.querySelector('meta[name="robots"]');if(!m){m=document.createElement("meta");m.name="robots";document.head.appendChild(m)}m.content="noindex, nofollow";var c=document.querySelector('link[rel="canonical"]');if(c)c.remove()}})()</script>`;
 const manifest = JSON.parse(await readFile(resolve(dist, ".vite/manifest.json"), "utf8"));
 const cssFiles = [...new Set(Object.values(manifest).flatMap((entry) => entry.css || []))];
 const additionalStyles = cssFiles
@@ -72,6 +76,7 @@ ${alternates}
 <meta name="twitter:image" content="${escape(image)}" />
 ${seo.jsonLd ? `<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
 ${additionalStyles}
+${guard(route)}
 <noscript><style>[style*="opacity:0"]{opacity:1!important;transform:none!important}</style></noscript>`;
   const page = shell
     .replace('<html lang="es-CO">', `<html lang="${isEn ? "en" : "es-CO"}">`)
