@@ -9,6 +9,7 @@
     "prebuild": "npm run sitemap",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
+    "posttest": "tsx tests/cerebro.test.ts",
     "test:marketing": "node tests/marketingBuild.test.mjs",
     "clean": "rm -rf dist server.js",
     "typecheck": "tsc --noEmit",
