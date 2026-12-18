@@ -4,6 +4,7 @@
  * se pueda editar directo en Excel/Sheets sin depender de una librería.
  */
 import type { Cliente, Servicio } from '../types';
+import { FILAS_EJEMPLO_PLANTILLA, MARCA_AYUDA_PLANTILLA } from './plantillaCargaInicial';
 
 export interface CsvPagoImportado {
   fila: number;
@@ -73,8 +74,27 @@ function detectarSeparador(text: string): ',' | ';' {
  * may\u00fasculas, tildes, espacios y guiones bajos: "Nombre", "NOMBRE" y
  * "nombre_cliente" son la misma columna.
  */
+const claveFila = (fila: string[]) => fila.map((c) => (c || '').trim()).join('\u0001').replace(/\u0001+$/, '');
+const EJEMPLOS = new Set(FILAS_EJEMPLO_PLANTILLA.map(claveFila));
+
+/**
+ * Quita lo que la plantilla de carga inicial trae y no son datos: la fila de
+ * ejemplo y, desde "Qué va en cada columna:", las filas de ayuda. Si alguien
+ * guardaba la hoja como CSV sin borrarlas, el texto de ayuda entraba como
+ * clientes ("Obligatorio. El nombre con el que lo reconoces.").
+ */
+function sinFilasDePlantilla(rows: string[][]): string[][] {
+  const out: string[][] = [];
+  for (const fila of rows) {
+    if ((fila[0] || '').trim() === MARCA_AYUDA_PLANTILLA) break;
+    if (out.length > 0 && EJEMPLOS.has(claveFila(fila))) continue;
+    out.push(fila);
+  }
+  return out;
+}
+
 function leerTabla(text: string) {
-  const rows = parseCsv(text, detectarSeparador(text));
+  const rows = sinFilasDePlantilla(parseCsv(text, detectarSeparador(text)));
   if (rows.length < 2) throw new Error('El archivo no tiene filas de datos (s\u00f3lo encabezado o vac\u00edo).');
   const headers = rows[0].map(normalizedHeader);
   const indice = (...alias: string[]) => headers.findIndex((h) => alias.includes(h));

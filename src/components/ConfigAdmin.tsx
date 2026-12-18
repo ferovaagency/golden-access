@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Config, Venta, Cliente, Hora } from '../types';
+import { Config, Venta, Cliente, Hora, Servicio } from '../types';
 import { convertToCop } from '../lib/calculations';
 import { fetchOfficialTrm } from '../lib/financeService';
-import { Settings, Save, RefreshCw, FolderSync, Clipboard, Landmark, Route, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
+import { Settings, Save, Clipboard, Landmark, Route, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
 import { copyText } from '../lib/clipboard';
-import { downloadPlantillaCargaInicial } from '../lib/plantillaCargaInicial';
+import MigrarDatosPanel from './MigrarDatosPanel';
 import { supabase } from '../lib/supabase';
 import { requestAccountDeletion, cancelAccountDeletion, ACCOUNT_DELETION_GRACE_DAYS } from '../lib/businessProfileService';
 import FiscalProfileSection from './FiscalProfileSection';
@@ -23,13 +23,10 @@ interface ConfigAdminProps {
   ventas: Venta[];
   clientes: Cliente[];
   horas: Hora[];
-  hasGoogleToken: boolean;
-  lastSheetBackupLink: string | null;
-  isBackingUpToSheets: boolean;
+  servicios: Servicio[];
   onSaveConfig: (updated: Config) => Promise<void>;
-  onBackupToSheets: () => Promise<void>;
-  onImportFromSheets: () => Promise<void>;
-  onImportFromSheetsUrl: (url: string) => Promise<void>;
+  onSaveClientes: (updated: Cliente[]) => Promise<void>;
+  onSaveServicios: (updated: Servicio[]) => Promise<void>;
   formatCop: (val: number) => string;
 }
 
@@ -41,13 +38,10 @@ export default function ConfigAdmin({
   ventas,
   clientes,
   horas,
-  hasGoogleToken,
-  lastSheetBackupLink,
-  isBackingUpToSheets,
+  servicios,
   onSaveConfig,
-  onBackupToSheets,
-  onImportFromSheets,
-  onImportFromSheetsUrl,
+  onSaveClientes,
+  onSaveServicios,
   formatCop
 }: ConfigAdminProps) {
   const { success: toastOk, error: toastErr } = useToast();
@@ -57,8 +51,6 @@ export default function ConfigAdmin({
   const [deletionScheduledFor, setDeletionScheduledFor] = useState<string | null>(businessProfile?.deletion_scheduled_for ?? null);
   const [confirmingDeletion, setConfirmingDeletion] = useState(false);
   const [deletionBusy, setDeletionBusy] = useState(false);
-  const [sheetUrl, setSheetUrl] = useState('');
-  const [isImportingUrl, setIsImportingUrl] = useState(false);
   const [fetchingTrm, setFetchingTrm] = useState(false);
   const [trmNotice, setTrmNotice] = useState<string | null>(null);
   const [taxRules, setTaxRules] = useState<TaxRule[] | null>(null);
@@ -519,87 +511,7 @@ export default function ConfigAdmin({
         {/* Backups & Portapapeles side columns */}
         <div className="lg:col-span-4 space-y-6">
           
-          {/* Google Sheets backup panel (optional, manual) */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-5">
-            <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
-              <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-                <FolderSync className="w-4 h-4 text-emerald-500" /> Respaldo en Google Sheets
-              </h3>
-              <div className={`w-2 h-2 rounded-full ${hasGoogleToken ? 'bg-emerald-500 animate-pulse' : 'bg-[#8a8377]'}`} />
-            </div>
-
-            <div className="p-5 space-y-4 font-sans text-xs">
-              <p className="text-slate-500 leading-relaxed text-[11px]">
-                Tu contabilidad vive en Ferova One. Este respaldo es opcional: copia todo lo actual hacia tu propia hoja "Ferova_OS_Financiero" en Google Drive.
-              </p>
-
-              {!hasGoogleToken && (
-                <p className="text-[10px] text-slate-400 italic">
-                  Necesitas conectar tu cuenta de Google la primera vez.
-                </p>
-              )}
-
-              <button
-                onClick={onBackupToSheets}
-                disabled={isBackingUpToSheets}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold font-display shadow transition cursor-pointer disabled:bg-neutral-800 disabled:text-neutral-500"
-              >
-                <RefreshCw className={`w-4 h-4 ${isBackingUpToSheets ? 'animate-spin' : ''}`} />
-                {isBackingUpToSheets ? 'Respaldando...' : hasGoogleToken ? 'Respaldar ahora' : 'Conectar Google y respaldar'}
-              </button>
-
-              {lastSheetBackupLink && (
-                <a
-                  href={lastSheetBackupLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded font-mono font-semibold transition cursor-pointer text-[11px]"
-                >
-                  Abrir última hoja respaldada ↗
-                </a>
-              )}
-
-              <div className="border-t border-slate-200 pt-4 mt-2 space-y-2">
-                <p className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Importar desde Sheets</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Trae toda tu información financiera desde la hoja "Ferova_OS_Financiero" de tu Drive hacia Ferova OS. Reemplazará los datos actuales.
-                </p>
-                <button
-                  onClick={onImportFromSheets}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold font-display shadow transition cursor-pointer text-[11px]"
-                >
-                  <FolderSync className="w-4 h-4" />
-                  {hasGoogleToken ? 'Importar mi Google Sheet' : 'Conectar Google e importar'}
-                </button>
-              </div>
-
-              <div className="border-t border-slate-200 pt-4 mt-2 space-y-2">
-                <p className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Importar pegando link</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Pega la URL de un Google Sheet con la misma estructura de la plantilla <span className="font-medium text-slate-700">Ferova_OS_Financiero</span>. Debe incluir estas pestañas, con estos nombres exactos: <span className="font-mono text-blue-500">Config, Clientes, Servicios, Herramientas, OtrosGastos, Ventas, Horas, Respaldos y PagosEgresos</span>.
-                </p>
-                <input
-                  type="url"
-                  value={sheetUrl}
-                  onChange={(e) => setSheetUrl(e.target.value)}
-                  placeholder="https://docs.google.com/spreadsheets/d/XXXXXXX/edit"
-                  className="w-full bg-[#0f0e0c]/70 text-slate-900 border border-slate-200 p-2.5 rounded font-mono text-[11px] focus:outline-none focus:border-blue-500"
-                />
-                <button
-                  onClick={async () => {
-                    setIsImportingUrl(true);
-                    try { await onImportFromSheetsUrl(sheetUrl); }
-                    finally { setIsImportingUrl(false); }
-                  }}
-                  disabled={isImportingUrl || !sheetUrl.trim()}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold font-display shadow transition cursor-pointer text-[11px] disabled:bg-neutral-800 disabled:text-neutral-500"
-                >
-                  <FolderSync className={`w-4 h-4 ${isImportingUrl ? 'animate-spin' : ''}`} />
-                  {isImportingUrl ? 'Importando...' : 'Importar desde este link'}
-                </button>
-              </div>
-            </div>
-          </div>
+          <MigrarDatosPanel clientes={clientes} servicios={servicios} onSaveClientes={onSaveClientes} onSaveServicios={onSaveServicios} />
 
           {/* TSV Accountant copiers */}
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-5">
@@ -642,29 +554,6 @@ export default function ConfigAdmin({
                   📋 Planilla de "{copiedStatus}" copiada. ¡Pégala en Excel!
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Carga inicial: montar un negocio nuevo de una sentada */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-5">
-            <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-3.5">
-              <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-                <Download className="w-4 h-4 text-blue-500" /> Plantilla de carga inicial
-              </h3>
-            </div>
-            <div className="px-5 pt-4">
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Un libro de Excel con una hoja por cosa —clientes, productos y servicios— con los
-                encabezados que el sistema espera y una explicación de qué va en cada columna. Se llena
-                una vez, se guarda cada hoja como CSV y se sube en su pestaña.
-              </p>
-              <button
-                type="button"
-                onClick={downloadPlantillaCargaInicial}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Download className="w-3.5 h-3.5" /> Descargar plantilla (Excel)
-              </button>
             </div>
           </div>
 
