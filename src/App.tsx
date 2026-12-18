@@ -914,8 +914,6 @@ function AppInner() {
           <span className="hidden sm:inline">Respaldo en Sheets</span>
         </a>
       )}
-
-      <FeedbackWidget user={user} />
     </>
   );
 
@@ -967,7 +965,7 @@ function AppInner() {
     <WorkspaceSwitcher options={workspace.options} active={workspace.active} onSelect={switchWorkspace} onOpenGroup={workspace.holdings.length ? () => navigateTo('holding') : undefined} />
   ) : null;
 
-  const topBarNode = <TopBar userId={user.id} onOpenPalette={() => setPaletteOpen(true)} onNavigate={handleNavigate} user={user} extras={headerExtrasNode} workspaceSwitcher={workspaceSwitcherNode} onSignOut={handleSignOut} onOpenAssistant={() => setAiCollapsed(false)} />;
+  const topBarNode = <TopBar userId={user.id} onOpenPalette={() => setPaletteOpen(true)} onNavigate={handleNavigate} user={user} extras={headerExtrasNode} workspaceSwitcher={workspaceSwitcherNode} onSignOut={handleSignOut} onOpenAssistant={() => setAiCollapsed(false)} showProfile={!isFerovaUiV2Enabled()} />;
 
   // Contenido del modulo activo: identico switch/Suspense para ambos shells,
   // asi el rediseno de layout nunca puede tocar la logica de que se renderiza.
@@ -1163,6 +1161,8 @@ function AppInner() {
         >
           {mainContent}
         </AppShell>
+        {/* Sin botón en la cabecera: se abre desde "Ayuda" de la barra lateral. */}
+        <FeedbackWidget user={user} showTrigger={false} />
         {overlaysNode}
       </>
     );
@@ -1202,6 +1202,7 @@ function AppInner() {
 
           <div className="flex items-center gap-4">
             {headerExtrasNode}
+            <FeedbackWidget user={user} />
 
               <div className="flex items-center gap-2.5 bg-white p-1.5 pr-3.5 rounded-2xl border border-slate-200 shadow-sm">
               <div className="w-7 h-7 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-center">

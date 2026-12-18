@@ -16,9 +16,11 @@ type Props = {
   workspaceSwitcher?: ReactNode;
   onSignOut?: () => void;
   onOpenAssistant?: () => void;
+  /** false en el shell v2: el perfil vive en la barra lateral. */
+  showProfile?: boolean;
 };
 
-export default function TopBar({ userId, onOpenPalette, onNavigate, user, extras, workspaceSwitcher, onSignOut, onOpenAssistant }: Props) {
+export default function TopBar({ userId, onOpenPalette, onNavigate, user, extras, workspaceSwitcher, onSignOut, onOpenAssistant, showProfile = true }: Props) {
   return (
     <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex min-h-16 max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6">
@@ -47,7 +49,7 @@ export default function TopBar({ userId, onOpenPalette, onNavigate, user, extras
             </button>
           )}
           <NotificationsBell userId={userId} onNavigate={onNavigate} />
-          {user && <ProfileMenu user={user} onNavigate={onNavigate} onSignOut={onSignOut} />}
+          {user && showProfile && <ProfileMenu user={user} onNavigate={onNavigate} onSignOut={onSignOut} />}
         </div>
       </div>
     </div>

@@ -1,21 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { User } from '@supabase/supabase-js';
 import { MessageSquarePlus, X, CheckCircle2 } from 'lucide-react';
 import { submitFeedback, FeedbackTipo } from '../lib/feedbackService';
 import { useToast, errMsg } from './ui/toast';
 
-interface Props {
-  user: User;
+/** Evento con el que cualquier botón (p. ej. "Ayuda" de la barra lateral) abre este formulario. */
+export const OPEN_FEEDBACK_EVENT = 'ferova:open-feedback';
+
+export function openFeedback() {
+  window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT));
 }
 
-export default function FeedbackWidget({ user }: Props) {
+interface Props {
+  user: User;
+  /** false: sin botón propio; se abre solo con openFeedback(). */
+  showTrigger?: boolean;
+}
+
+export default function FeedbackWidget({ user, showTrigger = true }: Props) {
   const { error: toastErr } = useToast();
   const [open, setOpen] = useState(false);
   const [tipo, setTipo] = useState<FeedbackTipo>('sugerencia');
   const [mensaje, setMensaje] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_FEEDBACK_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_FEEDBACK_EVENT, onOpen);
+  }, []);
 
   const close = () => {
     setOpen(false);
@@ -38,14 +53,14 @@ export default function FeedbackWidget({ user }: Props) {
 
   return (
     <>
-      <button
+      {showTrigger && <button
         onClick={() => setOpen(true)}
         className="fixed bottom-4 left-4 z-40 grid h-12 w-12 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-lg hover:bg-slate-50 md:static md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:px-3 md:py-2 md:text-xs md:font-semibold md:shadow-sm"
         aria-label="Enviar feedback"
         title="Reportar un problema o enviar una sugerencia"
       >
         <MessageSquarePlus className="w-4 h-4" /> <span className="hidden md:inline">Reportar / Sugerir</span>
-      </button>
+      </button>}
 
       {open && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4" onClick={close}>

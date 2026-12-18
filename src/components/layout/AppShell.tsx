@@ -2,6 +2,8 @@ import { Fragment, type ReactNode, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { HelpCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { WorkspaceHeader } from './WorkspaceHeader';
+import { ProfileMenu } from './ProfileMenu';
+import { openFeedback } from '../FeedbackWidget';
 import { PrimaryNavigation } from './PrimaryNavigation';
 import { ContextNavigation } from './ContextNavigation';
 import { itemContains, itemTarget, type NavigationItem, type NavigationSection } from './navigationTypes';
@@ -121,6 +123,13 @@ export function AppShell({
                 );
               })}
             </nav>
+            <button
+              type="button"
+              onClick={() => { onCloseMobileMenu(); openFeedback(); }}
+              className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-slate-500 hover:bg-[var(--ferova-soft)]"
+            >
+              <HelpCircle className="h-4 w-4" /> Ayuda: reportar o sugerir
+            </button>
           </aside>
         </div>
       )}
@@ -140,7 +149,8 @@ export function AppShell({
           />
         </div>
         <div className={`border-t border-[var(--ferova-line)] ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
-          <button type="button" className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-slate-500 hover:bg-[var(--ferova-soft)] ${sidebarCollapsed ? 'justify-center' : ''}`} title={sidebarCollapsed ? 'Ayuda' : undefined}><HelpCircle className="h-4 w-4" />{!sidebarCollapsed && ' Ayuda'}</button>
+          <ProfileMenu user={user} onNavigate={onNavigateTab} onSignOut={onSignOut} variant="sidebar" collapsed={sidebarCollapsed} />
+          <button type="button" onClick={openFeedback} className={`mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-slate-500 hover:bg-[var(--ferova-soft)] ${sidebarCollapsed ? 'justify-center' : ''}`} title="Ayuda: reportar un problema o enviar una sugerencia"><HelpCircle className="h-4 w-4" />{!sidebarCollapsed && ' Ayuda'}</button>
           <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className={`mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-slate-500 hover:bg-[var(--ferova-soft)] ${sidebarCollapsed ? 'justify-center' : ''}`} title={sidebarCollapsed ? 'Expandir navegación' : 'Contraer navegación'}>
             {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}{!sidebarCollapsed && ' Contraer menú'}
           </button>
