@@ -57,6 +57,14 @@ export default function TalentoPerfil() {
             )}
           </>
         )}
+        {!svc && p.portafolio.length > 0 && (
+          <section className="mt-6"><h2 className="text-sm font-semibold text-slate-800">Portafolio</h2>
+            <ul className="mt-2 space-y-2">{p.portafolio.map((it, i) => (
+              <li key={i} className="text-sm text-slate-700">
+                {it.url ? <a className="font-medium text-blue-700 underline" href={it.url} target="_blank" rel="noopener nofollow ugc">{it.titulo}</a> : <span className="font-medium">{it.titulo}</span>}
+                {it.descripcion && <span className="text-slate-500"> · {it.descripcion}</span>}
+              </li>))}</ul></section>
+        )}
         <div className="mt-4 flex flex-wrap gap-4">
           {p.portafolio_url && <a className="text-sm text-blue-700 underline" href={p.portafolio_url} target="_blank" rel="noopener nofollow ugc">Ver portafolio</a>}
           {inc.enlaceSitio && p.sitio_url && <a className="text-sm text-blue-700 underline" href={p.sitio_url} target="_blank" rel="noopener ugc">Sitio web</a>}

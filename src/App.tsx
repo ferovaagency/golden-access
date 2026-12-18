@@ -716,7 +716,7 @@ function AppInner() {
     kpisOperativos: { entitlement: 'advanced_analytics', nombre: 'Metas de MRR y seguimiento' },
     holding: { entitlement: 'team_management', nombre: 'Varias empresas (holding)' },
   };
-  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
+  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','profesionales','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
   const lockedActive = !!LOCKED_TABS[activeTab] && !modules[LOCKED_TABS[activeTab].entitlement];
   const lockedItem = (id: string, label: string, plan: string): NavigationItem => ({ id, label: `🔒 ${label}`, hint: `Disponible desde el plan ${plan}`, locked: true });
   /** Entrada normal si el plan la trae; si no, con candado y el plan que la desbloquea. */
@@ -797,7 +797,10 @@ function AppInner() {
         ...(modules.google_calendar ? [] : [{ id: 'locked-calendar', label: '🔒 Google Calendar', locked: true }]),
         ...(modules.google_sheets ? [] : [{ id: 'locked-sheets', label: '🔒 Google Sheets', locked: true }]),
       ] },
-      ...(trabajoOn ? [{ id: 'trabajo', label: 'Encontrar trabajo', hint: 'Perfiles de freelancers y puestos gratis' }] : []),
+      ...(trabajoOn ? [
+        { id: 'trabajo', label: 'Mi perfil profesional', hint: 'Tu perfil de freelancer y las solicitudes que recibes' },
+        { id: 'profesionales', label: 'Buscar profesionales', hint: 'Pega el puesto o perfil que buscas y ve quién encaja' },
+      ] : []),
       { id: 'plan', label: 'Plan y suscripción', hint: 'Plan, pagos y cancelación' },
       gatedItem('memoria', 'Memoria', 'Cerebro del negocio: lo que sabe de ti y de tu operación'),
       ...(isTeam ? [{ id: 'admin', label: 'Administración Ferova', hint: 'Usuarios, planes, feedback y operaciones' }] : []),
@@ -1097,7 +1100,8 @@ function AppInner() {
               />
             )}
             {!lockedActive && activeTab === 'memoria' && <MemoriaPanel />}
-            {trabajoOn && activeTab === 'trabajo' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} />}
+            {trabajoOn && activeTab === 'trabajo' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} modo="perfil" />}
+            {trabajoOn && activeTab === 'profesionales' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} modo="buscar" />}
             {activeTab === 'plan' && <PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} />}
             {modules.crm_ventas && activeTab.startsWith('crm-') && (
               // Las pestañas de crecimiento (Pipeline, Citas, LinkedIn+Reddit,

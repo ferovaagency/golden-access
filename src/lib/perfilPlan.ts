@@ -9,6 +9,8 @@ import { SITE_URL } from '../seo/config';
 export type PerfilPlan = 'free' | 'medio' | 'pro';
 export interface Testimonio { autor: string; texto: string }
 export interface Servicio { slug: string; titulo: string; descripcion: string }
+/** Un trabajo del portafolio (máx. 8 por perfil). */
+export interface ItemPortafolio { titulo: string; url: string; descripcion: string }
 
 export function normalizarPerfilPlan(raw: unknown): PerfilPlan {
   return raw === 'pro' || raw === 'medio' ? raw : 'free';
@@ -65,3 +67,21 @@ export function parseServicios(s: string): Servicio[] {
   return out;
 }
 export function serviciosATexto(s: Servicio[]): string { return s.map((x) => `${x.titulo}: ${x.descripcion}`).join('\n'); }
+
+/** Texto libre → portafolio ("Título | https://… | descripción" por línea). Máximo 8; solo enlaces https. */
+export function parsePortafolio(s: string): ItemPortafolio[] {
+  const out: ItemPortafolio[] = [];
+  for (const l of s.split('\n').map((x) => x.trim()).filter(Boolean)) {
+    const partes = l.split('|').map((x) => x.trim());
+    const url = partes.find((x) => /^https:\/\/\S+$/i.test(x)) ?? '';
+    const resto = partes.filter((x) => x !== url);
+    const titulo = (resto[0] || url.replace(/^https:\/\//i, '')).slice(0, 80);
+    if (!titulo || out.some((o) => o.titulo === titulo && o.url === url)) continue;
+    out.push({ titulo, url: url.slice(0, 300), descripcion: (resto[1] ?? '').slice(0, 300) });
+    if (out.length === 8) break;
+  }
+  return out;
+}
+export function portafolioATexto(p: ItemPortafolio[]): string {
+  return p.map((x) => [x.titulo, x.url, x.descripcion].filter(Boolean).join(' | ')).join('\n');
+}
