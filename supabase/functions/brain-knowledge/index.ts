@@ -31,6 +31,10 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
+/** Postgres 42703 / PostgREST PGRST204: la columna no existe (migración sin aplicar). */
+const esColumnaFaltante = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "42703" || e.code === "PGRST204" || /column .* does not exist|Could not find the .* column/i.test(e.message || ""));
+
 const TIPOS = ["Nota", "Decisión", "Proceso", "Documento", "Idea", "Investigación"];
 const AREAS = ["Clientes", "Proyectos", "Operaciones", "Ventas", "Desarrollo", "Administración"];
 const ESTADOS = ["Por revisar", "Aprobado", "Requiere decisión", "Archivado"];
@@ -121,12 +125,17 @@ Deno.serve(async (req) => {
       // si quien pregunta es del equipo interno.
       const filtros = [`owner_user_id.eq.${accountId}`, `owner_user_id.eq.${userId}`];
       if (isTeam) filtros.push("owner_user_id.is.null");
-      const { data, error } = await admin
-        .from("ferova_knowledge")
-        .select("id, title, content, source, tags, owner_user_id, org_id, created_at, updated_at, tipo, area, estado, enlace_origen, fecha_revision, bitacora")
-        .or(filtros.join(","))
-        .order("updated_at", { ascending: false })
-        .limit(500);
+      const base = "id, title, content, source, tags, owner_user_id, org_id, created_at, updated_at";
+      const leer = (cols: string): any => admin.from("ferova_knowledge").select(cols).or(filtros.join(",")).order("updated_at", { ascending: false }).limit(500);
+      let { data, error }: { data: any[] | null; error: any } = await leer(`${base}, tipo, area, estado, enlace_origen, fecha_revision, bitacora`);
+      if (error && esColumnaFaltante(error)) {
+        // Base sin la migración 20261001020000_memoria_sistema_documental: se lee
+        // lo básico y se completa con los valores por defecto de esa migración,
+        // en vez de devolver 500 y dejar la Memoria en blanco.
+        console.error("[brain-knowledge] faltan columnas del sistema documental; aplicar 20261001020000", error.message);
+        ({ data, error } = await leer(base));
+        data = (data || []).map((k: any) => ({ ...k, tipo: "Nota", area: null, estado: "Aprobado", enlace_origen: null, fecha_revision: null, bitacora: [] }));
+      }
       if (error) return json({ ok: false, message: error.message }, 500);
       enSegundoPlano(ensureEmbeddings(admin, (data || []).map((k: any) => k.id)));
       const items = (data || []).map((k: any) => ({
@@ -168,6 +177,15 @@ Deno.serve(async (req) => {
         })
         .select("id")
         .single();
+      if (error && esColumnaFaltante(error)) {
+        console.error("[brain-knowledge] create sin columnas del sistema documental", error.message);
+        const r = await admin.from("ferova_knowledge")
+          .insert({ title, content, owner_user_id: owner, org_id: orgId, source: "manual", tags, created_by: userId })
+          .select("id").single();
+        if (r.error || !r.data) return json({ ok: false, message: r.error?.message || "No se pudo crear." }, 500);
+        await reembed(admin, r.data.id, content);
+        return json({ ok: true, id: r.data.id });
+      }
       if (error || !data) return json({ ok: false, message: error?.message || "No se pudo crear." }, 500);
       await reembed(admin, data.id, content);
       return json({ ok: true, id: data.id });
@@ -176,7 +194,8 @@ Deno.serve(async (req) => {
     if (action === "update") {
       const id = (payload.id || "").toString();
       if (!id) return json({ ok: false, message: "Falta id." }, 400);
-      const { data: row } = await admin.from("ferova_knowledge").select("owner_user_id, content, bitacora").eq("id", id).maybeSingle();
+      const { data: row, error: rowErr } = await admin.from("ferova_knowledge").select("owner_user_id, content, bitacora").eq("id", id).maybeSingle();
+      if (esColumnaFaltante(rowErr)) return json({ ok: false, message: "La Memoria necesita una actualización de la base para editar y revisar notas. Avísale al equipo de Ferova." }, 409);
       if (!row) return json({ ok: false, message: "No existe." }, 404);
       if (!canManage(row.owner_user_id)) return json({ ok: false, message: "Sin permiso." }, 403);
 
@@ -206,7 +225,8 @@ Deno.serve(async (req) => {
       const nota = typeof payload.nota === "string" ? payload.nota.trim() : "";
       if (!id || !estado) return json({ ok: false, message: "Faltan id o estado válido." }, 400);
       if (estado === "Archivado" && !nota) return json({ ok: false, message: "Para archivar escribe la nota de cierre: qué era, qué se aprendió y dónde quedó." }, 400);
-      const { data: row } = await admin.from("ferova_knowledge").select("owner_user_id, bitacora").eq("id", id).maybeSingle();
+      const { data: row, error: rowErr } = await admin.from("ferova_knowledge").select("owner_user_id, bitacora").eq("id", id).maybeSingle();
+      if (esColumnaFaltante(rowErr)) return json({ ok: false, message: "La Memoria necesita una actualización de la base para editar y revisar notas. Avísale al equipo de Ferova." }, 409);
       if (!row) return json({ ok: false, message: "No existe." }, 404);
       if (!canManage(row.owner_user_id)) return json({ ok: false, message: "Sin permiso." }, 403);
       const { error } = await admin.from("ferova_knowledge").update({
