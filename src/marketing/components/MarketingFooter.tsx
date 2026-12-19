@@ -23,6 +23,8 @@ export function MarketingFooter() {
             <li><Link to="/funciones/planner" className="hover:text-[#1f1b16]">Planner</Link></li>
             <li><Link to="/funciones/asistente-ia" className="hover:text-[#1f1b16]">{tr('Asistente IA', 'AI assistant')}</Link></li>
             <li><Link to="/precios" className="hover:text-[#1f1b16]">{tr('Precios', 'Pricing')}</Link></li>
+            <li><Link to="/contratar" className="hover:text-[#1f1b16]">{tr('Contratar profesionales', 'Hire professionals')}</Link></li>
+            <li><Link to="/profesionales" className="hover:text-[#1f1b16]">{tr('Perfil para freelancers', 'Freelancer profile')}</Link></li>
           </ul>
         </div>
         <div>

@@ -24,7 +24,8 @@ export type AnalyticsEvent =
   | 'upgrade_nudge_view'
   | 'upgrade_nudge_click'
   | 'locked_module_click'
-  | 'calculadora_horas';
+  | 'calculadora_horas'
+  | 'talento_buscar_publico';
 
 declare global {
   interface Window { dataLayer?: unknown[] }

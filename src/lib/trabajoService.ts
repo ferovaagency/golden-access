@@ -3,6 +3,7 @@
 // (RLS + llave `encontrar_trabajo`); aquí solo se consulta y se valida lo básico.
 import { db } from './db';
 import { supabase } from './supabase';
+import { invokeFn } from './subscriptionActions';
 import { normalizarPerfilPlan, type ItemPortafolio, type PerfilPlan, type Servicio, type Testimonio } from './perfilPlan';
 
 export interface TrabajoPerfil {
@@ -96,10 +97,11 @@ export async function miPlanTrabajo(): Promise<PerfilPlan> {
 }
 /** Perfil estándar a partir de un PDF (LinkedIn "Guardar en PDF" o CV) y/o enlaces propios. No lee LinkedIn. */
 export async function perfilDesdeFuentes(input: { pdfBase64?: string; pdfNombre?: string; urls: string[] }): Promise<{ borrador: PerfilBorrador; origen: 'pdf' | 'ia' }> {
-  const { data, error } = await supabase.functions.invoke('perfil-desde-fuentes', { body: input });
-  if (error) throw new Error(error.message);
+  // invokeFn devuelve el mensaje real del servidor ("No pude leer esos enlaces…")
+  // en vez del genérico "Edge Function returned a non-2xx status code".
+  const data = await invokeFn('perfil-desde-fuentes', input);
   if (!data?.ok) throw new Error(data?.message ?? 'No se pudo armar el perfil.');
-  return { borrador: data.borrador as PerfilBorrador, origen: data.origen };
+  return { borrador: data.borrador as PerfilBorrador, origen: data.origen === 'pdf' ? 'pdf' : 'ia' };
 }
 export async function listarPuestos(): Promise<TrabajoPuesto[]> {
   const { data, error } = await (supabase as any).from('trabajo_puestos').select('*').order('created_at', { ascending: false }).limit(100);
@@ -141,4 +143,21 @@ export async function perfilPublico(slug: string): Promise<PerfilPublico | null>
   if (error) throw new Error(error.message);
   const r = data?.[0] as PerfilPublico | undefined;
   return r ? { ...r, plan: normalizarPerfilPlan(r.plan), testimonios: r.testimonios ?? [], servicios: r.servicios ?? [], portafolio: r.portafolio ?? [] } : null;
+}
+
+/** Tarjeta pública de un profesional (páginas /contratar y /profesionales, sin sesión). */
+export interface TalentoPublico { slug: string; nombre: string; titular: string; ciudad: string | null; habilidades: string[]; experiencia?: string | null; destacado: boolean; coincidencias?: string[] }
+/** Búsqueda sin cuenta: solo perfiles Medio/Pro que aceptaron aparecer en buscadores. Máx. 12. */
+export async function buscarTalentoPublico(texto: string): Promise<TalentoPublico[]> {
+  const t = texto.trim().slice(0, 2000);
+  if (t.length < 3) return [];
+  const { data, error } = await (supabase as any).rpc('trabajo_buscar_publico', { p_texto: t });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TalentoPublico[];
+}
+/** Vitrina de perfiles publicados (Pro primero, luego los más recientes). */
+export async function directorioTalento(limite = 24): Promise<TalentoPublico[]> {
+  const { data, error } = await (supabase as any).rpc('trabajo_directorio_publico', { p_limite: limite });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TalentoPublico[];
 }

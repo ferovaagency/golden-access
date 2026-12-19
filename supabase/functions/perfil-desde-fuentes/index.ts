@@ -34,8 +34,33 @@ async function textoDe(u: URL): Promise<string> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 8000);
   try {
-    const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'manual', headers: { 'User-Agent': 'FerovaPerfilBot/1.0', Accept: 'text/html' } });
-    if (!r.ok || !(r.headers.get('content-type') ?? '').includes('text/html')) return '';
+    // Casi todo sitio redirige (dominio → www, http → https, barra final). Con
+    // `redirect: 'manual'` esas respuestas se descartaban y el perfil fallaba
+    // con "No pude leer esos enlaces". Se siguen hasta 5 saltos, revisando
+    // cada destino con la misma guardia SSRF.
+    let destino: URL = u;
+    let r: Response | null = null;
+    for (let salto = 0; salto <= 5; salto++) {
+      r = await fetch(destino.toString(), { signal: ctl.signal, redirect: 'manual', headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; FerovaPerfilBot/1.0)',
+        Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+        'Accept-Language': 'es,en;q=0.8',
+      } });
+      if (r.status < 300 || r.status >= 400) break;
+      const loc = r.headers.get('location');
+      r.body?.cancel().catch(() => undefined);
+      if (!loc) return '';
+      let sig: URL;
+      try { sig = new URL(loc, destino); } catch { return ''; }
+      if (sig.protocol === 'http:') sig.protocol = 'https:';
+      const ok = urlPermitida(sig.toString());
+      if (!ok) return '';
+      destino = ok;
+      r = null;
+    }
+    if (!r || !r.ok) { console.warn('[perfil-desde-fuentes] no se pudo leer', u.toString(), r?.status); return ''; }
+    const tipo = (r.headers.get('content-type') ?? '').toLowerCase();
+    if (tipo && !tipo.includes('html')) return '';
     const reader = r.body?.getReader(); if (!reader) return '';
     let html = ''; let n = 0; const dec = new TextDecoder();
     while (n < MAX_PAGE_BYTES) { const { done, value } = await reader.read(); if (done || !value) break; n += value.length; html += dec.decode(value, { stream: true }); }
@@ -72,6 +97,7 @@ Deno.serve(async (req) => {
     if (!key) return json({ ok: false, message: 'La IA no está disponible ahora. Llena el perfil a mano.' }, 503);
 
     const textos = (await Promise.all((validas as URL[]).map(async (u) => ({ url: u.toString(), texto: await textoDe(u) })))).filter((t) => t.texto);
+    console.log('[perfil-desde-fuentes] enlaces leídos', textos.length, 'de', validas.length);
     // "Desde mi página": si el sitio enlaza a su portafolio (mismo dominio), se leen hasta 2 de esas páginas.
     const vistos = new Set(textos.map((t) => t.url));
     const extra: URL[] = [];
@@ -98,6 +124,7 @@ Deno.serve(async (req) => {
       headers: { 'Content-Type': 'application/json', 'Lovable-API-Key': key, 'X-Lovable-AIG-SDK': 'manual-fetch' },
       body: JSON.stringify({ model: 'google/gemini-2.5-flash', messages: [{ role: 'system', content: system }, { role: 'user', content }], response_format: { type: 'json_object' } }),
     });
+    if (!ai.ok) { console.error('[perfil-desde-fuentes] IA', ai.status, (await ai.text().catch(() => '')).slice(0, 300)); }
     if (!ai.ok) return json({ ok: false, message: 'La IA no pudo leer las fuentes. Llena el perfil a mano.' }, 502);
     const aiJson = await ai.json();
     logAiUsage(usageClient(), { userId: user.id, funcion: 'perfil-desde-fuentes', modelo: 'google/gemini-2.5-flash', usage: aiJson?.usage }).catch((e) => console.error('[ai-usage] perfil-desde-fuentes', e));
