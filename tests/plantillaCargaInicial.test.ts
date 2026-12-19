@@ -20,9 +20,10 @@ assert.equal((xml.match(/<Worksheet/g) || []).length, (xml.match(/<\/Worksheet>/
 // importador acepta. Si alguien renombra una columna en un lado y no en el
 // otro, la plantilla deja de servir y nadie se entera hasta que un cliente lo
 // sufre. Se comprueba pasando por el importador de verdad.
-const clientes = parseClientesCsv('id,nombre,tipo,declarante,activo,notas\n,Acme S.A.S.,Nacional,TRUE,TRUE,Contacto: Ana\n', []);
+// (La fila de ejemplo exacta de la plantilla se salta a propósito: ver tests/migrarDatos.test.ts.)
+const clientes = parseClientesCsv('id,nombre,tipo,declarante,activo,notas\n,Beta S.A.S.,Nacional,TRUE,TRUE,Contacto: Ana\n', []);
 assert.equal(clientes.length, 1);
-assert.equal(clientes[0].nombre, 'Acme S.A.S.');
+assert.equal(clientes[0].nombre, 'Beta S.A.S.');
 
 const servicios = parseServiciosCsv('id,nombre,costo_unitario,margen_objetivo_pct,precio_habitual,precio_habitual_moneda\n,Monitor 24,320000,35,450000,COP\n', []);
 assert.equal(servicios.length, 1);

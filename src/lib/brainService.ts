@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { invokeFn } from './subscriptionActions';
 import type { CapacidadCerebro, EstadoBandeja, Seccion } from './cerebro';
 
 // Capa de servicio para la Memoria del negocio (cerebro). Llama a la edge
@@ -85,9 +86,8 @@ export interface MemoriaData {
 export interface GuardadoMemoria { id?: string; propuesta?: boolean; aviso?: string | null; message?: string }
 
 async function callBrain<T = any>(body: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke('brain-knowledge', { body });
-  if (error) throw new Error(error.message || 'Error de conexión con la memoria');
-  if (data && data.ok === false) throw new Error(data.message || 'Operación rechazada');
+  const data = await invokeFn('brain-knowledge', body);
+  if (data && data.ok === false) throw new Error(data.message || 'Error de conexión con la memoria');
   return data as T;
 }
 

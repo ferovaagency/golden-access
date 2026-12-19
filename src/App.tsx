@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { linkGoogleIdentity, getAccessToken, saveGoogleLinkReturnTab, consumeGoogleLinkReturnTab, consumeOAuthError } from './lib/supabase';
-import { backupAppDataToSheets, fetchSpreadsheetData, findSpreadsheet, importSheetByUrl, syncExpenseDocumentsToSheets } from './lib/sheetsService';
+import { syncExpenseDocumentsToSheets } from './lib/sheetsService';
 import * as financeService from './lib/financeService';
 import { useAuthAndAccess } from './hooks/useAuthAndAccess';
 import { getBusinessProfile, BusinessProfile } from './lib/businessProfileService';
@@ -197,7 +197,6 @@ function AppInner() {
   // Google Sheets backup (optional, manual). Persisted per user in
   // localStorage -- previously it was only in-memory React state, so the
   // link the user just imported/backed up from disappeared on every reload.
-  const [isBackingUpToSheets, setIsBackingUpToSheets] = useState(false);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [lastSheetBackupLink, setLastSheetBackupLinkState] = useState<string | null>(null);
   useEffect(() => {
@@ -412,90 +411,10 @@ function AppInner() {
     toastErr(`Google no autorizó la conexión (${fallo.code}). ${fallo.description || 'Sin detalle. Si dice que la app no está verificada, es la verificación de Google, no la aplicación.'}`);
   }, []);
 
-  // Optional manual backup to the user's own Google Sheet
-  const handleBackupToSheets = async () => {
-    if (!appData) return;
-    let token = getAccessToken();
-    if (!token) {
-      try {
-        // Siempre el flujo con scopes de Workspace (Sheets/Drive): tener a
-        // Google como identidad de login no implica haber concedido esos
-        // permisos, y googleSignIn() nunca los pide.
-        saveGoogleLinkReturnTab(activeTab);
-        await linkGoogleIdentity();
-      } catch (err: any) {
-        toastErr(`No se pudo iniciar la conexión con Google: ${errMsg(err)}`);
-      }
-      // El flujo de OAuth redirige la página; el usuario deberá pulsar "Respaldar ahora" de nuevo tras volver.
-      return;
-    }
-
-    setIsBackingUpToSheets(true);
-    try {
-      const { sheetLink } = await backupAppDataToSheets(appData, token);
-      saveLastSheetBackupLink(sheetLink);
-      toastOk('¡Respaldo en Google Sheets actualizado con éxito!');
-    } catch (err: any) {
-      toastErr(`Fallo en el respaldo a Sheets: ${errMsg(err)}`);
-    } finally {
-      setIsBackingUpToSheets(false);
-    }
-  };
-
-  const persistImportedFinanceData = async (data: AppData) => {
-    if (!user) return;
-    await financeService.saveImportedFinanceData(accountId, data);
-    const fresh = await financeService.loadFinanceData(accountId);
-    setAppData(fresh);
-  };
-
-  // Import from a Google Sheet by pasting its URL. Uses the connected Google token when available,
-  // so private sheets shared with that account work; falls back to public CSV for public sheets.
-  const handleImportFromSheetsUrl = async (rawUrl: string) => {
-    if (!user) return;
-    const url = (rawUrl || '').trim();
-    if (!url) { toastErr('Pega el link de tu Google Sheet.'); return; }
-    if (!(await askConfirm({ description: 'Esto reemplazará tus datos actuales con los de la hoja indicada. ¿Continuar?', destructive: true, confirmText: 'Sí, continuar' }))) return;
-    setSheetsLoading(true);
-    try {
-      const data = await importSheetByUrl(url, getAccessToken());
-      await persistImportedFinanceData(data);
-      saveLastSheetBackupLink(url);
-      toastOk('Importación completada.');
-    } catch (err: any) {
-      toastErr(`Fallo al importar: ${errMsg(err)}\n\nAsegúrate de:\n1) Que la hoja esté compartida con la cuenta Google conectada o pública con link.\n2) Que use la estructura Ferova_OS_Financiero y tenga estas pestañas exactas: Config, Clientes, Servicios, Herramientas, OtrosGastos, Ventas, Horas, Respaldos y PagosEgresos.`);
-    } finally {
-      setSheetsLoading(false);
-    }
-  };
-
-  const handleImportFromSheets = async () => {
-    if (!user) return;
-    const token = getAccessToken();
-    if (!token) {
-      // Necesita scopes de Drive/Sheets, no solo identidad -- googleSignIn()
-      // no los pide y este flujo nunca podía encontrar nada tras "reconectar".
-      saveGoogleLinkReturnTab(activeTab);
-      try { await linkGoogleIdentity(); }
-      catch (err: any) { toastErr(`No se pudo conectar Google: ${errMsg(err)}`); }
-      return;
-    }
-    if (!(await askConfirm({ description: 'Esto buscará tu hoja "Ferova_OS_Financiero" en Google Drive y reemplazará tus datos actuales. ¿Continuar?', destructive: true, confirmText: 'Sí, continuar' }))) return;
-    setSheetsLoading(true);
-    try {
-      const sheet = await findSpreadsheet(token);
-      if (!sheet?.id) throw new Error('No encontré una hoja llamada Ferova_OS_Financiero en tu Google Drive. También puedes pegar el link exacto abajo.');
-      const data = await fetchSpreadsheetData(sheet.id, token);
-      await persistImportedFinanceData(data);
-      saveLastSheetBackupLink(sheet.webViewLink || `https://docs.google.com/spreadsheets/d/${sheet.id}`);
-      toastOk('Hoja importada desde tu Google Drive.');
-    } catch (err: any) {
-      toastErr(`Fallo al importar tu hoja: ${errMsg(err)}`);
-    } finally {
-      setSheetsLoading(false);
-    }
-  };
-
+  // Respaldo e importación con Google Sheets/Drive quitados de Configuración
+  // (dic 2026): el login de Lovable Cloud sólo pide openid/email/profile a
+  // Google, así que nunca llegaba un token con permiso de Sheets o Drive. La
+  // migración ahora va por Configuración > Migrar mis datos (MigrarDatosPanel).
 
   // --- PERSISTENCE HANDLERS ---
   const handleSaveClientes = async (updatedClientes: Cliente[]) => {
@@ -718,7 +637,7 @@ function AppInner() {
     kpisOperativos: { entitlement: 'advanced_analytics', nombre: 'Metas de MRR y seguimiento' },
     holding: { entitlement: 'team_management', nombre: 'Varias empresas (holding)' },
   };
-  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
+  const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','profesionales','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
   const lockedActive = !!LOCKED_TABS[activeTab] && !modules[LOCKED_TABS[activeTab].entitlement];
   const lockedItem = (id: string, label: string, plan: string): NavigationItem => ({ id, label: `🔒 ${label}`, hint: `Disponible desde el plan ${plan}`, locked: true });
   /** Entrada normal si el plan la trae; si no, con candado y el plan que la desbloquea. */
@@ -799,7 +718,10 @@ function AppInner() {
         ...(modules.google_calendar ? [] : [{ id: 'locked-calendar', label: '🔒 Google Calendar', locked: true }]),
         ...(modules.google_sheets ? [] : [{ id: 'locked-sheets', label: '🔒 Google Sheets', locked: true }]),
       ] },
-      ...(trabajoOn ? [{ id: 'trabajo', label: 'Encontrar trabajo', hint: 'Perfiles de freelancers y puestos gratis' }] : []),
+      ...(trabajoOn ? [
+        { id: 'trabajo', label: 'Mi perfil profesional', hint: 'Tu perfil de freelancer y las solicitudes que recibes' },
+        { id: 'profesionales', label: 'Buscar profesionales', hint: 'Pega el puesto o perfil que buscas y ve quién encaja' },
+      ] : []),
       { id: 'plan', label: 'Plan y suscripción', hint: 'Plan, pagos y cancelación' },
       { id: 'memoria', label: 'Memoria', hint: 'Cerebro del negocio: lo que sabe de ti y de tu operación' },
       ...(isTeam ? [{ id: 'admin', label: 'Administración Ferova', hint: 'Usuarios, planes, feedback y operaciones' }] : []),
@@ -1084,7 +1006,7 @@ function AppInner() {
               <ServiciosAdmin servicios={appData.servicios} ventas={appData.ventas} horas={appData.horas} config={appData.config} onSaveServicios={handleSaveServicios} formatCop={formatCop} />
             )}
             {activeTab === 'ajustes' && (
-              <ConfigAdmin userId={accountId} businessProfile={businessProfile} onBusinessProfileUpdated={setBusinessProfile} config={appData.config} ventas={appData.ventas} clientes={appData.clientes} horas={appData.horas} hasGoogleToken={!!getAccessToken()} lastSheetBackupLink={lastSheetBackupLink} isBackingUpToSheets={isBackingUpToSheets} onSaveConfig={handleSaveConfig} onBackupToSheets={handleBackupToSheets} onImportFromSheets={handleImportFromSheets} onImportFromSheetsUrl={handleImportFromSheetsUrl} formatCop={formatCop} />
+              <ConfigAdmin userId={accountId} businessProfile={businessProfile} onBusinessProfileUpdated={setBusinessProfile} config={appData.config} ventas={appData.ventas} clientes={appData.clientes} horas={appData.horas} servicios={appData.servicios} onSaveConfig={handleSaveConfig} onSaveClientes={handleSaveClientes} onSaveServicios={handleSaveServicios} formatCop={formatCop} />
             )}
             {activeTab === 'ventas-crm' && modules.crm_ventas && <CustomerCRM user={user} />}
             {activeTab === 'integraciones' && (
@@ -1097,7 +1019,8 @@ function AppInner() {
               />
             )}
             {!lockedActive && activeTab === 'memoria' && <MemoriaPanel />}
-            {trabajoOn && activeTab === 'trabajo' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} />}
+            {trabajoOn && activeTab === 'trabajo' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} modo="perfil" />}
+            {trabajoOn && activeTab === 'profesionales' && <EncontrarTrabajo userId={user.id} email={user.email ?? ''} modo="buscar" />}
             {activeTab === 'plan' && <PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} />}
             {modules.crm_ventas && activeTab.startsWith('crm-') && (
               // Las pestañas de crecimiento (Pipeline, Citas, LinkedIn+Reddit,

@@ -6,9 +6,14 @@ import { z } from 'npm:zod';
 
 const SHEET_TABS = ['Config', 'Clientes', 'Servicios', 'Herramientas', 'OtrosGastos', 'Ventas', 'Horas', 'Respaldos', 'PagosEgresos'];
 
+// Pestañas de la plantilla de carga inicial (Configuración > Migrar mis datos).
+const TEMPLATE_TABS = ['Clientes', 'Productos y servicios'];
+
 const BodySchema = z.object({
   url: z.string().trim().min(10).max(500),
   access_token: z.string().trim().min(20).optional(),
+  // Sin `tabs`: las 9 pestañas de Ferova_OS_Financiero (comportamiento de antes).
+  tabs: z.array(z.enum(TEMPLATE_TABS as [string, ...string[]])).min(1).max(TEMPLATE_TABS.length).optional(),
 });
 
 const SHEET_RANGES = SHEET_TABS.map((tab) => `${tab}!A1:Z5000`);
@@ -46,7 +51,10 @@ function parseCsv(text: string): string[][] {
 }
 
 async function fetchTabCsv(spreadsheetId: string, tab: string): Promise<string[][]> {
-  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+  // headers=1: exactamente una fila de encabezado. Sin él, gviz adivina y a
+  // veces junta varias filas en el encabezado. Ojo: si la pestaña no existe,
+  // gviz devuelve la PRIMERA pestaña; quien llama valida los encabezados.
+  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) {
     if (res.status === 404) return []; // pestaña no existe
@@ -122,6 +130,26 @@ Deno.serve(async (req) => {
         });
       }
       return new Response(JSON.stringify({ ok: true, spreadsheetId, values, mode: 'google_token' }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (parsed.data.tabs) {
+      // Plantilla de carga inicial: sólo CSV público, sin token de Google.
+      const tabs = parsed.data.tabs;
+      const tabResults = await Promise.allSettled(tabs.map((t) => fetchTabCsv(spreadsheetId, t)));
+      const tabValues: Record<string, string[][]> = {};
+      let tabError: string | null = null;
+      tabResults.forEach((r, i) => {
+        if (r.status === 'fulfilled') tabValues[tabs[i]] = r.value;
+        else { tabValues[tabs[i]] = []; if (!tabError) tabError = (r.reason as Error)?.message || String(r.reason); }
+      });
+      if (!Object.values(tabValues).some((v) => v.length > 1)) {
+        return new Response(JSON.stringify({ ok: false, message: tabError || 'La hoja no tiene datos en las pestañas Clientes ni Productos y servicios.' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ ok: true, spreadsheetId, values: tabValues, mode: 'public_csv_template' }), {
         status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

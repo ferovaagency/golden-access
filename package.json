@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "pretest": "tsx tests/perfilPlan.test.ts",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "prebuild": "npm run sitemap",
     "build": "vite build && node scripts/prerender.mjs",
@@ -14,7 +15,7 @@
     "clean": "rm -rf dist server.js",
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck",
-    "test": "tsx tests/planService.test.ts && tsx tests/plannerScheduling.test.ts && tsx tests/calculations.test.ts && tsx tests/pricingIdeal.test.ts && tsx tests/roiCalc.test.ts && tsx tests/financialEngine.test.ts && tsx tests/paymentFees.test.ts && tsx tests/notionImport.test.ts && tsx tests/accessRules.test.ts && tsx tests/csvImport.test.ts && tsx tests/invoiceLines.test.ts && tsx tests/plantillaCargaInicial.test.ts && tsx tests/taskParser.test.ts && tsx tests/planIntent.test.ts && tsx tests/localDate.test.ts && tsx tests/whopBilling.test.ts",
+    "test": "tsx tests/planService.test.ts && tsx tests/plannerScheduling.test.ts && tsx tests/calculations.test.ts && tsx tests/pricingIdeal.test.ts && tsx tests/roiCalc.test.ts && tsx tests/financialEngine.test.ts && tsx tests/paymentFees.test.ts && tsx tests/notionImport.test.ts && tsx tests/accessRules.test.ts && tsx tests/csvImport.test.ts && tsx tests/migrarDatos.test.ts && tsx tests/invoiceLines.test.ts && tsx tests/plantillaCargaInicial.test.ts && tsx tests/taskParser.test.ts && tsx tests/planIntent.test.ts && tsx tests/localDate.test.ts && tsx tests/whopBilling.test.ts",
     "build:dev": "vite build --mode development"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "ai": "^7.0.16",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "pdfjs-dist": "^5.7.284",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",

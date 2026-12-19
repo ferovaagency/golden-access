@@ -43,47 +43,30 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
         <p className="text-sm text-slate-500">Conecta tus herramientas para que Ferova trabaje con lo que ya usas. Todo opcional: la app funciona sin conectar nada.</p>
       </header>
 
-      {/* Google Workspace: la integración principal */}
+      {/* Google Workspace: no disponible. El login de Lovable Cloud le pide a
+          Google sólo openid/email/profile (los permisos de Sheets, Drive,
+          Calendar y Gmail se descartan antes de llegar a Google), así que el
+          botón "Conectar" nunca podía dar acceso. Se muestra el estado real en
+          vez de un botón que no hace nada. */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-200"><GoogleIcon /></div>
             <div>
               <h2 className="text-base font-semibold">Google Workspace</h2>
-              <p className="text-xs text-slate-500">Calendar, Sheets, Drive y Gmail — una sola conexión.</p>
+              <p className="text-xs text-slate-500">Calendar, Sheets, Drive y Gmail.</p>
             </div>
           </div>
-          <StatusPill on={hasGoogleToken || conectadoAlgunaVez} />
+          <StatusPill on={false} labelOff="Próximamente" />
         </div>
-        {necesitaReconectar && (
-          <p className="border-b border-slate-100 bg-amber-50 px-5 py-2.5 text-xs leading-relaxed text-amber-800">
-            Conectado como <strong>{conexion?.connected_email || 'tu cuenta de Google'}</strong>. Por seguridad no
-            guardamos el token, así que al volver a entrar hay que autorizar de nuevo para hacer operaciones
-            (una vez por sesión).
+        <div className="space-y-3 p-5 text-sm text-slate-600">
+          <p>
+            La conexión directa con tu cuenta de Google todavía no está disponible. Mientras tanto, tus datos de Google Sheets
+            entran por <strong>Configuración → Migrar mis datos</strong> pegando el enlace de tu hoja.
           </p>
-        )}
-
-        <div className="grid gap-3 p-5 sm:grid-cols-2">
-          <Feature icon={<Calendar className="h-4 w-4 text-blue-600" />} title="Calendar" desc="Agenda diagnósticos y citas; se sincronizan a tu calendario." />
-          <Feature icon={<FileSpreadsheet className="h-4 w-4 text-emerald-600" />} title="Sheets / Drive" desc="Respalda tu contabilidad o importa datos desde tu propia hoja." />
-          <Feature icon={<Mail className="h-4 w-4 text-rose-600" />} title="Gmail" desc="Detecta reseñas nuevas que te llegan por correo (opcional)." />
-          <Feature icon={<CheckCircle2 className="h-4 w-4 text-slate-500" />} title="Privado" desc="No guardamos tus tokens: se usan solo mientras trabajas." />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 p-5">
-          <button
-            onClick={onConnectGoogle}
-            disabled={connectingGoogle}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
-          >
-            {connectingGoogle ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-            {hasGoogleToken ? 'Reautorizar Google Workspace' : 'Conectar con Google Workspace'}
+          <button onClick={() => onNavigate('ajustes')} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800">
+            Ir a Migrar mis datos <ArrowRight className="h-3.5 w-3.5" />
           </button>
-          {hasGoogleToken && (
-            <button onClick={() => onNavigate('ajustes')} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800">
-              Ir a respaldo de Sheets <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          )}
         </div>
       </section>
 

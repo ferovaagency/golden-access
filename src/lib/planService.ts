@@ -245,7 +245,7 @@ export const FREE_PLAN_SUMMARY = {
   nombre: 'Gratis',
   etiqueta: 'Hasta 2 clientes activos',
   promesa: 'Sabes si con cada servicio ganas o pierdes.',
-  incluye: ['Hasta 2 clientes activos y servicios ilimitados', 'Ingresos, pagos y costos: 30 movimientos al mes', 'Rentabilidad y punto de equilibrio por servicio', '1 proyecto con horas y temporizador', 'Planner: 15 tareas por semana', 'Asistente IA: 10 consultas al mes', 'Memoria del negocio: notas a mano'],
+  incluye: ['Hasta 2 clientes activos y servicios ilimitados', 'Ingresos, pagos y costos: 30 movimientos al mes', 'Rentabilidad y punto de equilibrio por servicio', '1 proyecto con horas y temporizador', 'Planner: 15 tareas por semana', 'Asistente IA: 10 consultas al mes', 'Memoria del negocio: notas a mano', 'Perfil profesional con enlace para compartir'],
 } as const;
 
 export function getPlanCatalog(): PlanCard[] {
@@ -253,12 +253,12 @@ export function getPlanCatalog(): PlanCard[] {
     card('medio', {
       nombre: 'Medio', etiqueta: 'Hasta 10 clientes activos', para: 'Para el freelancer que quiere controlar todo su negocio: caja, cobros, impuestos y cuánto le deja cada cliente.',
       promesa: 'Sabes cuánto te deja cada cliente, cuánto cobrar y cuándo pagar impuestos.', destacado: true,
-      incluye: ['Hasta 10 clientes activos', 'Todo lo del plan Gratis, sin topes de movimientos ni tareas', 'Caja y bancos, cuentas por cobrar y por pagar, presupuesto', 'Impuestos: IVA, alertas DIAN y UVT', 'Rentabilidad por cliente y por servicio', 'Proyectos ilimitados · Google Calendar y respaldo en Sheets', 'Asistente IA: 150 consultas al mes · Memoria que la IA revisa cada noche', '2 usuarios'],
+      incluye: ['Hasta 10 clientes activos', 'Todo lo del plan Gratis, sin topes de movimientos ni tareas', 'Caja y bancos, cuentas por cobrar y por pagar, presupuesto', 'Impuestos: IVA, alertas DIAN y UVT', 'Rentabilidad por cliente y por servicio', 'Proyectos ilimitados · Google Calendar y respaldo en Sheets', 'Asistente IA: 150 consultas al mes · Memoria que la IA revisa cada noche', 'Perfil profesional en Google y en el buscador de clientes', '2 usuarios'],
     }),
     card('pro', {
       nombre: 'Pro', etiqueta: 'Clientes ilimitados', para: 'Para la pequeña agencia que vende, tiene equipo y maneja una o varias empresas.',
       promesa: 'Vendes, cobras y ves todas tus empresas en un solo tablero.', destacado: false,
-      incluye: ['Clientes ilimitados', 'Todo lo del plan Medio', 'Ventas: CRM, pipeline y citas', 'Marketing ROI · WhatsApp, bot y Apollo', 'Reportes CEO, salud del negocio y metas de MRR', 'Varias empresas / holding', 'Asistente IA: 1.000 consultas al mes', 'Memoria con historial y al día con todos los módulos', '5 usuarios con permisos'],
+      incluye: ['Clientes ilimitados', 'Todo lo del plan Medio', 'Ventas: CRM, pipeline y citas', 'Marketing ROI · WhatsApp, bot y Apollo', 'Reportes CEO, salud del negocio y metas de MRR', 'Varias empresas / holding', 'Asistente IA: 1.000 consultas al mes', 'Memoria con historial y al día con todos los módulos', 'Perfil Pro: página por servicio, testimonios y enlace a tu sitio', '5 usuarios con permisos'],
     }),
   ];
 }

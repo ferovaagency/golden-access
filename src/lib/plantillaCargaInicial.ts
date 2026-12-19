@@ -68,7 +68,7 @@ function hojaXml(hoja: Hoja): string {
     fila(hoja.ejemplo.map((v) => celda(v)).join('')),
     // Fila en blanco para separar el ejemplo de la ayuda.
     fila(''),
-    fila(celda('Qué va en cada columna:', 'nota')),
+    fila(celda(MARCA_AYUDA_PLANTILLA, 'nota')),
     ...hoja.columnas.map((c, i) => fila(celda(c, 'nota') + celda(hoja.ayuda[i] ?? ''))),
   ].join('');
   return `<Worksheet ss:Name="${esc(hoja.nombre)}"><Table>${filas}</Table></Worksheet>`;
@@ -95,6 +95,12 @@ function instruccionesXml(): string {
   const filas = lineas.map((l) => fila(celda(l, l === lineas[0] ? 'titulo' : undefined))).join('');
   return `<Worksheet ss:Name="Instrucciones"><Table>${filas}</Table></Worksheet>`;
 }
+
+/** Texto de la fila que separa los datos de la ayuda en cada hoja. */
+export const MARCA_AYUDA_PLANTILLA = 'Qué va en cada columna:';
+
+/** Filas de ejemplo de la plantilla, para no importarlas si alguien olvida borrarlas. */
+export const FILAS_EJEMPLO_PLANTILLA: string[][] = HOJAS.map((h) => h.ejemplo);
 
 export function construirPlantillaXml(): string {
   return `<?xml version="1.0"?>
