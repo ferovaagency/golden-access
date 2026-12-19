@@ -29,7 +29,6 @@ export function FounderOffer() {
 
   const points = [
     tr('25 % de descuento en cada pago mientras mantengas tu suscripción, en Medio o Pro, mensual o anual.', '25% off every payment for as long as you keep your subscription, on Medio or Pro, monthly or annual.'),
-    tr('Configuración guiada: después de pagar te escribimos al correo de tu compra para dejar tu cuenta lista con tus datos.', 'Guided setup: after you pay, we email you at your purchase address to get your account set up with your data.'),
     tr('El plan Pro incluye 7 días de prueba. Cancelas cuando quieras, sin permanencia.', 'The Pro plan includes a 7-day trial. Cancel anytime, no lock-in.'),
   ];
 
