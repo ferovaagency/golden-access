@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { assertWithinLimit } from './planGate';
+import { parametrosLegalesVigentes } from './parametrosLegales';
 import {
   AppData,
   Config,
@@ -22,10 +23,13 @@ import {
  * en sheetsService.ts), no la base de datos activa.
  */
 
-const DEFAULT_CONFIG: Omit<Config, never> = {
+// UVT y salario mínimo del año vigente (cambian solos a las 00:01 del 1 de enero,
+// hora de Colombia). Es una función para que una pestaña abierta en el cambio de
+// año siembre los valores nuevos.
+const DEFAULT_CONFIG = (): Config => ({
   trm: 4000,
-  uvt: 52374,
-  smmlv: 1750905,
+  uvt: parametrosLegalesVigentes().uvt,
+  smmlv: parametrosLegalesVigentes().smmlv,
   tope_no_declarante_uvt: 1400,
   tope_no_paga_renta_uvt: 1090,
   tope_responsable_iva_uvt: 3500,
@@ -41,7 +45,7 @@ const DEFAULT_CONFIG: Omit<Config, never> = {
   meta_ventas_mensual: 12000000,
   margen_minimo: 0.30,
   umbral_perdida_horas: 0.75,
-};
+});
 
 function throwIfError<T>(label: string, res: { data: T; error: any }): T {
   if (res.error) throw new Error(`[financeService] ${label}: ${res.error.message}`);
@@ -53,20 +57,20 @@ async function loadConfig(userId: string): Promise<Config> {
   if (res.error) throw new Error(`[financeService] loadConfig: ${res.error.message}`);
   if (res.data) {
     const { user_id, updated_at, ...config } = res.data as any;
-    return { ...DEFAULT_CONFIG, ...config } as Config;
+    return { ...DEFAULT_CONFIG(), ...config } as Config;
   }
   // Multiple screens can load finance data at the same time after sign-in.
   // Seed once and let the subsequent read return the canonical row instead
   // of failing when another request won the race to insert it.
   const insertRes = await supabase
     .from('finance_config')
-    .upsert({ user_id: userId, ...DEFAULT_CONFIG }, { onConflict: 'user_id', ignoreDuplicates: true });
+    .upsert({ user_id: userId, ...DEFAULT_CONFIG() }, { onConflict: 'user_id', ignoreDuplicates: true });
   throwIfError('loadConfig (seed)', insertRes as any);
 
   const createdRes = await supabase.from('finance_config').select('*').eq('user_id', userId).single();
   const created = throwIfError('loadConfig (seed read)', createdRes as any);
   const { user_id, updated_at, ...config } = created as any;
-  return { ...DEFAULT_CONFIG, ...config } as Config;
+  return { ...DEFAULT_CONFIG(), ...config } as Config;
 }
 
 export async function loadFinanceData(userId: string): Promise<AppData> {

@@ -12,6 +12,7 @@ import { captureAffiliateFromUrl } from "./lib/whop";
 // (App.tsx: login screen when logged out, dashboard when logged in) — turn 5
 // will split it into per-module routes. `/` is the public landing page.
 const App = lazy(() => import("./App"));
+const AppLocaleProvider = lazy(() => import("./i18n/appLocale").then((m) => ({ default: m.AppLocaleProvider })));
 const AdminCRMRoute = lazy(() => import("./routes/AdminRoute"));
 const Privacidad = lazy(() => import("./routes/Privacidad"));
 const Terminos = lazy(() => import("./routes/Terminos"));
@@ -62,7 +63,7 @@ function RouteFallback() {
   );
 }
 
-/** /app y /admin no tienen versión en inglés: desde /en se sale a la ruta real. */
+/** /admin no tiene versión en inglés: desde /en se sale a la ruta real. */
 function SpanishOnly({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const { pathname, search, hash } = useLocation();
@@ -70,6 +71,22 @@ function SpanishOnly({ children }: { children: ReactNode }) {
     if (locale === "en") window.location.replace(`${pathname}${search}${hash}`);
   }, [locale, pathname, search, hash]);
   return locale === "en" ? <RouteFallback /> : <>{children}</>;
+}
+
+/**
+ * La app privada vive solo en /app; su idioma es una preferencia (i18n/appLocale).
+ * /en/app sale a /app?lang=en para abrirla en inglés.
+ */
+function AppEntry() {
+  const locale = useLocale();
+  const { search, hash } = useLocation();
+  useEffect(() => {
+    if (locale !== "en") return;
+    const params = new URLSearchParams(search);
+    params.set("lang", "en");
+    window.location.replace(`/app?${params.toString()}${hash}`);
+  }, [locale, search, hash]);
+  return locale === "en" ? <RouteFallback /> : <AppLocaleProvider><App /></AppLocaleProvider>;
 }
 
 export function AppRoutes() {
@@ -110,7 +127,7 @@ export function AppRoutes() {
             <Route path="/novedades" element={<Novedades />} />
             <Route path="/admin/*" element={<SpanishOnly><AdminCRMRoute /></SpanishOnly>} />
             <Route path="/maintenance" element={<MaintenancePage />} />
-            <Route path="/app" element={<SpanishOnly><App /></SpanishOnly>} />
+            <Route path="/app" element={<AppEntry />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

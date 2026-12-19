@@ -1,5 +1,6 @@
 import { AppData } from '../types';
 import { FinancialMetrics, calcularProductividadServicios } from '../lib/calculations';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import {
   BarChart,
   Bar,
@@ -343,7 +344,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       {/* Tax alert progress lines (Anualizadas) */}
       <div className="bg-white border border-slate-200 p-6 rounded-lg">
         <h4 className="text-xs font-mono tracking-[0.2em] text-slate-500 uppercase mb-6 flex items-center gap-1.5">
-          <ShieldAlert className="w-4 h-4 text-rose-500" /> Proyecciones de Carga e Impuestos DIAN 2026
+          <ShieldAlert className="w-4 h-4 text-rose-500" /> Proyecciones de Carga e Impuestos DIAN {parametrosLegalesVigentes().anio}
         </h4>
 
         <div className="space-y-6">

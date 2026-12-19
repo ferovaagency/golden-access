@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Config, Venta, Cliente, Hora, Servicio } from '../types';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import { convertToCop } from '../lib/calculations';
 import { fetchOfficialTrm } from '../lib/financeService';
 import { Settings, Save, Clipboard, Landmark, Route, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
@@ -117,7 +118,7 @@ export default function ConfigAdmin({
         tarifa_iva: config.tarifa_iva ?? 0.19
       };
       await onSaveConfig(updated);
-      toastOk('Configuración y variables DIAN 2026 actualizadas correctamente.');
+      toastOk(`Configuración y variables DIAN ${parametrosLegalesVigentes().anio} actualizadas correctamente.`);
     } catch (err: any) {
       toastErr(`Ocurrió un error al guardar: ${errMsg(err)}`);
     } finally {
@@ -298,16 +299,16 @@ export default function ConfigAdmin({
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden pb-4">
           <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4 flex items-center justify-between">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-              <Settings className="w-4 h-4 text-blue-500" /> Parámetros de Tributación Colombiana (DIAN 2026)
+              <Settings className="w-4 h-4 text-blue-500" /> Parámetros de Tributación Colombiana (DIAN {parametrosLegalesVigentes().anio})
             </h3>
           </div>
 
           <form onSubmit={handleFormSubmit} className="p-5 space-y-6 text-xs font-sans">
             
-            {/* Constantes 2026 */}
+            {/* Constantes del año vigente */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                1. Constantes DIAN oficiales Ley 2026
+                1. Constantes DIAN oficiales {parametrosLegalesVigentes().anio}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-sans">
                 <div>
@@ -319,7 +320,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Oficial 2026: $52.374 COP</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">Oficial {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().uvt.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? ' (provisional)' : ''}</span>
                 </div>
 
                 <div>
@@ -331,7 +332,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Oficial 2026: $1.750.905 COP</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">Oficial {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().smmlv.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? ' (provisional)' : ''}</span>
                 </div>
 
                 <div>

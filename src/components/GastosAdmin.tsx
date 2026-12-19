@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Herramienta, OtroGasto, Servicio, Cliente, Config } from '../types';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import { convertToCop, calcularPrestaciones, calcularCostosHerramientas, isColombiaFiscal, type FiscalContext } from '../lib/calculations';
 import { PenTool, LayoutGrid, Edit2, Paperclip, Info } from 'lucide-react';
 import ComprobanteUpload from './ComprobanteUpload';
@@ -306,7 +307,7 @@ export default function GastosAdmin({
               <PenTool className="w-4 h-4 text-blue-600" /> Mi Salario y Liquidación de Prestaciones
             </h3>
             <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Define tu sueldo básico deseado en pesos colombianos. El sistema calculará el Ingreso Base de Cotización (IBC) reglamentario y las cotizaciones obligatorias de Ley 2026.
+              Define tu sueldo básico deseado en pesos colombianos. El sistema calculará el Ingreso Base de Cotización (IBC) reglamentario y las cotizaciones obligatorias de ley vigentes en {parametrosLegalesVigentes().anio}.
             </p>
           </div>
 

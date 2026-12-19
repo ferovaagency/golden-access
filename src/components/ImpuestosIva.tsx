@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { AppData } from '../types';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import { FinancialMetrics, convertToCop, proyeccionAnualDelAnio } from '../lib/calculations';
 import { ShieldCheck, ArrowRightLeft, AlertTriangle } from 'lucide-react';
 
@@ -98,7 +99,7 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
       {/* Header */}
       <div className="border-b border-[#2a2620] pb-5">
         <h2 className="text-xl font-display font-medium text-blue-500">Control de IVA y Obligaciones DIAN</h2>
-        <p className="text-xs text-[#a39d8e] font-mono mt-1">Evaluación de responsabilidad tributaria bajo el Estatuto Colombiano 2026</p>
+        <p className="text-xs text-[#a39d8e] font-mono mt-1">Evaluación de responsabilidad tributaria bajo el Estatuto Tributario vigente en {parametrosLegalesVigentes().anio}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
