@@ -4,6 +4,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
 
+// ToastProvider vive por encima de AppLocaleProvider, así que no puede usar useTr():
+// lee el idioma que AppLocaleProvider deja en <html lang>.
+const uiIsEn = () => typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
+const uiTr = (es: string, en: string) => (uiIsEn() ? en : es);
+
 type ToastKind = 'success' | 'error' | 'info';
 type Toast = { id: number; kind: ToastKind; message: string; ttl: number };
 type ConfirmOptions = {
@@ -32,7 +37,7 @@ export function useToast(): ToastCtx {
 }
 
 /** Convenience: normalizes any error/exception into a readable string. */
-export function errMsg(err: unknown, fallback = 'Ocurrió un error inesperado.'): string {
+export function errMsg(err: unknown, fallback = uiTr('Ocurrió un error inesperado.', 'An unexpected error occurred.')): string {
   if (!err) return fallback;
   if (typeof err === 'string') return err;
   if (err instanceof Error) return err.message || fallback;
@@ -128,7 +133,7 @@ function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
               type="button"
               onClick={() => onDismiss(t.id)}
               className="rounded-md p-1 text-current/60 transition hover:bg-black/5"
-              aria-label="Cerrar aviso"
+              aria-label={uiTr('Cerrar aviso', 'Dismiss notification')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -148,9 +153,9 @@ function ConfirmModal({
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { confirmRef.current?.focus(); }, []);
-  const title = state.title ?? '¿Confirmar acción?';
-  const confirmText = state.confirmText ?? 'Continuar';
-  const cancelText = state.cancelText ?? 'Cancelar';
+  const title = state.title ?? uiTr('¿Confirmar acción?', 'Confirm action?');
+  const confirmText = state.confirmText ?? uiTr('Continuar', 'Continue');
+  const cancelText = state.cancelText ?? uiTr('Cancelar', 'Cancel');
   const confirmClass = state.destructive
     ? 'bg-rose-600 hover:bg-rose-700 focus-visible:ring-rose-500'
     : 'bg-slate-900 hover:bg-slate-800 focus-visible:ring-slate-700';

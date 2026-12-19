@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, GripHorizontal, X } from 'lucide-react';
 import type { ModuleFlags } from '../lib/planService';
+import { useLocale, useTr } from '../i18n/locale';
 
 // Recorrido guiado estilo videojuego: el "Copiloto Ferova" (avatar geométrico
 // en SVG, flotando abajo a la derecha) habla en un globo de diálogo con barra
@@ -76,6 +77,8 @@ function Spotlight({ target }: { target: string }) {
 const POS_KEY = 'ferova.product-tour.pos';
 
 export default function ProductTour({ userId, modules, onNavigate }: Props) {
+  const tr = useTr();
+  const locale = useLocale();
   const storageKey = `ferova.product-tour.${userId}`;
   const [open, setOpen] = useState(() => localStorage.getItem(storageKey) !== 'done');
   const [index, setIndex] = useState(0);
@@ -87,20 +90,20 @@ export default function ProductTour({ userId, modules, onNavigate }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   const stations = useMemo<Station[]>(() => [
-    { tab: 'dashboard', target: 'tab-dashboard', titulo: 'Tu centro de mando', texto: '¡Listo! Ya tienes tus servicios y costos cargados. Aquí en Inicio ves tu pulso diario: balance de caja, tareas prioritarias y alertas antes de empezar a trabajar.' },
-    { tab: 'clientes', target: 'tab-clientes', titulo: 'Tus clientes', texto: 'Cada cliente tiene su ficha: qué le vendes, cuánto te deja y las horas que te consume. Los que cargaste en el onboarding ya están aquí.' },
-    { tab: 'servicios', target: 'tab-servicios', titulo: 'Tu catálogo', texto: 'Precio y costo de cada servicio. De aquí sale el margen real por unidad y la base para cotizar sin adivinar.' },
-    ...(modules.planner ? [{ tab: 'planner', target: 'tab-planner', titulo: 'Tu agenda inteligente', texto: 'Escribe lo que tienes que hacer en lenguaje natural y el Planner lo convierte en tareas con cliente y fecha. Prioriza por dinero y entrega, y protege tus bloques de trabajo profundo.' }] : []),
-    { tab: 'proyectos', target: 'tab-proyectos', titulo: 'Donde tus clientes cobran vida', texto: 'Avance, horas dedicadas y rentabilidad de cada entrega. Cada hora que registras se convierte en un número de verdad.' },
-    { tab: 'gastos', target: 'tab-gastos', titulo: 'Tus costos', texto: 'Los costos fijos del onboarding viven aquí. Puedes marcar cuáles son por cliente y a qué servicios pertenecen: así el margen de cada servicio es real.' },
+    { tab: 'dashboard', target: 'tab-dashboard', titulo: tr('Tu centro de mando', 'Your command center'), texto: tr('¡Listo! Ya tienes tus servicios y costos cargados. Aquí en Inicio ves tu pulso diario: balance de caja, tareas prioritarias y alertas antes de empezar a trabajar.', 'Done! Your services and costs are loaded. Here in Home you see your daily pulse: cash balance, priority tasks and alerts before you start working.') },
+    { tab: 'clientes', target: 'tab-clientes', titulo: tr('Tus clientes', 'Your clients'), texto: tr('Cada cliente tiene su ficha: qué le vendes, cuánto te deja y las horas que te consume. Los que cargaste en el onboarding ya están aquí.', 'Each client has a profile: what you sell them, how much they leave you and the hours they take. The ones you added during onboarding are already here.') },
+    { tab: 'servicios', target: 'tab-servicios', titulo: tr('Tu catálogo', 'Your catalog'), texto: tr('Precio y costo de cada servicio. De aquí sale el margen real por unidad y la base para cotizar sin adivinar.', 'Price and cost of each service. This gives you the real margin per unit and the basis to quote without guessing.') },
+    ...(modules.planner ? [{ tab: 'planner', target: 'tab-planner', titulo: tr('Tu agenda inteligente', 'Your smart agenda'), texto: tr('Escribe lo que tienes que hacer en lenguaje natural y el Planner lo convierte en tareas con cliente y fecha. Prioriza por dinero y entrega, y protege tus bloques de trabajo profundo.', 'Write what you need to do in plain language and the Planner turns it into tasks with a client and a date. It prioritizes by money and delivery, and protects your deep-work blocks.') }] : []),
+    { tab: 'proyectos', target: 'tab-proyectos', titulo: tr('Donde tus clientes cobran vida', 'Where your clients come to life'), texto: tr('Avance, horas dedicadas y rentabilidad de cada entrega. Cada hora que registras se convierte en un número de verdad.', 'Progress, hours spent and profitability of each delivery. Every hour you log becomes a real number.') },
+    { tab: 'gastos', target: 'tab-gastos', titulo: tr('Tus costos', 'Your costs'), texto: tr('Los costos fijos del onboarding viven aquí. Puedes marcar cuáles son por cliente y a qué servicios pertenecen: así el margen de cada servicio es real.', 'The fixed costs from onboarding live here. You can mark which are per client and which services they belong to, so each service\'s margin is real.') },
     ...(modules.finance ? [
-      { tab: 'finCaja', target: 'tab-finCaja', titulo: 'Tus números, vivos', texto: '¡Tu presupuesto ya está aquí! Flujo de caja y saldos en Caja y bancos; lo que te deben y lo que debes en Cobrar y pagar. Nada de recalcular hojas de Excel.' },
-      { tab: 'equilibrioGlobal', target: 'tab-equilibrioGlobal', titulo: 'Tu punto de equilibrio', texto: 'Cuánto necesitas facturar al mes para cubrir costos y tu sueldo. Con lo que cargaste ya tienes el número; cámbialo cuando cambien tus costos.' },
+      { tab: 'finCaja', target: 'tab-finCaja', titulo: tr('Tus números, vivos', 'Your numbers, alive'), texto: tr('¡Tu presupuesto ya está aquí! Flujo de caja y saldos en Caja y bancos; lo que te deben y lo que debes en Cobrar y pagar. Nada de recalcular hojas de Excel.', 'Your budget is already here! Cash flow and balances in Cash and banks; what you are owed and what you owe in Receivables and payables. No more recalculating Excel sheets.') },
+      { tab: 'equilibrioGlobal', target: 'tab-equilibrioGlobal', titulo: tr('Tu punto de equilibrio', 'Your break-even point'), texto: tr('Cuánto necesitas facturar al mes para cubrir costos y tu sueldo. Con lo que cargaste ya tienes el número; cámbialo cuando cambien tus costos.', 'How much you need to bill each month to cover costs and your salary. With what you loaded you already have the number; update it when your costs change.') },
     ] : []),
-    ...(modules.crm_ventas ? [{ tab: 'ventas-crm', target: 'tab-ventas-crm', titulo: 'Tu pipeline', texto: 'Oportunidades, cotizaciones y valor ganado. Lo que entra aquí termina como cliente en Proyectos.' }] : []),
-    { tab: 'memoria', target: 'tab-memoria', titulo: 'Lo que sé de ti', texto: 'La Memoria guarda cómo trabajas, tus procesos y tus decisiones. Cuanto más le cuentes, mejores respuestas te doy.' },
-    { tab: '__ai', target: 'ai-toggle', titulo: 'Tu copiloto, siempre al lado', texto: 'Y cuando tengas una duda o quieras delegar algo, háblame en el panel derecho. Veo tus datos y te digo la siguiente jugada. Puedes repetir este recorrido desde la brújula de arriba.' },
-  ], [modules]);
+    ...(modules.crm_ventas ? [{ tab: 'ventas-crm', target: 'tab-ventas-crm', titulo: tr('Tu pipeline', 'Your pipeline'), texto: tr('Oportunidades, cotizaciones y valor ganado. Lo que entra aquí termina como cliente en Proyectos.', 'Opportunities, quotes and won value. What comes in here ends up as a client in Projects.') }] : []),
+    { tab: 'memoria', target: 'tab-memoria', titulo: tr('Lo que sé de ti', 'What I know about you'), texto: tr('La Memoria guarda cómo trabajas, tus procesos y tus decisiones. Cuanto más le cuentes, mejores respuestas te doy.', 'Memory stores how you work, your processes and your decisions. The more you tell it, the better answers I give you.') },
+    { tab: '__ai', target: 'ai-toggle', titulo: tr('Tu copiloto, siempre al lado', 'Your copilot, always beside you'), texto: tr('Y cuando tengas una duda o quieras delegar algo, háblame en el panel derecho. Veo tus datos y te digo la siguiente jugada. Puedes repetir este recorrido desde la brújula de arriba.', 'And when you have a question or want to delegate something, talk to me in the right panel. I see your data and tell you the next move. You can repeat this tour from the compass above.') },
+  ], [modules, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const restart = () => { setIndex(0); setOpen(true); onNavigate(stations[0].tab); };
@@ -155,19 +158,19 @@ export default function ProductTour({ userId, modules, onNavigate }: Props) {
       >
         {/* Globo de diálogo */}
         <div className="relative w-full rounded-2xl border border-amber-200 bg-white shadow-[0_18px_45px_rgba(15,23,42,.22)]">
-          <div onPointerDown={startDrag} className="flex cursor-grab touch-none select-none items-center justify-between gap-2 rounded-t-2xl border-b border-amber-100 bg-amber-50/70 px-3 py-1.5 active:cursor-grabbing" title="Arrastra para mover">
-            <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700"><GripHorizontal className="mr-1 inline h-3 w-3 text-amber-400" />Misión {index + 1}/{stations.length} · {station.titulo}</p>
-            <button type="button" onClick={close} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-slate-400 hover:bg-slate-100" aria-label="Cerrar recorrido"><X className="h-3.5 w-3.5" /></button>
+          <div onPointerDown={startDrag} className="flex cursor-grab touch-none select-none items-center justify-between gap-2 rounded-t-2xl border-b border-amber-100 bg-amber-50/70 px-3 py-1.5 active:cursor-grabbing" title={tr('Arrastra para mover', 'Drag to move')}>
+            <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700"><GripHorizontal className="mr-1 inline h-3 w-3 text-amber-400" />{tr('Misión', 'Mission')} {index + 1}/{stations.length} · {station.titulo}</p>
+            <button type="button" onClick={close} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-slate-400 hover:bg-slate-100" aria-label={tr('Cerrar recorrido', 'Close tour')}><X className="h-3.5 w-3.5" /></button>
           </div>
           <div className="px-3 pb-3 pt-2">
             <div className="h-1 overflow-hidden rounded-full bg-amber-100"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500" style={{ width: `${progreso}%` }} /></div>
             <p className="mt-2 text-[13px] leading-5 text-slate-800">“{station.texto}”</p>
             <div className="mt-3 flex items-center justify-between gap-2">
-              <button type="button" onClick={close} className="text-[11px] font-semibold text-slate-400 hover:text-slate-700">Omitir</button>
+              <button type="button" onClick={close} className="text-[11px] font-semibold text-slate-400 hover:text-slate-700">{tr('Omitir', 'Skip')}</button>
               <div className="flex items-center gap-1.5">
-                {index > 0 && <button type="button" onClick={() => setIndex((v) => v - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50" aria-label="Anterior"><ArrowLeft className="h-3.5 w-3.5" /></button>}
+                {index > 0 && <button type="button" onClick={() => setIndex((v) => v - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50" aria-label={tr('Anterior', 'Previous')}><ArrowLeft className="h-3.5 w-3.5" /></button>}
                 <button type="button" onClick={() => (last ? close() : setIndex((v) => v + 1))} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">
-                  {last ? <><Check className="h-3.5 w-3.5" /> Misión cumplida</> : <>Siguiente <ArrowRight className="h-3.5 w-3.5" /></>}
+                  {last ? <><Check className="h-3.5 w-3.5" /> {tr('Misión cumplida', 'Mission complete')}</> : <>{tr('Siguiente', 'Next')} <ArrowRight className="h-3.5 w-3.5" /></>}
                 </button>
               </div>
             </div>
@@ -177,7 +180,7 @@ export default function ProductTour({ userId, modules, onNavigate }: Props) {
         </div>
         {/* Avatar + rango */}
         <div className="flex items-end gap-1.5 pr-1">
-          <span className="mb-2 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800 shadow-sm">Copiloto Ferova</span>
+          <span className="mb-2 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800 shadow-sm">{tr('Copiloto Ferova', 'Ferova Copilot')}</span>
           <CopilotAvatar />
         </div>
       </aside>

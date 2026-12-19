@@ -4,6 +4,7 @@
  * mapValuesToAppData. Split out of sheetsService.ts (Fase 3 del roadmap).
  */
 import { Config, Cliente, Servicio, Herramienta, OtroGasto, Venta, Hora, Respaldo, AppData, PagoEgreso } from '../../types';
+import { parametrosLegalesVigentes } from '../parametrosLegales';
 import { ensureSingleWorksheetExists } from './spreadsheetSchema';
 
 /**
@@ -238,8 +239,8 @@ export function mapValuesToAppData(valuesBySheet: Record<string, any[][]>): AppD
   // Fallback defaults if config headers are broken
   const config: Config = {
     trm: numberOrDefault(configMap.trm, 4000),
-    uvt: numberOrDefault(configMap.uvt, 52374),
-    smmlv: numberOrDefault(configMap.smmlv, 1750905),
+    uvt: numberOrDefault(configMap.uvt, parametrosLegalesVigentes().uvt),
+    smmlv: numberOrDefault(configMap.smmlv, parametrosLegalesVigentes().smmlv),
     tope_no_declarante_uvt: numberOrDefault(configMap.tope_no_declarante_uvt, 1400),
     tope_no_paga_renta_uvt: numberOrDefault(configMap.tope_no_paga_renta_uvt, 1090),
     tope_responsable_iva_uvt: numberOrDefault(configMap.tope_responsable_iva_uvt, 3500),

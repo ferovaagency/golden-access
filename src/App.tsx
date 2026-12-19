@@ -30,7 +30,7 @@ import UpgradeNudge from './components/billing/UpgradeNudge';
 import WhopCheckoutModal from './components/billing/WhopCheckoutModal';
 import { openBillingPortal } from './lib/billingActions';
 import { readCheckoutReturn } from './lib/whop';
-import { getLimits, getPlanCatalog, minimumPlanFor } from './lib/planService';
+import { getLimits, minimumPlanFor } from './lib/planService';
 import { capturePlanIntentFromUrl, clearPlanIntent, type PlanIntent } from './lib/planIntent';
 import { requestEntitlement, requestUpgrade } from './lib/planGate';
 import { trackEvent } from './lib/analytics';
@@ -46,6 +46,8 @@ import { SeoHead } from './seo/SeoHead';
 import { QuickHourLog } from './components/QuickHourLog';
 import { PeriodPicker } from './components/PeriodPicker';
 import { type Period } from './lib/period';
+import { useLocale, useTr } from './i18n/locale';
+import { localizedPlans } from './i18n/plans';
 
 // Tab content: only one of these renders at a time (driven by activeTab), so
 // each is its own lazy chunk instead of bloating the main App bundle.
@@ -94,24 +96,27 @@ import {
 // noindex garantizado sin importar en que estado (loading/auth/paywall/
 // onboarding/shell) este AppInner -- ver src/seo/SeoHead.tsx.
 export default function App() {
+  const tr = useTr();
   return (
     <>
-      <SeoHead title="Panel privado" description="Área privada de Ferova One." path="/app" noindex />
+      <SeoHead title={tr('Panel privado', 'Private dashboard')} description={tr('Área privada de Ferova One.', 'Private area of Ferova One.')} path="/app" noindex />
       <AppInner />
     </>
   );
 }
 
 function AppInner() {
+  const tr = useTr();
+  const locale = useLocale();
   if (!isSupabaseConfigured) {
     return (
       <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-900">
         <section className="w-full max-w-xl rounded-3xl border border-amber-200 bg-white p-8 shadow-xl shadow-slate-200/50">
           <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"><AlertCircle className="h-6 w-6" aria-hidden="true" /></div>
-          <h1 className="text-xl font-bold">Configuración pendiente del despliegue</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">{supabaseConfigurationError} Esta publicación no recibió la configuración de su proyecto de datos, por lo que Ferova One no puede conectarse todavía.</p>
+          <h1 className="text-xl font-bold">{tr('Configuración pendiente del despliegue', 'Deployment configuration pending')}</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">{supabaseConfigurationError} {tr('Esta publicación no recibió la configuración de su proyecto de datos, por lo que Ferova One no puede conectarse todavía.', 'This deployment did not receive its data project configuration, so Ferova One cannot connect yet.')}</p>
           <p className="mt-4 rounded-xl bg-slate-50 p-4 font-mono text-xs leading-5 text-slate-700">VITE_SUPABASE_URL<br />VITE_SUPABASE_PUBLISHABLE_KEY</p>
-          <p className="mt-4 text-xs leading-5 text-slate-500">La integración de Lovable Cloud debe inyectar estos valores al publicar. Nunca uses una clave secret o service_role en el navegador.</p>
+          <p className="mt-4 text-xs leading-5 text-slate-500">{tr('La integración de Lovable Cloud debe inyectar estos valores al publicar. Nunca uses una clave secret o service_role en el navegador.', 'The Lovable Cloud integration must inject these values when publishing. Never use a secret or service_role key in the browser.')}</p>
         </section>
       </main>
     );
@@ -350,7 +355,7 @@ function AppInner() {
       setAppData(data);
     } catch (err: any) {
       console.error('Finance data bootstrap error:', err);
-      setErrorMsg(`Error al cargar tus datos financieros: ${errMsg(err)}`);
+      setErrorMsg(tr(`Error al cargar tus datos financieros: ${errMsg(err)}`, `Error loading your financial data: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -366,8 +371,8 @@ function AppInner() {
     intentHandled.current = true;
     clearPlanIntent();
     if (planIntent.plan === plan) return;
-    const nombre = getPlanCatalog().find((p) => p.id === planIntent.plan)?.nombre ?? planIntent.plan;
-    requestUpgrade({ motivo: `Elegiste ${nombre} en la página de precios`, planSugerido: planIntent.plan, periodo: planIntent.periodo });
+    const nombre = localizedPlans(locale).find((p) => p.id === planIntent.plan)?.nombre ?? planIntent.plan;
+    requestUpgrade({ motivo: tr(`Elegiste ${nombre} en la página de precios`, `You picked ${nombre} on the pricing page`), planSugerido: planIntent.plan, periodo: planIntent.periodo });
   }, [appData, planIntent, hasPaid, isTeam, plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Vuelta desde un paso de pago fuera de la página (3DS o banco): Whop agrega
@@ -382,8 +387,8 @@ function AppInner() {
     const url = new URL(window.location.href);
     ['checkout', 'status', 'payment'].forEach((key) => url.searchParams.delete(key));
     window.history.replaceState({}, '', url.toString());
-    if (result === 'failed' || result === 'canceled') { toastErr('El pago no se completó. Puedes intentarlo de nuevo desde Plan y suscripción.'); return; }
-    toastOk('Pago recibido. Estamos activando tu plan…');
+    if (result === 'failed' || result === 'canceled') { toastErr(tr('El pago no se completó. Puedes intentarlo de nuevo desde Plan y suscripción.', 'The payment was not completed. You can try again from Plan and subscription.')); return; }
+    toastOk(tr('Pago recibido. Estamos activando tu plan…', 'Payment received. We are activating your plan…'));
     [4000, 10000, 20000].forEach((ms) => window.setTimeout(() => refreshAccess(), ms));
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -395,7 +400,7 @@ function AppInner() {
       saveGoogleLinkReturnTab('integraciones');
       await linkGoogleIdentity();
     } catch (err: any) {
-      toastErr(`No se pudo conectar Google: ${errMsg(err)}`);
+      toastErr(tr(`No se pudo conectar Google: ${errMsg(err)}`, `Could not connect Google: ${errMsg(err)}`));
       setConnectingGoogle(false);
     }
   };
@@ -408,7 +413,7 @@ function AppInner() {
     const fallo = consumeOAuthError();
     if (!fallo) return;
     setConnectingGoogle(false);
-    toastErr(`Google no autorizó la conexión (${fallo.code}). ${fallo.description || 'Sin detalle. Si dice que la app no está verificada, es la verificación de Google, no la aplicación.'}`);
+    toastErr(tr(`Google no autorizó la conexión (${fallo.code}). ${fallo.description || 'Sin detalle. Si dice que la app no está verificada, es la verificación de Google, no la aplicación.'}`, `Google did not authorize the connection (${fallo.code}). ${fallo.description || 'No details. If it says the app is not verified, that is Google\'s verification, not the application.'}`));
   }, []);
 
   // Respaldo e importación con Google Sheets/Drive quitados de Configuración
@@ -424,7 +429,7 @@ function AppInner() {
       await financeService.saveClientes(accountId, updatedClientes);
       setAppData({ ...appData, clientes: updatedClientes });
     } catch (err: any) {
-      toastErr(`Error guardando clientes: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando clientes: ${errMsg(err)}`, `Error saving clients: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -437,7 +442,7 @@ function AppInner() {
       await financeService.saveServicios(accountId, updatedServicios);
       setAppData({ ...appData, servicios: updatedServicios });
     } catch (err: any) {
-      toastErr(`Error guardando servicios: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando servicios: ${errMsg(err)}`, `Error saving services: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -450,7 +455,7 @@ function AppInner() {
       await financeService.saveHerramientas(accountId, updatedHerramientas);
       setAppData({ ...appData, herramientas: updatedHerramientas });
     } catch (err: any) {
-      toastErr(`Error guardando herramientas: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando herramientas: ${errMsg(err)}`, `Error saving tools: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -465,7 +470,7 @@ function AppInner() {
       if (googleToken) await syncExpenseDocumentsToSheets(googleToken, updatedGastos, appData.pagosEgresos || []);
       setAppData({ ...appData, otrosGastos: updatedGastos });
     } catch (err: any) {
-      toastErr(`Error guardando gastos: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando gastos: ${errMsg(err)}`, `Error saving expenses: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -480,7 +485,7 @@ function AppInner() {
       if (googleToken) await syncExpenseDocumentsToSheets(googleToken, appData.otrosGastos || [], updatedPagos);
       setAppData({ ...appData, pagosEgresos: updatedPagos });
     } catch (err: any) {
-      toastErr(`Error guardando pagos/egresos: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando pagos/egresos: ${errMsg(err)}`, `Error saving payments/expenses: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -496,7 +501,7 @@ function AppInner() {
       // verdad del negocio en números. Se dispara una sola vez.
       if (updatedVentas.length > 0) trackActivationOnce('primera_venta');
     } catch (err: any) {
-      toastErr(`Error guardando ventas: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando ventas: ${errMsg(err)}`, `Error saving sales: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -509,7 +514,7 @@ function AppInner() {
       await financeService.saveHoras(accountId, updatedHoras);
       setAppData({ ...appData, horas: updatedHoras });
     } catch (err: any) {
-      toastErr(`Error guardando horas: ${errMsg(err)}`);
+      toastErr(tr(`Error guardando horas: ${errMsg(err)}`, `Error saving hours: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -523,7 +528,7 @@ function AppInner() {
       await financeService.saveConfig(accountId, fullConfig);
       setAppData({ ...appData, config: fullConfig });
     } catch (err: any) {
-      toastErr(`Error actualizando constantes: ${errMsg(err)}`);
+      toastErr(tr(`Error actualizando constantes: ${errMsg(err)}`, `Error updating settings: ${errMsg(err)}`));
     } finally {
       setSheetsLoading(false);
     }
@@ -555,7 +560,7 @@ function AppInner() {
         <div className="text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto" />
           <p className="text-xs font-semibold font-mono tracking-widest text-slate-500">
-            {authLoading ? 'AUTENTICANDO SESIÓN...' : 'VERIFICANDO LICENCIA...'}
+            {authLoading ? tr('AUTENTICANDO SESIÓN...', 'SIGNING IN...') : tr('VERIFICANDO LICENCIA...', 'VERIFYING LICENSE...')}
           </p>
         </div>
       </div>
@@ -570,9 +575,9 @@ function AppInner() {
   // Billing is personal and must remain reachable before the paywall, onboarding or workspace permissions.
   if (billingOpen) return (
     <main className="billing-page"><div>
-      <button type="button" className="billing-back" onClick={closeBilling}>← Volver a Ferova One</button>
-      <p className="mb-5 text-sm text-slate-600">Suscripción de tu cuenta: {user.email}</p>
-      <Suspense fallback={<LoadingState label="Cargando suscripción…" />}><PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} /></Suspense>
+      <button type="button" className="billing-back" onClick={closeBilling}>{tr('← Volver a Ferova One', '← Back to Ferova One')}</button>
+      <p className="mb-5 text-sm text-slate-600">{tr('Suscripción de tu cuenta', 'Your account subscription')}: {user.email}</p>
+      <Suspense fallback={<LoadingState label={tr('Cargando suscripción…', 'Loading subscription…')} />}><PlanSettings user={user} plan={plan} subscription={subscription} isTeam={isTeam} onChanged={() => refreshAccess()} /></Suspense>
     </div></main>
   );
 
@@ -582,7 +587,7 @@ function AppInner() {
   if (isReady && !isTeam && !businessProfile?.onboarding_completado) {
     return (
       <>
-      <div className="bg-white border-b border-blue-100 px-5 py-3 text-right"><button type="button" onClick={openBilling} className="text-sm font-semibold text-blue-700">Administrar mi suscripción</button></div>
+      <div className="bg-white border-b border-blue-100 px-5 py-3 text-right"><button type="button" onClick={openBilling} className="text-sm font-semibold text-blue-700">{tr('Administrar mi suscripción', 'Manage my subscription')}</button></div>
       <PlanOnboarding
         user={user}
         plan={plan}
@@ -598,7 +603,7 @@ function AppInner() {
       />
       {/* "Comparar planes" del onboarding abre el mismo modal y checkout que la app. */}
       <UpgradeModal currentPlan={plan} currentPeriodo={subscription.periodo} />
-      <WhopCheckoutModal user={user} onActivated={() => { refreshAccess(); toastOk('Plan activado. ¡Gracias!'); }} />
+      <WhopCheckoutModal user={user} onActivated={() => { refreshAccess(); toastOk(tr('Plan activado. ¡Gracias!', 'Plan activated. Thank you!')); }} />
       </>
     );
   }
@@ -612,32 +617,32 @@ function AppInner() {
   // quedan Citas y Bot. Pipeline de prospección, LinkedIn+Reddit y Reseñas se
   // ocultaron (código intacto en AdminCRM por si se reactivan).
   const CRM_GROWTH_TABS = modules.crm_ventas ? [
-    { id: 'crm-citas', label: 'Citas', hint: 'Diagnósticos y Calendar' },
-    { id: 'crm-bot', label: 'Bot WhatsApp', hint: 'Conocimiento y estado' },
+    { id: 'crm-citas', label: tr('Citas', 'Appointments'), hint: tr('Diagnósticos y Calendar', 'Diagnostics and Calendar') },
+    { id: 'crm-bot', label: tr('Bot WhatsApp', 'WhatsApp bot'), hint: tr('Conocimiento y estado', 'Knowledge and status') },
   ] : [];
 
   // Módulos bloqueados por plan: se muestran en el menú con candado y, al
   // pulsarlos, abren el modal de upgrade en vez de desaparecer sin explicación.
   const LOCKED_TABS: Record<string, { entitlement: Entitlement; nombre: string }> = {
-    'ventas-crm': { entitlement: 'crm', nombre: 'CRM y pipeline' },
-    marketingRoi: { entitlement: 'marketing_roi', nombre: 'Rentabilidad y Marketing ROI' },
-    reports: { entitlement: 'advanced_analytics', nombre: 'Reportes CEO y salud del negocio' },
-    'locked-calendar': { entitlement: 'google_calendar', nombre: 'Sincronización con Google Calendar' },
-    'locked-sheets': { entitlement: 'google_sheets', nombre: 'Respaldo en Google Sheets' },
+    'ventas-crm': { entitlement: 'crm', nombre: tr('CRM y pipeline', 'CRM and pipeline') },
+    marketingRoi: { entitlement: 'marketing_roi', nombre: tr('Rentabilidad y Marketing ROI', 'Profitability and Marketing ROI') },
+    reports: { entitlement: 'advanced_analytics', nombre: tr('Reportes CEO y salud del negocio', 'CEO reports and business health') },
+    'locked-calendar': { entitlement: 'google_calendar', nombre: tr('Sincronización con Google Calendar', 'Google Calendar sync') },
+    'locked-sheets': { entitlement: 'google_sheets', nombre: tr('Respaldo en Google Sheets', 'Google Sheets backup') },
     // Medio: lo que va más allá de saber si ganas o pierdes.
-    finCaja: { entitlement: 'finance_advanced', nombre: 'Caja y bancos' },
-    finCobrar: { entitlement: 'finance_advanced', nombre: 'Cuentas por cobrar y por pagar' },
-    finEstado: { entitlement: 'finance_advanced', nombre: 'Estado de resultados y presupuesto' },
-    iva: { entitlement: 'finance_advanced', nombre: 'IVA' },
-    alertas: { entitlement: 'finance_advanced', nombre: 'Alertas DIAN y topes' },
-    memoria: { entitlement: 'finance_advanced', nombre: 'Memoria del negocio' },
+    finCaja: { entitlement: 'finance_advanced', nombre: tr('Caja y bancos', 'Cash and banks') },
+    finCobrar: { entitlement: 'finance_advanced', nombre: tr('Cuentas por cobrar y por pagar', 'Accounts receivable and payable') },
+    finEstado: { entitlement: 'finance_advanced', nombre: tr('Estado de resultados y presupuesto', 'Income statement and budget') },
+    iva: { entitlement: 'finance_advanced', nombre: tr('IVA', 'VAT (IVA)') },
+    alertas: { entitlement: 'finance_advanced', nombre: tr('Alertas DIAN y topes', 'DIAN alerts and thresholds') },
+    memoria: { entitlement: 'finance_advanced', nombre: tr('Memoria del negocio', 'Business memory') },
     // Pro.
-    kpisOperativos: { entitlement: 'advanced_analytics', nombre: 'Metas de MRR y seguimiento' },
-    holding: { entitlement: 'team_management', nombre: 'Varias empresas (holding)' },
+    kpisOperativos: { entitlement: 'advanced_analytics', nombre: tr('Metas de MRR y seguimiento', 'MRR goals and tracking') },
+    holding: { entitlement: 'team_management', nombre: tr('Varias empresas (holding)', 'Multiple companies (holding)') },
   };
   const KNOWN_TABS = { has: (t: string) => t.startsWith('crm-') || t.startsWith('locked-') || ['ajustes','alertas','clientes','dashboard','finCaja','finCobrar','finEstado','equilibrioGlobal','equilibrioServicio','finops','gastos','holding','home','horas','inicio','integraciones','iva','kpisOperativos','marketingRoi','memoria','trabajo','profesionales','pagosEgresos','plan','planner','proyectos','reports','seguimiento','servicios','ventas','ventas-crm'].includes(t) };
   const lockedActive = !!LOCKED_TABS[activeTab] && !modules[LOCKED_TABS[activeTab].entitlement];
-  const lockedItem = (id: string, label: string, plan: string): NavigationItem => ({ id, label: `🔒 ${label}`, hint: `Disponible desde el plan ${plan}`, locked: true });
+  const lockedItem = (id: string, label: string, plan: string): NavigationItem => ({ id, label: `🔒 ${label}`, hint: tr(`Disponible desde el plan ${plan}`, `Available from the ${plan} plan`), locked: true });
   /** Entrada normal si el plan la trae; si no, con candado y el plan que la desbloquea. */
   const gatedItem = (id: string, label: string, hint?: string): NavigationItem => {
     const lock = LOCKED_TABS[id];
@@ -662,67 +667,67 @@ function AppInner() {
   // Menú (nov 2026): 5 secciones y 18 entradas. Las entradas con `children`
   // reúnen módulos que antes eran pestañas sueltas; cada módulo conserva su id.
   const NAVIGATION_SECTIONS: NavigationSection[] = [
-    { id: 'home', label: 'Inicio', icon: LayoutDashboard, items: [
+    { id: 'home', label: tr('Inicio', 'Home'), icon: LayoutDashboard, items: [
       // Resumen ya trae las tareas de hoy del Planner y el diagnóstico.
       // Holding se abre desde el selector de empresa ("Todo el grupo").
-      { id: 'dashboard', label: 'Resumen', hint: 'Salud, prioridades, tareas de hoy y actividad' },
+      { id: 'dashboard', label: tr('Resumen', 'Summary'), hint: tr('Salud, prioridades, tareas de hoy y actividad', 'Health, priorities, today\'s tasks and activity') },
     ] },
-    { id: 'projects', label: 'Proyectos', icon: FolderKanban, items: modules.core_projects || modules.planner ? [
-      ...(modules.planner ? [{ id: 'planner', label: 'Planner', hint: 'Prioridades, agenda y bloques' }] : []),
-      ...(modules.core_projects ? [{ id: 'proyectos', label: 'Proyectos', hint: 'Plan y seguimiento por cliente' }] : []),
-      { id: 'horas', label: 'Horas', hint: 'Capacidad, temporizador y rentabilidad' },
+    { id: 'projects', label: tr('Proyectos', 'Projects'), icon: FolderKanban, items: modules.core_projects || modules.planner ? [
+      ...(modules.planner ? [{ id: 'planner', label: 'Planner', hint: tr('Prioridades, agenda y bloques', 'Priorities, agenda and blocks') }] : []),
+      ...(modules.core_projects ? [{ id: 'proyectos', label: tr('Proyectos', 'Projects'), hint: tr('Plan y seguimiento por cliente', 'Plan and tracking per client') }] : []),
+      { id: 'horas', label: tr('Horas', 'Hours'), hint: tr('Capacidad, temporizador y rentabilidad', 'Capacity, timer and profitability') },
       // Base de la rentabilidad: disponible en todos los planes.
-      { id: 'g-clientes', label: 'Clientes y servicios', hint: 'Cuentas activas, catálogo, precios y costos', children: [
-        { id: 'clientes', label: 'Clientes' },
-        { id: 'servicios', label: 'Servicios' },
+      { id: 'g-clientes', label: tr('Clientes y servicios', 'Clients and services'), hint: tr('Cuentas activas, catálogo, precios y costos', 'Active accounts, catalog, prices and costs'), children: [
+        { id: 'clientes', label: tr('Clientes', 'Clients') },
+        { id: 'servicios', label: tr('Servicios', 'Services') },
       ] },
     ] : [] },
-    { id: 'finance', label: 'Finanzas', icon: Boxes, items: [
-      { id: 'g-fin-resumen', label: 'Resumen', hint: 'Reportes ejecutivos, metas de MRR y pasarelas', children: [
-        ...(modules.financiero ? [gatedItem('kpisOperativos', 'Metas y seguimiento')] : []),
-        modules.advanced_analytics ? { id: 'reports', label: 'Reportes CEO' } : { id: 'reports', label: '🔒 Reportes CEO', locked: true },
+    { id: 'finance', label: tr('Finanzas', 'Finance'), icon: Boxes, items: [
+      { id: 'g-fin-resumen', label: tr('Resumen', 'Summary'), hint: tr('Reportes ejecutivos, metas de MRR y pasarelas', 'Executive reports, MRR goals and payment gateways'), children: [
+        ...(modules.financiero ? [gatedItem('kpisOperativos', tr('Metas y seguimiento', 'Goals and tracking'))] : []),
+        modules.advanced_analytics ? { id: 'reports', label: tr('Reportes CEO', 'CEO reports') } : { id: 'reports', label: `🔒 ${tr('Reportes CEO', 'CEO reports')}`, locked: true },
       ] },
       ...(modules.financiero ? [
-        { id: 'g-movimientos', label: 'Movimientos', hint: 'Ingresos, pagos y costos fijos', children: [
-          { id: 'ventas', label: 'Ingresos' },
-          { id: 'pagosEgresos', label: 'Pagos' },
-          { id: 'gastos', label: 'Costos fijos' },
+        { id: 'g-movimientos', label: tr('Movimientos', 'Transactions'), hint: tr('Ingresos, pagos y costos fijos', 'Income, payments and fixed costs'), children: [
+          { id: 'ventas', label: tr('Ingresos', 'Income') },
+          { id: 'pagosEgresos', label: tr('Pagos', 'Payments') },
+          { id: 'gastos', label: tr('Costos fijos', 'Fixed costs') },
         ] },
-        gatedItem('finCaja', 'Caja y bancos', 'Flujo de caja, cuentas y métodos de pago'),
-        gatedItem('finCobrar', 'Cobrar y pagar', 'Por cobrar, por pagar y deudas'),
-        gatedItem('finEstado', 'Estado y presupuesto', 'Estado de resultados y presupuesto'),
-        { id: 'g-rentabilidad', label: 'Rentabilidad', hint: 'Punto de equilibrio y margen por servicio', children: [
-          { id: 'equilibrioGlobal', label: 'Punto de equilibrio' },
-          { id: 'equilibrioServicio', label: 'Por servicio' },
+        gatedItem('finCaja', tr('Caja y bancos', 'Cash and banks'), tr('Flujo de caja, cuentas y métodos de pago', 'Cash flow, accounts and payment methods')),
+        gatedItem('finCobrar', tr('Cobrar y pagar', 'Receivables and payables'), tr('Por cobrar, por pagar y deudas', 'Receivable, payable and debts')),
+        gatedItem('finEstado', tr('Estado y presupuesto', 'Statement and budget'), tr('Estado de resultados y presupuesto', 'Income statement and budget')),
+        { id: 'g-rentabilidad', label: tr('Rentabilidad', 'Profitability'), hint: tr('Punto de equilibrio y margen por servicio', 'Break-even point and margin per service'), children: [
+          { id: 'equilibrioGlobal', label: tr('Punto de equilibrio', 'Break-even point') },
+          { id: 'equilibrioServicio', label: tr('Por servicio', 'By service') },
         ] },
-        { id: 'g-impuestos', label: 'Impuestos', hint: 'IVA, alertas DIAN y topes', children: [
-          gatedItem('iva', 'IVA'),
-          gatedItem('alertas', 'Alertas DIAN'),
+        { id: 'g-impuestos', label: tr('Impuestos', 'Taxes'), hint: tr('IVA, alertas DIAN y topes', 'VAT (IVA), DIAN alerts and thresholds'), children: [
+          gatedItem('iva', tr('IVA', 'VAT (IVA)')),
+          gatedItem('alertas', tr('Alertas DIAN', 'DIAN alerts')),
         ] },
       ] : []),
     ] },
-    { id: 'sales', label: 'Ventas', icon: Grid2X2, items: [
-      { id: 'g-pipeline', label: 'Pipeline', hint: 'Oportunidades y citas', children: [
-        modules.crm_ventas ? { id: 'ventas-crm', label: 'Oportunidades' } : { id: 'ventas-crm', label: '🔒 Oportunidades', locked: true },
-        ...(modules.crm_ventas ? [{ id: 'crm-citas', label: 'Citas' }] : []),
+    { id: 'sales', label: tr('Ventas', 'Sales'), icon: Grid2X2, items: [
+      { id: 'g-pipeline', label: tr('Pipeline', 'Pipeline'), hint: tr('Oportunidades y citas', 'Opportunities and appointments'), children: [
+        modules.crm_ventas ? { id: 'ventas-crm', label: tr('Oportunidades', 'Opportunities') } : { id: 'ventas-crm', label: `🔒 ${tr('Oportunidades', 'Opportunities')}`, locked: true },
+        ...(modules.crm_ventas ? [{ id: 'crm-citas', label: tr('Citas', 'Appointments') }] : []),
       ] },
-      ...(modules.marketing_roi ? [{ id: 'marketingRoi', label: 'Marketing ROI', hint: 'Campañas y calculadora' }] : [lockedItem('marketingRoi', 'Marketing ROI', 'Pro')]),
+      ...(modules.marketing_roi ? [{ id: 'marketingRoi', label: 'Marketing ROI', hint: tr('Campañas y calculadora', 'Campaigns and calculator') }] : [lockedItem('marketingRoi', 'Marketing ROI', 'Pro')]),
     ] },
-    { id: 'settings', label: 'Configuración', icon: Settings, items: [
-      ...(modules.financiero ? [{ id: 'ajustes', label: 'Negocio y equipo', hint: 'Datos, horario, empresas y colaboradores' }] : []),
-      { id: 'g-integraciones', label: 'Integraciones', hint: 'Google, WhatsApp, Apollo y Notion', children: [
-        { id: 'integraciones', label: 'Conexiones' },
-        ...(modules.crm_ventas ? [{ id: 'crm-bot', label: 'Bot WhatsApp' }] : []),
+    { id: 'settings', label: tr('Configuración', 'Settings'), icon: Settings, items: [
+      ...(modules.financiero ? [{ id: 'ajustes', label: tr('Negocio y equipo', 'Business and team'), hint: tr('Datos, horario, empresas y colaboradores', 'Data, schedule, companies and collaborators') }] : []),
+      { id: 'g-integraciones', label: tr('Integraciones', 'Integrations'), hint: tr('Google, WhatsApp, Apollo y Notion', 'Google, WhatsApp, Apollo and Notion'), children: [
+        { id: 'integraciones', label: tr('Conexiones', 'Connections') },
+        ...(modules.crm_ventas ? [{ id: 'crm-bot', label: tr('Bot WhatsApp', 'WhatsApp bot') }] : []),
         ...(modules.google_calendar ? [] : [{ id: 'locked-calendar', label: '🔒 Google Calendar', locked: true }]),
         ...(modules.google_sheets ? [] : [{ id: 'locked-sheets', label: '🔒 Google Sheets', locked: true }]),
       ] },
       ...(trabajoOn ? [
-        { id: 'trabajo', label: 'Mi perfil profesional', hint: 'Tu perfil de freelancer y las solicitudes que recibes' },
-        { id: 'profesionales', label: 'Buscar profesionales', hint: 'Pega el puesto o perfil que buscas y ve quién encaja' },
+        { id: 'trabajo', label: tr('Mi perfil profesional', 'My professional profile'), hint: tr('Tu perfil de freelancer y las solicitudes que recibes', 'Your freelancer profile and the requests you receive') },
+        { id: 'profesionales', label: tr('Buscar profesionales', 'Find professionals'), hint: tr('Pega el puesto o perfil que buscas y ve quién encaja', 'Paste the role or profile you are looking for and see who fits') },
       ] : []),
-      { id: 'plan', label: 'Plan y suscripción', hint: 'Plan, pagos y cancelación' },
-      gatedItem('memoria', 'Memoria', 'Cerebro del negocio: lo que sabe de ti y de tu operación'),
-      ...(isTeam ? [{ id: 'admin', label: 'Administración Ferova', hint: 'Usuarios, planes, feedback y operaciones' }] : []),
+      { id: 'plan', label: tr('Plan y suscripción', 'Plan and subscription'), hint: tr('Plan, pagos y cancelación', 'Plan, payments and cancellation') },
+      gatedItem('memoria', tr('Memoria', 'Memory'), tr('Cerebro del negocio: lo que sabe de ti y de tu operación', 'Business brain: what it knows about you and your operation')),
+      ...(isTeam ? [{ id: 'admin', label: tr('Administración Ferova', 'Ferova administration'), hint: tr('Usuarios, planes, feedback y operaciones', 'Users, plans, feedback and operations') }] : []),
     ] },
   ];
 
@@ -783,7 +788,7 @@ function AppInner() {
                     await handleSaveConfig({ trm: val });
                     setIsEditingTrm(false);
                   } catch (err: any) {
-                    toastErr(`Error de guardado TRM: ${errMsg(err)}`);
+                    toastErr(tr(`Error de guardado TRM: ${errMsg(err)}`, `Error saving exchange rate (TRM): ${errMsg(err)}`));
                   }
                 }
               }}
@@ -796,12 +801,12 @@ function AppInner() {
                 className="w-16 bg-slate-50 text-slate-900 border border-slate-200 p-0.5 px-1 rounded text-xs font-mono focus:outline-none focus:border-blue-500"
                 autoFocus
               />
-              <button type="submit" className="text-emerald-600 hover:text-emerald-700 font-bold px-1 cursor-pointer" title="Guardar TRM">✓</button>
+              <button type="submit" className="text-emerald-600 hover:text-emerald-700 font-bold px-1 cursor-pointer" title={tr('Guardar TRM', 'Save exchange rate (TRM)')}>✓</button>
               <button
                 type="button"
                 onClick={() => { setHeaderTrm(String(appData.config.trm)); setIsEditingTrm(false); }}
                 className="text-rose-500 hover:text-rose-500/80 font-bold px-1 cursor-pointer"
-                title="Cancelar"
+                title={tr('Cancelar', 'Cancel')}
               >
                 ✕
               </button>
@@ -820,7 +825,7 @@ function AppInner() {
       {isReady && appData && (
         <div className="hidden sm:flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border border-slate-200 text-xs text-slate-600 shadow-sm">
           <div className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>CLIENTES: <strong className="text-slate-900">{appData.clientes.filter(c => c.activo).length}</strong></span>
+          <span>{tr('CLIENTES', 'CLIENTS')}: <strong className="text-slate-900">{appData.clientes.filter(c => c.activo).length}</strong></span>
         </div>
       )}
 
@@ -833,7 +838,7 @@ function AppInner() {
         >
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <Database className="w-3.5 h-3.5 text-emerald-500" />
-          <span className="hidden sm:inline">Respaldo en Sheets</span>
+          <span className="hidden sm:inline">{tr('Respaldo en Sheets', 'Sheets backup')}</span>
         </a>
       )}
     </>
@@ -844,19 +849,19 @@ function AppInner() {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
         <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900" role="status">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
-          <p className="leading-5"><strong>Ferova aprende contigo.</strong> Mientras más registres horas, clientes, servicios, tareas y movimientos financieros, más precisas serán sus estimaciones de tiempo, capacidad, rentabilidad y recomendaciones.</p>
+          <p className="leading-5"><strong>{tr('Ferova aprende contigo.', 'Ferova learns with you.')}</strong> {tr('Mientras más registres horas, clientes, servicios, tareas y movimientos financieros, más precisas serán sus estimaciones de tiempo, capacidad, rentabilidad y recomendaciones.', 'The more hours, clients, services, tasks and financial transactions you log, the more accurate its estimates of time, capacity, profitability and recommendations will be.')}</p>
         </div>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <PeriodPicker period={period} onChange={setPeriod} />
 
         {metrics && (
           <div className="hidden items-center gap-4 text-[10px] font-mono tracking-wider text-slate-500 lg:flex">
-            <div><span>FACTURACIÓN:</span> <strong className="text-slate-900">{formatCop(metrics.totalVentas)}</strong></div>
+            <div><span>{tr('FACTURACIÓN', 'BILLING')}:</span> <strong className="text-slate-900">{formatCop(metrics.totalVentas)}</strong></div>
             <div className="w-px h-3 bg-slate-200" />
-            <div><span>NÓMINA RETIROS:</span> <strong className="text-slate-900">{formatCop(metrics.salarioPropuesto)}</strong></div>
+            <div><span>{tr('NÓMINA RETIROS', 'PAYROLL & WITHDRAWALS')}:</span> <strong className="text-slate-900">{formatCop(metrics.salarioPropuesto)}</strong></div>
             <div className="w-px h-3 bg-slate-200" />
             <div>
-              <span>NETO DISPONIBLE:</span>{' '}
+              <span>{tr('NETO DISPONIBLE', 'NET AVAILABLE')}:</span>{' '}
               <strong style={{ color: metrics.utilidadNeta >= 0 ? '#a8c98a' : '#c97a61' }}>{formatCop(metrics.utilidadNeta)}</strong>
             </div>
           </div>
@@ -869,14 +874,14 @@ function AppInner() {
   const aiSidebarNode = (
     <div className={isFerovaUiV2Enabled() ? 'ferova-v2-theme' : undefined}>
       <UpgradeModal currentPlan={plan} currentPeriodo={subscription.periodo} />
-      <WhopCheckoutModal user={user} onActivated={() => { refreshAccess(); toastOk('Plan activado. ¡Gracias!'); }} />
+      <WhopCheckoutModal user={user} onActivated={() => { refreshAccess(); toastOk(tr('Plan activado. ¡Gracias!', 'Plan activated. Thank you!')); }} />
       <AISidebar user={user} collapsed={aiCollapsed} onToggle={() => setAiCollapsed((v) => !v)} width={aiWidth} onResize={setAiWidth} metrics={metrics} currentArea={NAVIGATION_SECTIONS.find((section) => section.items.some((item) => itemContains(item, activeTab)))?.label} />
     </div>
   );
 
   const footerNode = (
     <footer className="bg-white border-t border-slate-200 py-6 text-center text-[10px] font-mono text-slate-400 shrink-0 uppercase tracking-widest mt-12">
-      Ferova One © 2026 • Finanzas, Growth CRM y asistente con datos reales • <a href="/privacidad" className="underline hover:text-slate-700">Privacidad</a> • <a href="/terminos" className="underline hover:text-slate-700">Términos</a>
+      Ferova One © 2026 • {tr('Finanzas, Growth CRM y asistente con datos reales', 'Finance, Growth CRM and an assistant with real data')} • <a href="/privacidad" className="underline hover:text-slate-700">{tr('Privacidad', 'Privacy')}</a> • <a href="/terminos" className="underline hover:text-slate-700">{tr('Términos', 'Terms')}</a>
     </footer>
   );
 
@@ -905,7 +910,7 @@ function AppInner() {
       )}
       {sheetsLoading && (
         <div className="bg-blue-50 border-b border-blue-100 text-blue-700 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Sincronizando tus datos…
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> {tr('Sincronizando tus datos…', 'Syncing your data…')}
         </div>
       )}
 
@@ -916,15 +921,15 @@ function AppInner() {
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 flex gap-3 text-sm text-red-900">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div className="space-y-1.5 w-full">
-              <p className="font-semibold">Inconveniente de sincronización</p>
+              <p className="font-semibold">{tr('Inconveniente de sincronización', 'Sync problem')}</p>
               <p className="text-red-700 leading-relaxed">{errorMsg}</p>
-              <button onClick={() => user && bootstrapFinanceData(accountId)} className="underline text-red-900 font-semibold text-xs">Reintentar</button>
+              <button onClick={() => user && bootstrapFinanceData(accountId)} className="underline text-red-900 font-semibold text-xs">{tr('Reintentar', 'Retry')}</button>
             </div>
           </div>
         )}
 
         {!isReady && !errorMsg && (
-          <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Cargando tu negocio">
+          <div className="space-y-4 animate-pulse" aria-busy="true" aria-label={tr('Cargando tu negocio', 'Loading your business')}>
             <div className="h-24 rounded-2xl border border-[var(--line)] bg-white" />
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 rounded-2xl border border-[var(--line)] bg-slate-100" />)}
@@ -933,36 +938,36 @@ function AppInner() {
               <div className="h-64 rounded-2xl border border-[var(--line)] bg-white lg:col-span-2" />
               <div className="h-64 rounded-2xl border border-[var(--line)] bg-white" />
             </div>
-            <p className="sr-only">Cargando tu negocio…</p>
+            <p className="sr-only">{tr('Cargando tu negocio…', 'Loading your business…')}</p>
           </div>
         )}
 
         {isReady && metrics && appData && (
-          <Suspense fallback={<LoadingState label="Cargando módulo…" />}>
+          <Suspense fallback={<LoadingState label={tr('Cargando módulo…', 'Loading module…')} />}>
             {lockedActive && (
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center sm:p-12">
                 <Lock className="mx-auto h-8 w-8 text-blue-600" />
                 <h2 className="mt-3 text-lg font-semibold text-slate-900">{LOCKED_TABS[activeTab].nombre}</h2>
-                <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">Este módulo no está incluido en tu plan actual. Puedes cambiar de plan para activarlo o volver al resumen.</p>
+                <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">{tr('Este módulo no está incluido en tu plan actual. Puedes cambiar de plan para activarlo o volver al resumen.', 'This module is not included in your current plan. You can change plans to activate it or go back to the summary.')}</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  <button type="button" onClick={() => requestEntitlement(LOCKED_TABS[activeTab].entitlement, LOCKED_TABS[activeTab].nombre)} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Ver planes</button>
-                  <button type="button" onClick={() => setActiveTab('dashboard')} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Volver al resumen</button>
+                  <button type="button" onClick={() => requestEntitlement(LOCKED_TABS[activeTab].entitlement, LOCKED_TABS[activeTab].nombre)} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">{tr('Ver planes', 'See plans')}</button>
+                  <button type="button" onClick={() => setActiveTab('dashboard')} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{tr('Volver al resumen', 'Back to summary')}</button>
                 </div>
               </div>
             )}
             {!lockedActive && !KNOWN_TABS.has(activeTab) && (
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                <p className="text-sm text-slate-600">No encontramos esta sección.</p>
-                <button type="button" onClick={() => setActiveTab('dashboard')} className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Ir al resumen</button>
+                <p className="text-sm text-slate-600">{tr('No encontramos esta sección.', 'We could not find this section.')}</p>
+                <button type="button" onClick={() => setActiveTab('dashboard')} className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">{tr('Ir al resumen', 'Go to summary')}</button>
               </div>
             )}
             {!lockedActive && activeTab === 'planner' && <SmartPlanner />}
             {!lockedActive && activeTab === 'holding' && <HoldingOverview formatCop={formatCop} />}
             {!lockedActive && activeTab === 'kpisOperativos' && <OperatingKpiDashboard userId={accountId} data={appData} formatCop={formatCop} />}
             {!lockedActive && activeTab === 'reports' && effectiveUser && <ReportsView user={effectiveUser} />}
-            {!lockedActive && activeTab === 'finCaja' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['flujo', 'cuentas', 'metodos']} title="Caja y bancos" description="Flujo de caja, saldos por cuenta y métodos de pago." />}
-            {!lockedActive && activeTab === 'finCobrar' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['cobrar', 'pagar', 'deudas']} title="Cobrar y pagar" description="Lo que te deben, lo que debes y tus deudas." />}
-            {!lockedActive && activeTab === 'finEstado' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['estado', 'presupuesto']} title="Estado y presupuesto" description="Estado de resultados del período y presupuesto." />}
+            {!lockedActive && activeTab === 'finCaja' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['flujo', 'cuentas', 'metodos']} title={tr('Caja y bancos', 'Cash and banks')} description={tr('Flujo de caja, saldos por cuenta y métodos de pago.', 'Cash flow, balances per account and payment methods.')} />}
+            {!lockedActive && activeTab === 'finCobrar' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['cobrar', 'pagar', 'deudas']} title={tr('Cobrar y pagar', 'Receivables and payables')} description={tr('Lo que te deben, lo que debes y tus deudas.', 'What you are owed, what you owe and your debts.')} />}
+            {!lockedActive && activeTab === 'finEstado' && effectiveUser && <FinanceOperativa user={effectiveUser} appData={appData} formatCop={formatCop} tabs={['estado', 'presupuesto']} title={tr('Estado y presupuesto', 'Statement and budget')} description={tr('Estado de resultados del período y presupuesto.', 'Income statement for the period and budget.')} />}
             {!lockedActive && activeTab === 'marketingRoi' && effectiveUser && <MarketingROI user={effectiveUser} ventas={appData.ventas} config={appData.config} formatCop={formatCop} />}
             {activeTab === 'dashboard' && (
               <Home
@@ -1044,8 +1049,8 @@ function AppInner() {
         onOpenAI={() => setAiCollapsed(false)}
         onOpenNotifications={() => handleNavigate('dashboard')}
         searchEntries={appData ? [
-          ...appData.clientes.map((cliente) => ({ id: `cliente-${cliente.id}`, label: cliente.nombre, hint: 'Cliente', tab: 'clientes', keywords: `${cliente.tipo} ${cliente.activo ? 'activo' : 'inactivo'}` })),
-          ...appData.servicios.map((servicio) => ({ id: `servicio-${servicio.id}`, label: servicio.nombre, hint: 'Servicio', tab: 'servicios', keywords: servicio.descripcion || '' })),
+          ...appData.clientes.map((cliente) => ({ id: `cliente-${cliente.id}`, label: cliente.nombre, hint: tr('Cliente', 'Client'), tab: 'clientes', keywords: `${cliente.tipo} ${cliente.activo ? 'activo active' : 'inactivo inactive'}` })),
+          ...appData.servicios.map((servicio) => ({ id: `servicio-${servicio.id}`, label: servicio.nombre, hint: tr('Servicio', 'Service'), tab: 'servicios', keywords: servicio.descripcion || '' })),
         ] : []}
       />
       <ProductTour userId={user.id} modules={modules} onNavigate={handleNavigate} />
@@ -1106,11 +1111,11 @@ function AppInner() {
               <div className="flex items-center gap-2">
                 <h1 className="max-w-36 truncate text-base font-bold font-display tracking-tight text-slate-900 sm:max-w-64">Ferova One</h1>
                 <span className="hidden text-[10px] bg-blue-50 border border-blue-100 font-medium text-blue-700 px-2 py-0.5 rounded-full sm:inline">
-                  Finanzas + Growth
+                  {tr('Finanzas + Growth', 'Finance + Growth')}
                 </span>
               </div>
               <span className="hidden text-xs text-slate-500 mt-0.5 sm:block">
-                Tu sistema operativo de negocio
+                {tr('Tu sistema operativo de negocio', 'Your business operating system')}
               </span>
             </div>
 
@@ -1131,7 +1136,7 @@ function AppInner() {
               <div className="w-7 h-7 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-center">
                 <UserIcon className="w-3.5 h-3.5 text-blue-600" />
               </div>
-              <button type="button" onClick={openBilling} className="text-xs text-blue-700" aria-label="Administrar mi suscripción">Mi suscripción</button>
+              <button type="button" onClick={openBilling} className="text-xs text-blue-700" aria-label={tr('Administrar mi suscripción', 'Manage my subscription')}>{tr('Mi suscripción', 'My subscription')}</button>
               <div className="hidden md:block text-left text-[10px] leading-tight">
                 <span className="font-semibold text-slate-900 block">{(user.user_metadata as any)?.full_name || (user.user_metadata as any)?.name || 'Mafe'}</span>
                 <span className="text-slate-400 block font-mono text-[9px] max-w-40 truncate">{user.email}</span>
@@ -1140,7 +1145,7 @@ function AppInner() {
               <button
                 onClick={handleSignOut}
                 className="bg-slate-50/60 p-1.5 rounded border border-slate-200 text-slate-400 hover:text-rose-500 cursor-pointer transition ml-1"
-                title="Cerrar sesion Workspace"
+                title={tr('Cerrar sesión', 'Sign out')}
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -1150,6 +1155,7 @@ function AppInner() {
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden bg-white border border-slate-200 p-2 rounded text-slate-500"
+              aria-label={isMobileMenuOpen ? tr('Cerrar menú', 'Close menu') : tr('Abrir menú', 'Open menu')}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1161,13 +1167,13 @@ function AppInner() {
 
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-sm lg:hidden" onClick={() => setIsMobileMenuOpen(false)}>
-          <aside className="h-full w-[min(88vw,360px)] overflow-y-auto bg-white p-4 shadow-2xl" onClick={(event) => event.stopPropagation()} aria-label="Navegación móvil">
+          <aside className="h-full w-[min(88vw,360px)] overflow-y-auto bg-white p-4 shadow-2xl" onClick={(event) => event.stopPropagation()} aria-label={tr('Navegación móvil', 'Mobile navigation')}>
             <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Ferova One</p>
-                <p className="max-w-48 truncate text-xs text-slate-500">{businessProfile?.nombre_negocio || 'Tu negocio'} · Menú</p>
+                <p className="max-w-48 truncate text-xs text-slate-500">{businessProfile?.nombre_negocio || tr('Tu negocio', 'Your business')} · {tr('Menú', 'Menu')}</p>
               </div>
-              <button onClick={() => setIsMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-600" aria-label="Cerrar menú"><X className="h-5 w-5" /></button>
+              <button onClick={() => setIsMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-600" aria-label={tr('Cerrar menú', 'Close menu')}><X className="h-5 w-5" /></button>
             </div>
             <nav className="space-y-3">
               {visibleNavigationSections.map((section) => {
@@ -1199,7 +1205,7 @@ function AppInner() {
       {sheetsLoading && (
         <div className="bg-blue-50 border-b border-blue-100 text-blue-700 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          <span>Sincronizando tus datos…</span>
+          <span>{tr('Sincronizando tus datos…', 'Syncing your data…')}</span>
         </div>
       )}
 

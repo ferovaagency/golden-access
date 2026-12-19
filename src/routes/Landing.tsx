@@ -133,7 +133,7 @@ function LandingHeader() {
             className="fo-login"
             onClick={() => trackEvent("login_click", { path: "/", source: "header" })}
           >
-            {tr("Entrar", "Log in (app in Spanish)")}
+            {tr("Entrar", "Log in")}
           </AppLink>
           <TrialLink source="header">{tr("Probar gratis", "Try it free")}</TrialLink>
           <button
@@ -191,7 +191,7 @@ export default function Landing() {
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (active && data.session?.user && consumePostLoginReturn() === "/app")
-          window.location.replace("/app");
+          window.location.replace(locale === "en" ? "/app?lang=en" : "/app");
       })
       .catch(() => {
         if (import.meta.env.DEV)

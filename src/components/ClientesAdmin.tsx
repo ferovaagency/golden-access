@@ -6,6 +6,7 @@ import { InlineDeleteConfirm } from './ui/InlineDeleteConfirm';
 import { downloadClientesTemplate, parseClientesCsv } from '../lib/csvImportExport';
 import { usePersistentState, clearDraftNamespace } from '../lib/usePersistentState';
 import { convertToCop } from '../lib/calculations';
+import { useTr } from '../i18n/locale';
 
 interface ClientesAdminProps {
   clientes: Cliente[];
@@ -18,11 +19,11 @@ interface ClientesAdminProps {
 }
 
 const COUNTRIES = [
-  { code: 'CO', name: 'Colombia', flag: '🇨🇴', currency: 'COP' },
-  { code: 'PE', name: 'Perú', flag: '🇵🇪', currency: 'USD' },
-  { code: 'ES', name: 'España', flag: '🇪🇸', currency: 'USD' },
-  { code: 'US', name: 'Estados Unidos', flag: '🇺🇸', currency: 'USD' },
-  { code: 'BR', name: 'Brasil', flag: '🇧🇷', currency: 'USD' },
+  { code: 'CO', name: 'Colombia', nameEn: 'Colombia', flag: '🇨🇴', currency: 'COP' },
+  { code: 'PE', name: 'Perú', nameEn: 'Peru', flag: '🇵🇪', currency: 'USD' },
+  { code: 'ES', name: 'España', nameEn: 'Spain', flag: '🇪🇸', currency: 'USD' },
+  { code: 'US', name: 'Estados Unidos', nameEn: 'United States', flag: '🇺🇸', currency: 'USD' },
+  { code: 'BR', name: 'Brasil', nameEn: 'Brazil', flag: '🇧🇷', currency: 'USD' },
 ];
 
 export default function ClientesAdmin({ 
@@ -34,6 +35,7 @@ export default function ClientesAdmin({
   formatCop, 
   formatUsd 
 }: ClientesAdminProps) {
+  const tr = useTr();
   const { success: toastOk, error: toastErr } = useToast();
   // Form State
   // Borrador persistente (N1: no perder lo escrito al cambiar de pestaña).
@@ -54,9 +56,12 @@ export default function ClientesAdmin({
       const text = await file.text();
       const merged = parseClientesCsv(text, clientes);
       await onSaveClientes(merged);
-      toastOk(`Importados ${merged.length - clientes.length >= 0 ? merged.length - clientes.length : 0} clientes nuevos (${merged.length} en total).`);
+      {
+        const added = merged.length - clientes.length >= 0 ? merged.length - clientes.length : 0;
+        toastOk(tr(`Importados ${added} clientes nuevos (${merged.length} en total).`, `Imported ${added} new clients (${merged.length} in total).`));
+      };
     } catch (err: any) {
-      toastErr(`Error importando el CSV: ${errMsg(err)}`);
+      toastErr(`${tr('Error importando el CSV', 'Error importing the CSV')}: ${errMsg(err)}`);
     } finally {
       setUploadingCsv(false);
       if (csvInputRef.current) csvInputRef.current.value = '';
@@ -77,7 +82,7 @@ export default function ClientesAdmin({
     if (!nombre.trim()) return;
 
     if (clientes.some(c => c.id.toLowerCase() === id.toLowerCase())) {
-      toastErr('Ya existe un cliente con este ID único.');
+      toastErr(tr('Ya existe un cliente con este ID único.', 'A client with this unique ID already exists.'));
       return;
     }
 
@@ -150,15 +155,15 @@ export default function ClientesAdmin({
       {/* Title block */}
       <div className="border-b border-slate-200 pb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-display font-medium text-blue-600">Maestro de Clientes</h2>
-          <p className="text-xs text-slate-500 font-mono mt-1">Configuración fiscal y de localización por cliente</p>
+          <h2 className="text-xl font-display font-medium text-blue-600">{tr('Maestro de Clientes', 'Client master list')}</h2>
+          <p className="text-xs text-slate-500 font-mono mt-1">{tr('Configuración fiscal y de localización por cliente', 'Tax and location settings per client')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={downloadClientesTemplate} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            <Download className="w-3.5 h-3.5" /> Plantilla CSV
+            <Download className="w-3.5 h-3.5" /> {tr('Plantilla CSV', 'CSV template')}
           </button>
           <button type="button" onClick={() => csvInputRef.current?.click()} disabled={uploadingCsv} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-            <Upload className="w-3.5 h-3.5" /> {uploadingCsv ? 'Subiendo...' : 'Subir CSV'}
+            <Upload className="w-3.5 h-3.5" /> {uploadingCsv ? tr('Subiendo...', 'Uploading...') : tr('Subir CSV', 'Upload CSV')}
           </button>
           <input ref={csvInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleCsvUpload(f); }} />
         </div>
@@ -170,7 +175,7 @@ export default function ClientesAdmin({
         <form onSubmit={handleCreateClient} className="lg:col-span-4 bg-white border border-slate-200 pb-6 rounded-lg overflow-hidden space-y-4">
           <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-              Nuevo Perfil de Cliente
+              {tr('Nuevo Perfil de Cliente', 'New client profile')}
             </h3>
           </div>
 
@@ -178,10 +183,10 @@ export default function ClientesAdmin({
             
             {/* ID */}
             <div>
-              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">ID Único / RUT NIT</label>
+              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('ID Único / RUT NIT', 'Unique ID / RUT NIT')}</label>
               <input 
                 type="text"
-                placeholder="Ej: 901234567-8 o RUTA_N"
+                placeholder={tr('Ej: 901234567-8 o RUTA_N', 'E.g. 901234567-8 or RUTA_N')}
                 value={id}
                 onChange={(e) => setId(e.target.value)}
                 required
@@ -191,10 +196,10 @@ export default function ClientesAdmin({
 
             {/* Nombre */}
             <div>
-              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Nombre Comercial</label>
+              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Nombre Comercial', 'Business name')}</label>
               <input 
                 type="text"
-                placeholder="Ej: Ruta N S.A.S"
+                placeholder={tr('Ej: Ruta N S.A.S', 'E.g. Ruta N S.A.S')}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 required
@@ -204,7 +209,7 @@ export default function ClientesAdmin({
 
             {/* País */}
             <div>
-              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Ubicación y Jurisdicción</label>
+              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Ubicación y Jurisdicción', 'Location and jurisdiction')}</label>
               <select 
                 value={pais}
                 onChange={(e) => handleCountryChange(e.target.value)}
@@ -212,7 +217,7 @@ export default function ClientesAdmin({
               >
                 {COUNTRIES.map(c => (
                   <option key={c.code} value={c.code} className="bg-white">
-                    {c.flag} {c.name} ({c.currency})
+                    {c.flag} {tr(c.name, c.nameEn)} ({c.currency})
                   </option>
                 ))}
               </select>
@@ -222,8 +227,8 @@ export default function ClientesAdmin({
             {isNacional && (
               <div className="bg-slate-100 border border-slate-200 p-3 rounded flex items-center justify-between">
                 <div>
-                  <span className="block font-semibold">Declarante de Renta</span>
-                  <span className="text-[10px] text-slate-400 block">Aplica tarifa 4% (SI) o 6% (NO)</span>
+                  <span className="block font-semibold">{tr('Declarante de Renta', 'Income tax filer (declarante de renta)')}</span>
+                  <span className="text-[10px] text-slate-400 block">{tr('Aplica tarifa 4% (SI) o 6% (NO)', 'Applies 4% rate (YES) or 6% rate (NO)')}</span>
                 </div>
                 <input 
                   type="checkbox"
@@ -237,8 +242,8 @@ export default function ClientesAdmin({
             {/* Activo / Inactivo */}
             <div className="bg-slate-100 border border-slate-200 p-3 rounded flex items-center justify-between">
               <div>
-                <span className="block font-semibold">Cliente Activo</span>
-                <span className="text-[10px] text-slate-400 block">Aparece en listas de facturación</span>
+                <span className="block font-semibold">{tr('Cliente Activo', 'Active client')}</span>
+                <span className="text-[10px] text-slate-400 block">{tr('Aparece en listas de facturación', 'Shows up in billing lists')}</span>
               </div>
               <input 
                 type="checkbox"
@@ -250,10 +255,10 @@ export default function ClientesAdmin({
 
             {/* Notas */}
             <div>
-              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Notas Internas</label>
+              <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Notas Internas', 'Internal notes')}</label>
               <textarea 
                 rows={2}
-                placeholder="Persona de contacto, observaciones clave..."
+                placeholder={tr('Persona de contacto, observaciones clave...', 'Contact person, key notes...')}
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
                 className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded focus:outline-none focus:border-blue-300"
@@ -264,7 +269,7 @@ export default function ClientesAdmin({
               type="submit"
               className="w-full bg-blue-600 hover:bg-blue-700 text-black font-semibold font-display py-3 rounded transition cursor-pointer"
             >
-              Registrar Perfil
+              {tr('Registrar Perfil', 'Save profile')}
             </button>
 
           </div>
@@ -275,13 +280,13 @@ export default function ClientesAdmin({
           <div>
             <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-                Directorio Corporativo de Clientes
+                {tr('Directorio Corporativo de Clientes', 'Corporate client directory')}
               </h3>
 
               <div className="relative text-xs">
                 <input 
                   type="text"
-                  placeholder="Buscar por nombre o ID..."
+                  placeholder={tr('Buscar por nombre o ID...', 'Search by name or ID...')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="bg-slate-50 text-slate-900 border border-slate-200 max-w-sm pl-8 pr-4 py-1.5 rounded focus:outline-none focus:border-blue-300 font-sans"
@@ -295,20 +300,20 @@ export default function ClientesAdmin({
                 <thead className="bg-slate-100 text-slate-500 uppercase tracking-wider font-semibold font-mono border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3.5">ID / RUT</th>
-                    <th className="px-5 py-3.5">Nombre Razon</th>
-                    <th className="px-5 py-3.5">Localidad</th>
-                    <th className="px-5 py-3.5">Fórmula Fiscal (Rete)</th>
-                    <th className="px-5 py-3.5">Pactado Tot. Periodo</th>
-                    <th className="px-5 py-3.5">Dedicación Horas</th>
-                    <th className="px-5 py-3.5 text-right">Estado</th>
-                    <th className="px-5 py-3.5 text-right">Borrar</th>
+                    <th className="px-5 py-3.5">{tr('Nombre Razon', 'Legal name')}</th>
+                    <th className="px-5 py-3.5">{tr('Localidad', 'Location')}</th>
+                    <th className="px-5 py-3.5">{tr('Fórmula Fiscal (Rete)', 'Tax formula (withholding)')}</th>
+                    <th className="px-5 py-3.5">{tr('Pactado Tot. Periodo', 'Agreed total (period)')}</th>
+                    <th className="px-5 py-3.5">{tr('Dedicación Horas', 'Hours spent')}</th>
+                    <th className="px-5 py-3.5 text-right">{tr('Estado', 'Status')}</th>
+                    <th className="px-5 py-3.5 text-right">{tr('Borrar', 'Delete')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/40">
                   {filteredClientes.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-5 py-10 text-center text-slate-400 font-mono">
-                        Aún no se han configurado perfiles de clientes.
+                        {tr('Aún no se han configurado perfiles de clientes.', 'No client profiles have been set up yet.')}
                       </td>
                     </tr>
                   ) : (
@@ -334,19 +339,19 @@ export default function ClientesAdmin({
                           <td className="px-5 py-4">
                             <span className="font-mono flex items-center gap-1.5">
                               <span>{cFlag}</span>
-                              <span className="text-[10px] text-slate-500 font-semibold">{c.tipo}</span>
+                              <span className="text-[10px] text-slate-500 font-semibold">{c.tipo === 'Internacional' ? tr('Internacional', 'International') : tr('Nacional', 'Domestic')}</span>
                             </span>
                           </td>
                           <td className="px-5 py-4">
                             {c.tipo === 'Internacional' ? (
-                              <span className="text-slate-400 italic">Exportado / Rete 0%</span>
+                              <span className="text-slate-400 italic">{tr('Exportado / Rete 0%', 'Exported / Withholding 0%')}</span>
                             ) : c.declarante ? (
                               <span className="text-emerald-600 bg-emerald-600/10 border border-emerald-300/20 px-2 py-0.5 rounded text-[10px] font-semibold">
-                                CO Declarante (4%)
+                                {tr('CO Declarante (4%)', 'CO filer (4%)')}
                               </span>
                             ) : (
                               <span className="text-amber-600 bg-amber-600/10 border border-amber-300/25 px-2 py-0.5 rounded text-[10px] font-semibold">
-                                CO No Declarante (6%)
+                                {tr('CO No Declarante (6%)', 'CO non-filer (6%)')}
                               </span>
                             )}
                           </td>
@@ -355,7 +360,7 @@ export default function ClientesAdmin({
                           </td>
                           <td className="px-5 py-4 font-mono text-slate-500">
                             {computedStats.hours > 0 ? (
-                              <span className="font-semibold text-blue-600">{computedStats.hours.toFixed(1)} hs</span>
+                              <span className="font-semibold text-blue-600">{computedStats.hours.toFixed(1)} {tr('hs', 'hrs')}</span>
                             ) : (
                               <span className="text-slate-400 italic">-</span>
                             )}
@@ -369,7 +374,7 @@ export default function ClientesAdmin({
                                   : 'text-slate-400 bg-white/[0.02] hover:bg-white/[0.04] border border-slate-200'
                               }`}
                             >
-                              {c.activo ? 'ACTIVO' : 'BAJA'}
+                              {c.activo ? tr('ACTIVO', 'ACTIVE') : tr('BAJA', 'INACTIVE')}
                             </button>
                           </td>
                           <td className="px-5 py-3 text-right">

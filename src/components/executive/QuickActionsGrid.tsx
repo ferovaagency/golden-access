@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { AnimatedCard } from '../motion/AnimatedCard';
+import { useTr } from '../../i18n/locale';
 
 export interface QuickAction {
   label: string;
@@ -14,10 +15,11 @@ interface QuickActionsGridProps {
 
 /** Registrar venta, horas, proyecto y cliente -- mismo arreglo `quickActions` que ya arma Home.tsx. */
 export function QuickActionsGrid({ actions, onNavigate }: QuickActionsGridProps) {
+  const tr = useTr();
   return (
     <AnimatedCard className="rounded-[var(--ferova-radius-card)] border border-[var(--ferova-line)] bg-[var(--ferova-surface)] p-5 shadow-[var(--ferova-shadow)] sm:p-6">
-      <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a39a8a]">Acceso rápido</p>
-      <h3 className="mt-1 font-display text-lg font-semibold text-[#1f1b16]">Acciones rápidas</h3>
+      <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a39a8a]">{tr('Acceso rápido', 'Quick access')}</p>
+      <h3 className="mt-1 font-display text-lg font-semibold text-[#1f1b16]">{tr('Acciones rápidas', 'Quick actions')}</h3>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {actions.map(({ label, icon: Icon, tab }) => (
           <button

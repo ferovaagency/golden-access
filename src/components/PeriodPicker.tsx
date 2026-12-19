@@ -1,4 +1,5 @@
 import { Calendar } from 'lucide-react';
+import { useLocale, useTr } from '../i18n/locale';
 import { type Period, periodPresets, samePeriod } from '../lib/period';
 
 /**
@@ -6,7 +7,9 @@ import { type Period, periodPresets, samePeriod } from '../lib/period';
  * día-a-día. Sustituye al antiguo <select> de mes.
  */
 export function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
-  const presets = periodPresets(new Date());
+  const tr = useTr();
+  const locale = useLocale();
+  const presets = periodPresets(new Date(), locale);
   const from = typeof period === 'string' ? '' : period.from;
   const to = typeof period === 'string' ? '' : period.to;
 
@@ -20,7 +23,7 @@ export function PeriodPicker({ period, onChange }: { period: Period; onChange: (
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Calendar className="w-4 h-4 text-blue-600" />
-      <span className="font-mono text-slate-500 text-[10px] uppercase font-bold tracking-wider">Período:</span>
+      <span className="font-mono text-slate-500 text-[10px] uppercase font-bold tracking-wider">{tr('Período:', 'Period:')}</span>
       <div className="flex items-center gap-1">
         {presets.map((p) => {
           const active = samePeriod(period, p.period);
@@ -42,15 +45,15 @@ export function PeriodPicker({ period, onChange }: { period: Period; onChange: (
           value={from}
           onChange={(e) => setRange(e.target.value, to)}
           className="bg-slate-50 text-slate-900 border border-slate-200 text-xs p-1 rounded font-mono focus:outline-none focus:border-blue-500"
-          aria-label="Desde"
+          aria-label={tr('Desde', 'From')}
         />
-        <span className="text-slate-400 text-xs">a</span>
+        <span className="text-slate-400 text-xs">{tr('a', 'to')}</span>
         <input
           type="date"
           value={to}
           onChange={(e) => setRange(from, e.target.value)}
           className="bg-slate-50 text-slate-900 border border-slate-200 text-xs p-1 rounded font-mono focus:outline-none focus:border-blue-500"
-          aria-label="Hasta"
+          aria-label={tr('Hasta', 'To')}
         />
       </div>
     </div>

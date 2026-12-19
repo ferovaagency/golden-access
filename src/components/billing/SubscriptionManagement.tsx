@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CreditCard, ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
+import { useLocale, useTr } from "../../i18n/locale";
+import { intlLocale } from "../../i18n/appLocale";
 import { getBillingStatus, openBillingPortal, resumeSubscription } from "../../lib/billingActions";
 import { billingMessage, type BillingStatus, type PortalIntent } from "../../lib/billingModel";
 export interface BillingServices {
@@ -16,6 +18,8 @@ export function SubscriptionManagement({
   onChanged?: () => void;
   api?: BillingServices;
 }) {
+  const tr = useTr();
+  const locale = useLocale();
   const [state, setState] = useState<BillingStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<PortalIntent | "resume" | null>(null);
@@ -34,11 +38,11 @@ export function SubscriptionManagement({
       if (id === request.current) setState(next);
     } catch (e) {
       if (id === request.current)
-        setError(e instanceof Error ? e.message : "No se pudo consultar la suscripción.");
+        setError(e instanceof Error ? e.message : tr("No se pudo consultar la suscripción.", "Could not check the subscription."));
     } finally {
       if (id === request.current) setLoading(false);
     }
-  }, [api]);
+  }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     void refresh();
     const focus = () => {
@@ -59,7 +63,7 @@ export function SubscriptionManagement({
       dialog.current?.close();
       setOpened(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo abrir Whop.");
+      setError(e instanceof Error ? e.message : tr("No se pudo abrir Whop.", "Could not open Whop."));
     } finally {
       setBusy(null);
     }
@@ -72,7 +76,7 @@ export function SubscriptionManagement({
       setState(await api.resume());
       changed.current?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo reactivar la renovación.");
+      setError(e instanceof Error ? e.message : tr("No se pudo reactivar la renovación.", "Could not reactivate the renewal."));
     } finally {
       setBusy(null);
     }
@@ -82,20 +86,21 @@ export function SubscriptionManagement({
     <section className="billing-card" aria-labelledby="billing-title">
       <div className="billing-heading">
         <div>
-          <span className="billing-eyebrow">TU CUENTA</span>
-          <h2 id="billing-title">Administrar suscripción</h2>
+          <span className="billing-eyebrow">{tr("TU CUENTA", "YOUR ACCOUNT")}</span>
+          <h2 id="billing-title">{tr("Administrar suscripción", "Manage subscription")}</h2>
         </div>
         <CreditCard size={22} aria-hidden="true" />
       </div>
       <p>
-        Consulta tus pagos, descarga facturas, actualiza el método de pago o cancela tu suscripción
-        sin contactar a soporte.
+        {tr(
+          "Consulta tus pagos, descarga facturas, actualiza el método de pago o cancela tu suscripción sin contactar a soporte.",
+          "Check your payments, download invoices, update your payment method or cancel your subscription without contacting support.",
+        )}
       </p>
       <div className="billing-state" aria-live="polite" aria-busy={loading}>
         {loading ? (
           <p className="billing-loading">
-            <Loader2 size={17} className="animate-spin" aria-hidden="true" /> Consultando el estado
-            en Whop…
+            <Loader2 size={17} className="animate-spin" aria-hidden="true" /> {tr("Consultando el estado en Whop…", "Checking status with Whop…")}
           </p>
         ) : summary ? (
           <>
@@ -103,7 +108,7 @@ export function SubscriptionManagement({
             <p>{summary.description}</p>
           </>
         ) : (
-          <p>No pudimos confirmar el estado actual.</p>
+          <p>{tr("No pudimos confirmar el estado actual.", "We could not confirm the current status.")}</p>
         )}
       </div>
       {error && (
@@ -113,8 +118,10 @@ export function SubscriptionManagement({
       )}
       {opened && (
         <p role="status" className="billing-notice">
-          Whop se abrió para completar tu solicitud. No se ha confirmado ningún cambio aquí. Al
-          volver, actualiza el estado para comprobar el resultado.
+          {tr(
+            "Whop se abrió para completar tu solicitud. No se ha confirmado ningún cambio aquí. Al volver, actualiza el estado para comprobar el resultado.",
+            "Whop opened to complete your request. No change has been confirmed here. When you come back, refresh the status to check the result.",
+          )}
         </p>
       )}
       <div className="billing-actions">
@@ -129,11 +136,11 @@ export function SubscriptionManagement({
           ) : (
             <ExternalLink size={16} />
           )}{" "}
-          Abrir administración en Whop
+          {tr("Abrir administración en Whop", "Open management in Whop")}
         </button>
         {state?.cancel_at && api.resume && (
           <button type="button" className="billing-secondary" onClick={() => void resume()} disabled={!!busy}>
-            {busy === "resume" ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Reactivar renovación
+            {busy === "resume" ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} {tr("Reactivar renovación", "Reactivate renewal")}
           </button>
         )}
         <button
@@ -145,16 +152,18 @@ export function SubscriptionManagement({
           }}
           disabled={loading || !!busy}
         >
-          <RefreshCw size={16} /> Actualizar estado
+          <RefreshCw size={16} /> {tr("Actualizar estado", "Refresh status")}
         </button>
       </div>
       {(summary?.cancelable || (!state && !loading)) && (
         <div className="billing-cancel">
           <div>
-            <h3>Cancelar suscripción</h3>
+            <h3>{tr("Cancelar suscripción", "Cancel subscription")}</h3>
             <p>
-              Whop mostrará la fecha efectiva antes de la confirmación final. Al cancelar,
-              tu cuenta pasa al plan Gratis y conservas todos tus datos.
+              {tr(
+                "Whop mostrará la fecha efectiva antes de la confirmación final. Al cancelar, tu cuenta pasa al plan Gratis y conservas todos tus datos.",
+                "Whop will show the effective date before the final confirmation. When you cancel, your account moves to the Free plan and you keep all your data.",
+              )}
             </p>
           </div>
           <button
@@ -163,13 +172,15 @@ export function SubscriptionManagement({
             disabled={!!busy}
             onClick={() => dialog.current?.showModal()}
           >
-            Cancelar suscripción
+            {tr("Cancelar suscripción", "Cancel subscription")}
           </button>
         </div>
       )}
       <p className="billing-footnote">
-        Cancelar la suscripción no solicita la eliminación de tu cuenta. La gestión se abre en una
-        página segura de Whop.
+        {tr(
+          "Cancelar la suscripción no solicita la eliminación de tu cuenta. La gestión se abre en una página segura de Whop.",
+          "Canceling the subscription does not request deletion of your account. Management opens on a secure Whop page.",
+        )}
       </p>
       <dialog
         ref={dialog}
@@ -180,10 +191,10 @@ export function SubscriptionManagement({
         }}
       >
         <header>
-          <h2 id="cancel-title">Cancelar tu suscripción</h2>
+          <h2 id="cancel-title">{tr("Cancelar tu suscripción", "Cancel your subscription")}</h2>
           <button
             type="button"
-            aria-label="Cerrar confirmación"
+            aria-label={tr("Cerrar confirmación", "Close confirmation")}
             disabled={!!busy}
             onClick={() => dialog.current?.close()}
           >
@@ -191,23 +202,25 @@ export function SubscriptionManagement({
           </button>
         </header>
         <p>
-          Vas a abrir la administración de tu suscripción en Whop. Allí verás cuándo termina el
-          período pagado y confirmarás tu decisión.
+          {tr(
+            "Vas a abrir la administración de tu suscripción en Whop. Allí verás cuándo termina el período pagado y confirmarás tu decisión.",
+            "You are about to open your subscription management in Whop. There you will see when the paid period ends and confirm your decision.",
+          )}
         </p>
         {state?.status === "active" && state.current_period_ends_at && (
           <p>
-            El período de facturación actual termina el{" "}
-            <strong>{new Date(state.current_period_ends_at).toLocaleDateString("es-CO")}</strong>.
-            Consulta la fecha definitiva en Whop antes de confirmar.
+            {tr("El período de facturación actual termina el", "The current billing period ends on")}{" "}
+            <strong>{new Date(state.current_period_ends_at).toLocaleDateString(intlLocale(locale))}</strong>.{" "}
+            {tr("Consulta la fecha definitiva en Whop antes de confirmar.", "Check the final date in Whop before confirming.")}
           </p>
         )}
         {state?.status === "trialing" && (
           <p>
-            La cancelación de una prueba puede ser inmediata. Revisa la fecha que indique Whop.
+            {tr("La cancelación de una prueba puede ser inmediata. Revisa la fecha que indique Whop.", "Canceling a trial can take effect immediately. Check the date Whop shows.")}
           </p>
         )}
         {state?.status === "past_due" && (
-          <p>Cancelar no elimina los importes que ya estén pendientes de pago.</p>
+          <p>{tr("Cancelar no elimina los importes que ya estén pendientes de pago.", "Canceling does not remove amounts that are already pending payment.")}</p>
         )}
         {error && (
           <p role="alert" className="billing-error">
@@ -226,7 +239,7 @@ export function SubscriptionManagement({
             ) : (
               <ExternalLink size={16} />
             )}{" "}
-            Continuar a la cancelación
+            {tr("Continuar a la cancelación", "Continue to cancellation")}
           </button>
           <button
             type="button"
@@ -234,7 +247,7 @@ export function SubscriptionManagement({
             disabled={!!busy}
             onClick={() => dialog.current?.close()}
           >
-            Volver
+            {tr("Volver", "Back")}
           </button>
         </div>
       </dialog>

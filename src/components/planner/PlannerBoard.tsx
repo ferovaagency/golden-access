@@ -1,22 +1,25 @@
 import { useMemo, useState } from 'react';
 import { Search, Play, Check, Clock, Trash2, X, GripVertical } from 'lucide-react';
 import type { PlannerTask, PlannerCategory } from '../../lib/plannerService';
+import { useTr, useLocale } from '../../i18n/locale';
+import { intlLocale } from '../../i18n/appLocale';
 
 // Vistas Lista y Kanban del Planner, con filtros tipo Notion. Se alimenta de
 // TODAS las tareas y aplica filtros en cliente. Reutiliza los handlers del hook.
 
-const CATEGORY_LABEL: Record<PlannerCategory, string> = {
-  deep_work: 'Deep Work', meetings: 'Reuniones', admin: 'Admin', creative: 'Creativo',
-  calls: 'Llamadas', learning: 'Aprender', personal: 'Personal', breaks: 'Descanso',
+// Etiquetas como [es, en]; los valores guardados (claves) no cambian.
+const CATEGORY_LABEL: Record<PlannerCategory, [string, string]> = {
+  deep_work: ['Deep Work', 'Deep Work'], meetings: ['Reuniones', 'Meetings'], admin: ['Admin', 'Admin'], creative: ['Creativo', 'Creative'],
+  calls: ['Llamadas', 'Calls'], learning: ['Aprender', 'Learning'], personal: ['Personal', 'Personal'], breaks: ['Descanso', 'Break'],
 };
-const PRIORITY_LABEL: Record<string, string> = { urgent: 'Urgente', high: 'Alta', medium: 'Media', low: 'Baja' };
+const PRIORITY_LABEL: Record<string, [string, string]> = { urgent: ['Urgente', 'Urgent'], high: ['Alta', 'High'], medium: ['Media', 'Medium'], low: ['Baja', 'Low'] };
 const PRIORITY_TONE: Record<string, string> = {
   urgent: 'bg-red-100 text-red-700', high: 'bg-amber-100 text-amber-700',
   medium: 'bg-slate-100 text-slate-600', low: 'bg-slate-50 text-slate-500',
 };
-export const STATUS_LABEL: Record<string, string> = {
-  backlog: 'Backlog', scheduled: 'Programadas', in_progress: 'En progreso',
-  postponed: 'Pospuestas', done: 'Hechas', cancelled: 'Canceladas',
+export const STATUS_LABEL: Record<string, [string, string]> = {
+  backlog: ['Backlog', 'Backlog'], scheduled: ['Programadas', 'Scheduled'], in_progress: ['En progreso', 'In progress'],
+  postponed: ['Pospuestas', 'Postponed'], done: ['Hechas', 'Done'], cancelled: ['Canceladas', 'Canceled'],
 };
 // Columnas del kanban, en orden de flujo.
 const KANBAN_COLUMNS = ['backlog', 'scheduled', 'in_progress', 'postponed', 'done'] as const;
@@ -36,10 +39,11 @@ interface Props extends PlannerBoardHandlers {
   clients: Array<{ id: string; nombre: string }>;
 }
 
-const fmtDate = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : '—';
+const fmtDate = (iso: string | null | undefined, intl: string) =>
+  iso ? new Date(iso).toLocaleDateString(intl, { day: 'numeric', month: 'short' }) : '—';
 
 export default function PlannerBoard({ mode, tasks, clients, onEdit, onStart, onComplete, onPostpone, onDelete, onSetStatus }: Props) {
+  const tr = useTr();
   const [q, setQ] = useState('');
   const [fClient, setFClient] = useState('');
   const [fCategory, setFCategory] = useState('');
@@ -72,32 +76,32 @@ export default function PlannerBoard({ mode, tasks, clients, onEdit, onStart, on
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar tarea…" className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-700 focus:border-blue-400 focus:outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Buscar tarea…', 'Search tasks…')} className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-700 focus:border-blue-400 focus:outline-none" />
         </div>
         <select value={fClient} onChange={(e) => setFClient(e.target.value)} className={selectCls}>
-          <option value="">Cliente: todos</option>
+          <option value="">{tr('Cliente: todos', 'Client: all')}</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
         <select value={fCategory} onChange={(e) => setFCategory(e.target.value)} className={selectCls}>
-          <option value="">Categoría: todas</option>
-          {Object.entries(CATEGORY_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          <option value="">{tr('Categoría: todas', 'Category: all')}</option>
+          {Object.entries(CATEGORY_LABEL).map(([v, l]) => <option key={v} value={v}>{tr(l[0], l[1])}</option>)}
         </select>
         <select value={fPriority} onChange={(e) => setFPriority(e.target.value)} className={selectCls}>
-          <option value="">Prioridad: todas</option>
-          {Object.entries(PRIORITY_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          <option value="">{tr('Prioridad: todas', 'Priority: all')}</option>
+          {Object.entries(PRIORITY_LABEL).map(([v, l]) => <option key={v} value={v}>{tr(l[0], l[1])}</option>)}
         </select>
         {mode === 'list' && (
           <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className={selectCls}>
-            <option value="">Estado: todos</option>
-            {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <option value="">{tr('Estado: todos', 'Status: all')}</option>
+            {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{tr(l[0], l[1])}</option>)}
           </select>
         )}
         {hasFilters && (
           <button onClick={clear} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-500 hover:bg-slate-50">
-            <X className="h-3.5 w-3.5" /> Limpiar
+            <X className="h-3.5 w-3.5" /> {tr('Limpiar', 'Clear')}
           </button>
         )}
-        <span className="ml-auto text-[11px] text-slate-400">{filtered.length} tarea{filtered.length === 1 ? '' : 's'}</span>
+        <span className="ml-auto text-[11px] text-slate-400">{filtered.length} {filtered.length === 1 ? tr('tarea', 'task') : tr('tareas', 'tasks')}</span>
       </div>
 
       {mode === 'list' ? (
@@ -123,6 +127,8 @@ function Badge({ children, tone }: { children: React.ReactNode; tone?: string })
 function ListView({ tasks, clientName, onEdit, onStart, onComplete, onPostpone, onDelete, onSetStatus }: {
   tasks: PlannerTask[]; clientName: (id?: string | null) => string | undefined;
 } & PlannerBoardHandlers) {
+  const tr = useTr();
+  const intl = intlLocale(useLocale());
   if (!tasks.length) return <EmptyState />;
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -130,13 +136,13 @@ function ListView({ tasks, clientName, onEdit, onStart, onComplete, onPostpone, 
         <table className="w-full min-w-[720px] text-left text-xs">
           <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400">
             <tr>
-              <th className="px-3 py-2 font-semibold">Tarea</th>
-              <th className="px-3 py-2 font-semibold">Cliente</th>
-              <th className="px-3 py-2 font-semibold">Categoría</th>
-              <th className="px-3 py-2 font-semibold">Prioridad</th>
-              <th className="px-3 py-2 font-semibold">Estado</th>
-              <th className="px-3 py-2 font-semibold">Vence</th>
-              <th className="px-3 py-2 font-semibold">Est.</th>
+              <th className="px-3 py-2 font-semibold">{tr('Tarea', 'Task')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Cliente', 'Client')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Categoría', 'Category')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Prioridad', 'Priority')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Estado', 'Status')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Vence', 'Due')}</th>
+              <th className="px-3 py-2 font-semibold">{tr('Est.', 'Est.')}</th>
               <th className="px-3 py-2" />
             </tr>
           </thead>
@@ -147,8 +153,8 @@ function ListView({ tasks, clientName, onEdit, onStart, onComplete, onPostpone, 
                   <button onClick={() => onEdit(t)} className="text-left font-medium text-slate-800 hover:text-blue-700">{t.title}</button>
                 </td>
                 <td className="px-3 py-2 text-slate-600">{clientName(t.client_ref) || '—'}</td>
-                <td className="px-3 py-2"><Badge>{CATEGORY_LABEL[t.category]}</Badge></td>
-                <td className="px-3 py-2"><Badge tone={PRIORITY_TONE[t.priority]}>{PRIORITY_LABEL[t.priority] || t.priority}</Badge></td>
+                <td className="px-3 py-2"><Badge>{CATEGORY_LABEL[t.category] ? tr(CATEGORY_LABEL[t.category][0], CATEGORY_LABEL[t.category][1]) : t.category}</Badge></td>
+                <td className="px-3 py-2"><Badge tone={PRIORITY_TONE[t.priority]}>{PRIORITY_LABEL[t.priority] ? tr(PRIORITY_LABEL[t.priority][0], PRIORITY_LABEL[t.priority][1]) : t.priority}</Badge></td>
                 <td className="px-3 py-2">
                   {/* Selector, no texto: arrastrar en el kanban era la ÚNICA
                       forma de cambiar el estado, y arrastrar no existe en una
@@ -157,27 +163,27 @@ function ListView({ tasks, clientName, onEdit, onStart, onComplete, onPostpone, 
                     <select
                       value={t.status}
                       onChange={(e) => onSetStatus(t.id, e.target.value)}
-                      aria-label={`Estado de ${t.title}`}
+                      aria-label={tr(`Estado de ${t.title}`, `Status of ${t.title}`)}
                       className="rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-700 focus:border-blue-400 focus:outline-none"
                     >
-                      {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{tr(l[0], l[1])}</option>)}
                     </select>
                   ) : (
-                    <span className="text-slate-600">{STATUS_LABEL[t.status] || t.status}</span>
+                    <span className="text-slate-600">{STATUS_LABEL[t.status] ? tr(STATUS_LABEL[t.status][0], STATUS_LABEL[t.status][1]) : t.status}</span>
                   )}
                 </td>
-                <td className="px-3 py-2 text-slate-600">{fmtDate(t.deadline)}</td>
+                <td className="px-3 py-2 text-slate-600">{fmtDate(t.deadline, intl)}</td>
                 <td className="px-3 py-2 text-slate-500">{t.estimated_minutes ? `${t.estimated_minutes}m` : '—'}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center justify-end gap-1">
                     {t.status !== 'done' && (
                       <>
-                        <IconBtn title="Empezar" onClick={() => onStart(t.id)}><Play className="h-3.5 w-3.5" /></IconBtn>
-                        <IconBtn title="Completar" onClick={() => onComplete(t.id)}><Check className="h-3.5 w-3.5 text-emerald-600" /></IconBtn>
-                        <IconBtn title="Posponer" onClick={() => onPostpone(t.id)}><Clock className="h-3.5 w-3.5" /></IconBtn>
+                        <IconBtn title={tr('Empezar', 'Start')} onClick={() => onStart(t.id)}><Play className="h-3.5 w-3.5" /></IconBtn>
+                        <IconBtn title={tr('Completar', 'Complete')} onClick={() => onComplete(t.id)}><Check className="h-3.5 w-3.5 text-emerald-600" /></IconBtn>
+                        <IconBtn title={tr('Posponer', 'Postpone')} onClick={() => onPostpone(t.id)}><Clock className="h-3.5 w-3.5" /></IconBtn>
                       </>
                     )}
-                    <IconBtn title="Eliminar" onClick={() => onDelete(t.id)}><Trash2 className="h-3.5 w-3.5 text-red-500" /></IconBtn>
+                    <IconBtn title={tr('Eliminar', 'Delete')} onClick={() => onDelete(t.id)}><Trash2 className="h-3.5 w-3.5 text-red-500" /></IconBtn>
                   </div>
                 </td>
               </tr>
@@ -194,6 +200,7 @@ function KanbanView({ tasks, clientName, onEdit, onSetStatus, dragId, setDragId 
   onEdit: (t: PlannerTask) => void; onSetStatus?: (id: string, status: string) => void | Promise<void>;
   dragId: string | null; setDragId: (id: string | null) => void;
 }) {
+  const tr = useTr();
   const byStatus = (status: string) => tasks.filter((t) => (t.status || 'backlog') === status);
   const canDrag = Boolean(onSetStatus);
   return (
@@ -208,7 +215,7 @@ function KanbanView({ tasks, clientName, onEdit, onSetStatus, dragId, setDragId 
             className="flex min-h-[120px] flex-col rounded-xl border border-slate-200 bg-slate-50/60 p-2"
           >
             <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{STATUS_LABEL[status]}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tr(STATUS_LABEL[status][0], STATUS_LABEL[status][1])}</span>
               <span className="rounded-full bg-white px-1.5 text-[10px] font-semibold text-slate-400 ring-1 ring-slate-200">{items.length}</span>
             </div>
             <div className="space-y-2">
@@ -226,8 +233,8 @@ function KanbanView({ tasks, clientName, onEdit, onSetStatus, dragId, setDragId 
                     <p className="text-xs font-medium leading-snug text-slate-800">{t.title}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1">
-                    <Badge tone={PRIORITY_TONE[t.priority]}>{PRIORITY_LABEL[t.priority] || t.priority}</Badge>
-                    <Badge>{CATEGORY_LABEL[t.category]}</Badge>
+                    <Badge tone={PRIORITY_TONE[t.priority]}>{PRIORITY_LABEL[t.priority] ? tr(PRIORITY_LABEL[t.priority][0], PRIORITY_LABEL[t.priority][1]) : t.priority}</Badge>
+                    <Badge>{CATEGORY_LABEL[t.category] ? tr(CATEGORY_LABEL[t.category][0], CATEGORY_LABEL[t.category][1]) : t.category}</Badge>
                     {t.client_ref && <span className="text-[10px] text-slate-500">● {clientName(t.client_ref)}</span>}
                   </div>
                 </div>
@@ -250,9 +257,10 @@ function IconBtn({ children, title, onClick }: { children: React.ReactNode; titl
 }
 
 function EmptyState() {
+  const tr = useTr();
   return (
     <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center text-xs text-slate-400">
-      No hay tareas que coincidan con los filtros.
+      {tr('No hay tareas que coincidan con los filtros.', 'No tasks match the filters.')}
     </div>
   );
 }

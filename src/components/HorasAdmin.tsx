@@ -7,7 +7,8 @@ import { type Period, inPeriod } from '../lib/period';
 import { plannerService } from '../lib/plannerService';
 import { Settings, HelpCircle } from 'lucide-react';
 import { InlineDeleteConfirm } from './ui/InlineDeleteConfirm';
-import { describeDuration, formatHours } from '../lib/duration';
+import { formatHours, formatMinutes, hoursToMinutes } from '../lib/duration';
+import { useTr } from '../i18n/locale';
 
 interface HorasAdminProps {
   horas: Hora[];
@@ -34,6 +35,7 @@ export default function HorasAdmin({
   onSaveConfig,
   formatCop
 }: HorasAdminProps) {
+  const tr = useTr();
   // Config state
   const [horasObjetivoMes, setHorasObjetivoMes] = useState(config.horas_objetivo_mes || 160);
   const [umbralPerdidaPct, setUmbralPerdidaPct] = useState(Math.round((config.umbral_perdida_horas ?? 0.75) * 100));
@@ -106,10 +108,10 @@ export default function HorasAdmin({
   // Colores via variables del tema (los estilos inline no pasan por el remap
   // CSS de .ferova-light-theme, así que se referencia la paleta unificada).
   const LECTURA_CAPACIDAD: Record<string, { label: string; color: string }> = {
-    ociosa: { label: 'Capacidad ociosa', color: 'var(--muted)' },
-    operativo: { label: 'Rango operativo razonable', color: 'var(--success)' },
-    saturacion: { label: 'Riesgo de saturación', color: 'var(--warning)' },
-    alto_riesgo: { label: 'Alto riesgo de agotamiento', color: 'var(--danger)' },
+    ociosa: { label: tr('Capacidad ociosa', 'Idle capacity'), color: 'var(--muted)' },
+    operativo: { label: tr('Rango operativo razonable', 'Reasonable operating range'), color: 'var(--success)' },
+    saturacion: { label: tr('Riesgo de saturación', 'Risk of overload'), color: 'var(--warning)' },
+    alto_riesgo: { label: tr('Alto riesgo de agotamiento', 'High burnout risk'), color: 'var(--danger)' },
   };
 
   // Render alerts / comparative colors
@@ -128,6 +130,15 @@ export default function HorasAdmin({
     }
   };
 
+  // Equivalencia de duración legible (localizada).
+  const describeDuration = (value: number, unit: 'horas' | 'minutos') => {
+    const minutes = unit === 'minutos' ? Math.round(Number(value) || 0) : hoursToMinutes(value);
+    const decimal = (minutes / 60).toFixed(2);
+    return unit === 'minutos'
+      ? `${minutes} min = ${formatMinutes(minutes)} (${decimal} ${tr('h decimales', 'decimal h')})`
+      : `${Number(value) || 0} h = ${formatMinutes(minutes)} (${minutes} min)`;
+  };
+
   // Add Hours handler
   const handleAddHora = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,9 +151,9 @@ export default function HorasAdmin({
       id: `ho_${Date.now().toString().slice(-6)}`,
       fecha,
       cliente_id: clienteId,
-      cliente_nombre: chosenClient?.nombre || 'Cliente',
+      cliente_nombre: chosenClient?.nombre || tr('Cliente', 'Client'),
       servicio_id: servicioId,
-      servicio_nombre: chosenService?.nombre || 'Servicio',
+      servicio_nombre: chosenService?.nombre || tr('Servicio', 'Service'),
       // La persistencia mantiene horas decimales, pero la persona puede pensar
       // y registrar en minutos sin hacer conversiones mentales.
       horas: duracionUnidad === 'minutos' ? Number(horasDedicadas) / 60 : Number(horasDedicadas),
@@ -232,43 +243,43 @@ export default function HorasAdmin({
       
       {/* Visual Header */}
       <div className="border-b border-slate-200 pb-5">
-        <h2 className="text-xl font-display font-medium text-blue-700">Control de Horas de Trabajo</h2>
-        <p className="text-xs text-slate-500 font-mono mt-1">Bitácora de esfuerzo y valor del tiempo del consultor</p>
+        <h2 className="text-xl font-display font-medium text-blue-700">{tr('Control de Horas de Trabajo', 'Work hours tracking')}</h2>
+        <p className="text-xs text-slate-500 font-mono mt-1">{tr('Bitácora de esfuerzo y valor del tiempo del consultor', 'Log of effort and the value of your time')}</p>
       </div>
 
       {/* A. Métricas principales */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         
         <div className="bg-white border border-slate-200 border-l-3 border-l-slate-300 p-5 rounded-lg">
-          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">Horas Logs del Periodo</span>
-          <div className="text-2xl font-display font-semibold text-slate-900 mt-2">{totalHorasLoggeadas} hs</div>
-          <span className="text-[10px] text-slate-500 font-mono block mt-1">Total acumulado registrado</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">{tr('Horas Logs del Periodo', 'Hours logged this period')}</span>
+          <div className="text-2xl font-display font-semibold text-slate-900 mt-2">{totalHorasLoggeadas} {tr('hs', 'hrs')}</div>
+          <span className="text-[10px] text-slate-500 font-mono block mt-1">{tr('Total acumulado registrado', 'Total logged so far')}</span>
         </div>
 
         <div className="bg-white border border-slate-200 border-l-3 border-l-blue-500 p-5 rounded-lg">
-          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">Hora Cobrada Promedio</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">{tr('Hora Cobrada Promedio', 'Average billed hour')}</span>
           <div className="text-2xl font-display font-semibold text-blue-700 mt-2">{formatCop(horaCobradaObj)}</div>
-          <span className="text-[10px] text-slate-500 font-mono block mt-1">Tarifa facturada promediada</span>
+          <span className="text-[10px] text-slate-500 font-mono block mt-1">{tr('Tarifa facturada promediada', 'Average billed rate')}</span>
         </div>
 
         <div className={`border border-slate-200 border-l-3 p-5 rounded-lg ${isHoraRealOptimal ? 'border-l-emerald-500 bg-white' : 'border-l-rose-500 bg-white'}`}>
-          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">Valor Hora Real</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase block">{tr('Valor Hora Real', 'Real hourly value')}</span>
           <div className="text-2xl font-display font-semibold mt-2" style={{ color: isHoraRealOptimal ? 'var(--success)' : 'var(--danger)' }}>
             {formatCop(horaRealObj)}
           </div>
           <span className="text-[10px] text-slate-500 font-mono block mt-1">
-            {isHoraRealOptimal ? 'Por encima de la meta' : 'Menor al valor rentable'}
+            {isHoraRealOptimal ? tr('Por encima de la meta', 'Above target') : tr('Menor al valor rentable', 'Below the profitable value')}
           </span>
         </div>
 
         <div className="bg-white border border-slate-200 border-l-3 border-l-blue-500 p-5 rounded-lg group relative">
           <span className="text-[10px] font-mono tracking-wider text-slate-500 uppercase flex items-center gap-1">
-            Hora Mínima Objetivo <HelpCircle className="w-3 h-3 text-slate-500" />
+            {tr('Hora Mínima Objetivo', 'Minimum target hour')} <HelpCircle className="w-3 h-3 text-slate-500" />
           </span>
           <div className="text-2xl font-display font-semibold text-slate-900 mt-2">{formatCop(horaObjetivoMinima)}</div>
-          <span className="text-[10px] text-slate-500 font-mono block mt-1">Sueldo deseado ÷ horas objetivo/mes</span>
+          <span className="text-[10px] text-slate-500 font-mono block mt-1">{tr('Sueldo deseado ÷ horas objetivo/mes', 'Desired salary ÷ target hours/month')}</span>
           <div className="hidden group-hover:block absolute z-10 top-full left-0 mt-1 w-64 bg-slate-50 border border-slate-200 rounded-lg p-3 text-[10px] text-slate-500 leading-relaxed shadow-xl">
-            {formatCop(config.salario_propuesto)} sueldo deseado ÷ {horasObjetivoMes || 160}h objetivo/mes = {formatCop(horaObjetivoMinima)}/hora. Es lo mínimo que necesitas cobrar por hora para cubrir tu sueldo objetivo, sin contar gastos del negocio ni reserva de impuestos.
+            {tr(`${formatCop(config.salario_propuesto)} sueldo deseado ÷ ${horasObjetivoMes || 160}h objetivo/mes = ${formatCop(horaObjetivoMinima)}/hora. Es lo mínimo que necesitas cobrar por hora para cubrir tu sueldo objetivo, sin contar gastos del negocio ni reserva de impuestos.`, `${formatCop(config.salario_propuesto)} desired salary ÷ ${horasObjetivoMes || 160}h target/month = ${formatCop(horaObjetivoMinima)}/hour. This is the minimum you need to charge per hour to cover your target salary, not counting business expenses or tax reserve.`)}
           </div>
         </div>
 
@@ -278,25 +289,25 @@ export default function HorasAdmin({
       <div className="bg-white border border-slate-200 rounded-lg p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">Capacidad y Utilización del Mes</h3>
-            <p className="text-[10px] text-slate-500 mt-1">Horas registradas y horas pendientes del Planner con fecha o entrega en este período.</p>
+            <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">{tr('Capacidad y Utilización del Mes', 'Capacity and utilization this month')}</h3>
+            <p className="text-[10px] text-slate-500 mt-1">{tr('Horas registradas y horas pendientes del Planner con fecha o entrega en este período.', 'Logged hours and pending Planner hours with a date or deadline in this period.')}</p>
           </div>
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <span className="text-[10px] font-mono text-slate-500 uppercase block">Comprometidas</span>
-              <span className="text-lg font-display font-semibold text-blue-700">{capacidadComprometidaHoras.toFixed(0)} hs</span>
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">{tr('Comprometidas', 'Committed')}</span>
+              <span className="text-lg font-display font-semibold text-blue-700">{capacidadComprometidaHoras.toFixed(0)} {tr('hs', 'hrs')}</span>
             </div>
             <div className="text-right">
-              <span className="text-[10px] font-mono text-slate-500 uppercase block">Disponibilidad</span>
-              <span className="text-lg font-display font-semibold text-slate-900">{Math.max(0, capacidad.disponibilidad).toFixed(0)} hs</span>
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">{tr('Disponibilidad', 'Availability')}</span>
+              <span className="text-lg font-display font-semibold text-slate-900">{Math.max(0, capacidad.disponibilidad).toFixed(0)} {tr('hs', 'hrs')}</span>
             </div>
             <div className="text-right">
-              <span className="text-[10px] font-mono text-slate-500 uppercase block">Utilización</span>
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">{tr('Utilización', 'Utilization')}</span>
               <span className="text-lg font-display font-semibold" style={{ color: LECTURA_CAPACIDAD[capacidad.lectura || 'operativo'].color }}>
                 {capacidad.utilizacion != null ? `${(capacidad.utilizacion * 100).toFixed(0)}%` : '—'}
               </span>
               <span className="text-[9px] font-mono block" style={{ color: LECTURA_CAPACIDAD[capacidad.lectura || 'operativo'].color }}>
-                {capacidad.lectura ? LECTURA_CAPACIDAD[capacidad.lectura].label : 'Sin datos'}
+                {capacidad.lectura ? LECTURA_CAPACIDAD[capacidad.lectura].label : tr('Sin datos', 'No data')}
               </span>
             </div>
           </div>
@@ -311,12 +322,12 @@ export default function HorasAdmin({
           {/* B. Configuración del Mes */}
           <div className="bg-white border border-slate-200 p-5 rounded-lg space-y-4">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase flex items-center gap-1.5 font-semibold">
-              <Settings className="w-3.5 h-3.5 text-blue-700" /> Parámetro Mensual
+              <Settings className="w-3.5 h-3.5 text-blue-700" /> {tr('Parámetro Mensual', 'Monthly setting')}
             </h3>
             
             <form onSubmit={handleConfigSubmit} className="space-y-3">
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Horas Facturables Objetivo</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Horas Facturables Objetivo', 'Target billable hours')}</label>
                 <div className="flex gap-2">
                   <input 
                     type="number"
@@ -329,13 +340,13 @@ export default function HorasAdmin({
                     type="submit"
                     className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold font-display px-3 py-2 rounded transition cursor-pointer"
                   >
-                    {isUpdatingConfig ? '...' : 'Fijar'}
+                    {isUpdatingConfig ? '...' : tr('Fijar', 'Set')}
                   </button>
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1.5">Usado para calcular el costo de tu hora objetivo.</p>
+                <p className="text-[10px] text-slate-500 mt-1.5">{tr('Usado para calcular el costo de tu hora objetivo.', 'Used to calculate the cost of your target hour.')}</p>
               </div>
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Umbral de "Pérdida" (% de la hora mínima)</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Umbral de "Pérdida" (% de la hora mínima)', 'Loss threshold (% of the minimum hour)')}</label>
                 <div className="flex gap-2">
                   <input
                     type="number"
@@ -349,10 +360,10 @@ export default function HorasAdmin({
                     type="submit"
                     className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold font-display px-3 py-2 rounded transition cursor-pointer"
                   >
-                    {isUpdatingConfig ? '...' : 'Fijar'}
+                    {isUpdatingConfig ? '...' : tr('Fijar', 'Set')}
                   </button>
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1.5">Un cliente se marca "PÉRDIDA" cuando su hora cobrada cae debajo de este % de la hora mínima objetivo. Default 75%.</p>
+                <p className="text-[10px] text-slate-500 mt-1.5">{tr('Un cliente se marca "PÉRDIDA" cuando su hora cobrada cae debajo de este % de la hora mínima objetivo. Default 75%.', 'A client is marked "LOSS" when their billed hour falls below this % of the minimum target hour. Default 75%.')}</p>
               </div>
             </form>
           </div>
@@ -361,7 +372,7 @@ export default function HorasAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-6">
             <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-                Registrar Bitácora
+                {tr('Registrar Bitácora', 'Log time')}
               </h3>
             </div>
 
@@ -369,12 +380,12 @@ export default function HorasAdmin({
               
               {/* Alert guidance box */}
               <div className="bg-blue-50 border border-blue-300 p-3 rounded text-[11px] text-slate-900 leading-relaxed">
-                <span className="text-blue-700 font-bold block mb-1">⏱️ Control de Tiempos</span>
-                Esta sección es exclusiva para registrar las horas de trabajo. Si deseas facturar servicios o registrar abonos/adelantos de clientes, utiliza la pestaña <strong className="text-blue-700">2. Ingresos (Ventas y Abonos)</strong>.
+                <span className="text-blue-700 font-bold block mb-1">⏱️ {tr('Control de Tiempos', 'Time tracking')}</span>
+                {tr('Esta sección es exclusiva para registrar las horas de trabajo. Si deseas facturar servicios o registrar abonos/adelantos de clientes, utiliza la pestaña', 'This section is only for logging work hours. If you want to invoice services or record client payments/advances, use the tab')} <strong className="text-blue-700">{tr('2. Ingresos (Ventas y Abonos)', '2. Income (Sales and Payments)')}</strong>.
               </div>
               
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Fecha</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Fecha', 'Date')}</label>
                 <input 
                   type="date"
                   value={fecha}
@@ -385,31 +396,31 @@ export default function HorasAdmin({
               </div>
 
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Cliente</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Cliente', 'Client')}</label>
                 <select 
                   value={clienteId}
                   onChange={(e) => setClienteId(e.target.value)}
                   className="w-full bg-white text-slate-900 border border-slate-200 p-2 rounded focus:outline-none"
                   required
                 >
-                  <option value="" disabled>Selecciona cliente...</option>
+                  <option value="" disabled>{tr('Selecciona cliente...', 'Select client...')}</option>
                   {clientes.map((c, idx) => (
                     <option key={`${c.id || 'cli'}-${idx}`} value={c.id} className="bg-slate-50">
-                      {c.nombre} {!c.activo ? ' - [Inactivo]' : ''}
+                      {c.nombre} {!c.activo ? ` - [${tr('Inactivo', 'Inactive')}]` : ''}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Servicio</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Servicio', 'Service')}</label>
                 <select 
                   value={servicioId}
                   onChange={(e) => setServicioId(e.target.value)}
                   className="w-full bg-white text-slate-900 border border-slate-200 p-2 rounded focus:outline-none"
                   required
                 >
-                  <option value="" disabled>Selecciona servicio...</option>
+                  <option value="" disabled>{tr('Selecciona servicio...', 'Select service...')}</option>
                   {servicios.map((s, idx) => (
                     <option key={`${s.id || 'srv'}-${idx}`} value={s.id} className="bg-slate-50">{s.nombre}</option>
                   ))}
@@ -418,11 +429,11 @@ export default function HorasAdmin({
 
               <div>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono">Tiempo dedicado</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono">{tr('Tiempo dedicado', 'Time spent')}</label>
                   <div className="flex rounded-md border border-slate-200 p-0.5 text-[10px]">
                     {(['horas', 'minutos'] as const).map((unidad) => (
                       <button key={unidad} type="button" onClick={() => { setDuracionUnidad(unidad); setHorasDedicadas(unidad === 'minutos' ? Math.round(horasDedicadas * 60) : horasDedicadas / 60); }} className={`rounded px-2 py-1 ${duracionUnidad === unidad ? 'bg-blue-600 text-white' : 'text-slate-500'}`}>
-                        {unidad === 'horas' ? 'Horas' : 'Minutos'}
+                        {unidad === 'horas' ? tr('Horas', 'Hours') : tr('Minutos', 'Minutes')}
                       </button>
                     ))}
                   </div>
@@ -436,14 +447,14 @@ export default function HorasAdmin({
                   className="w-full bg-white text-slate-900 border border-slate-200 p-2 rounded font-mono focus:outline-none"
                   required
                 />
-                <p className="mt-1 text-[10px] text-slate-500">Se guardará como {describeDuration(horasDedicadas, duracionUnidad)}.</p>
+                <p className="mt-1 text-[10px] text-slate-500">{tr('Se guardará como', 'Will be saved as')} {describeDuration(horasDedicadas, duracionUnidad)}.</p>
               </div>
 
               <div>
-                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Hito / Descripción</label>
+                <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Hito / Descripción', 'Milestone / Description')}</label>
                 <textarea 
                   rows={2}
-                  placeholder="Ej: Maquetación de layouts con Tailwind"
+                  placeholder={tr('Ej: Maquetación de layouts con Tailwind', 'E.g. Building layouts with Tailwind')}
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
                   className="w-full bg-white text-slate-900 border border-slate-200 p-2 rounded focus:outline-none"
@@ -456,7 +467,7 @@ export default function HorasAdmin({
                 disabled={clientes.length === 0}
                 className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold font-display py-2.5 rounded transition cursor-pointer"
               >
-                Loguear Horas
+                {tr('Loguear Horas', 'Log hours')}
               </button>
 
             </form>
@@ -471,34 +482,34 @@ export default function HorasAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-                Rentabilidad Relativa por Cliente
+                {tr('Rentabilidad Relativa por Cliente', 'Relative profitability by client')}
               </h3>
             </div>
             <div className="overflow-x-auto text-xs font-sans">
               <table className="w-full text-left">
                 <thead className="bg-white text-slate-500 font-mono uppercase text-[10px] border-b border-slate-200">
                   <tr>
-                    <th className="px-5 py-3">Cliente</th>
-                    <th className="px-5 py-3">Horas Logs</th>
-                    <th className="px-5 py-3">Pautado (COP)</th>
-                    <th className="px-5 py-3">Hora Cobrada</th>
-                    <th className="px-5 py-3 text-right">Estatus Rentabilidad</th>
+                    <th className="px-5 py-3">{tr('Cliente', 'Client')}</th>
+                    <th className="px-5 py-3">{tr('Horas Logs', 'Hours logged')}</th>
+                    <th className="px-5 py-3">{tr('Pautado (COP)', 'Agreed (COP)')}</th>
+                    <th className="px-5 py-3">{tr('Hora Cobrada', 'Billed hour')}</th>
+                    <th className="px-5 py-3 text-right">{tr('Estatus Rentabilidad', 'Profitability status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {clientProductivity.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-slate-500 font-mono">Sin registros</td>
+                      <td colSpan={5} className="px-5 py-8 text-center text-slate-500 font-mono">{tr('Sin registros', 'No records')}</td>
                     </tr>
                   ) : (
                     clientProductivity.map((item, idx) => {
                       const computedHourly = item.horasRegistradas > 0 ? item.ingresosCop / item.horasRegistradas : 0;
                       
-                      let badge = { text: 'EQUILIBRIO', style: 'text-blue-700 bg-blue-50 border border-blue-300' };
+                      let badge = { text: tr('EQUILIBRIO', 'BREAK-EVEN'), style: 'text-blue-700 bg-blue-50 border border-blue-300' };
                       if (computedHourly >= horaObjetivoMinima) {
-                        badge = { text: 'GANANCIA', style: 'text-emerald-600 bg-emerald-50 border border-emerald-200' };
+                        badge = { text: tr('GANANCIA', 'PROFIT'), style: 'text-emerald-600 bg-emerald-50 border border-emerald-200' };
                       } else if (computedHourly < (horaObjetivoMinima * umbralPerdida)) {
-                        badge = { text: 'PÉRDIDA', style: 'text-rose-600 bg-rose-50 border border-rose-200' };
+                        badge = { text: tr('PÉRDIDA', 'LOSS'), style: 'text-rose-600 bg-rose-50 border border-rose-200' };
                       }
 
                       return (
@@ -525,24 +536,24 @@ export default function HorasAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-                Promedio de Horas por Línea de Servicio
+                {tr('Promedio de Horas por Línea de Servicio', 'Average hours per service line')}
               </h3>
             </div>
             <div className="overflow-x-auto text-xs font-sans">
               <table className="w-full text-left">
                 <thead className="bg-white text-slate-500 font-mono uppercase text-[10px] border-b border-slate-200">
                   <tr>
-                    <th className="px-5 py-3">Línea Servicio</th>
-                    <th className="px-5 py-3 font-mono">Horas Totales Dedicated</th>
-                    <th className="px-5 py-3">Uds Vendidas</th>
-                    <th className="px-5 py-3 font-mono">Horas / Unidad</th>
-                    <th className="px-5 py-3 text-right">Tarifa Hora Cobrada</th>
+                    <th className="px-5 py-3">{tr('Línea Servicio', 'Service line')}</th>
+                    <th className="px-5 py-3 font-mono">{tr('Horas Totales Dedicated', 'Total hours spent')}</th>
+                    <th className="px-5 py-3">{tr('Uds Vendidas', 'Units sold')}</th>
+                    <th className="px-5 py-3 font-mono">{tr('Horas / Unidad', 'Hours / unit')}</th>
+                    <th className="px-5 py-3 text-right">{tr('Tarifa Hora Cobrada', 'Billed hourly rate')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {serviceProductivity.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-slate-500 font-mono">Sin registros</td>
+                      <td colSpan={5} className="px-5 py-8 text-center text-slate-500 font-mono">{tr('Sin registros', 'No records')}</td>
                     </tr>
                   ) : (
                     serviceProductivity.map((item, idx) => {
@@ -551,9 +562,9 @@ export default function HorasAdmin({
                         <tr key={`${item.servicioId || 'srv'}-${idx}`} className="hover:bg-slate-50 transition">
                           <td className="px-5 py-3.5 font-medium text-slate-900">{item.servicioNombre}</td>
                           <td className="px-5 py-3.5 font-mono text-slate-500">{formatHours(item.horasRegistradas)}</td>
-                          <td className="px-5 py-3.5 font-mono">{item.unidadesVendidas} uds</td>
+                          <td className="px-5 py-3.5 font-mono">{item.unidadesVendidas} {tr('uds', 'units')}</td>
                           <td className="px-5 py-3.5 font-mono font-medium text-blue-700">
-                            {item.promedioHorasPorUnidad.toFixed(1)} hs/ud
+                            {item.promedioHorasPorUnidad.toFixed(1)} {tr('hs/ud', 'hrs/unit')}
                           </td>
                           <td className="px-5 py-3.5 text-right font-mono font-semibold text-emerald-600">
                             {formatCop(hourly)}
@@ -571,52 +582,52 @@ export default function HorasAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold">
-                Línea de Tiempo de Bitácora (Últimos 30 Registros)
+                {tr('Línea de Tiempo de Bitácora (Últimos 30 Registros)', 'Time log timeline (last 30 records)')}
               </h3>
             </div>
             <div className="overflow-x-auto text-xs font-sans">
               <table className="w-full text-left">
                 <thead className="bg-white text-slate-500 font-mono uppercase text-[10px] border-b border-slate-200">
                   <tr>
-                    <th className="px-5 py-3">Fecha</th>
-                    <th className="px-5 py-3">Cliente</th>
-                    <th className="px-5 py-3 font-mono">Horas</th>
-                    <th className="px-5 py-3">Descripción de Actividad</th>
-                    <th className="px-5 py-3 text-right">Acciones</th>
+                    <th className="px-5 py-3">{tr('Fecha', 'Date')}</th>
+                    <th className="px-5 py-3">{tr('Cliente', 'Client')}</th>
+                    <th className="px-5 py-3 font-mono">{tr('Horas', 'Hours')}</th>
+                    <th className="px-5 py-3">{tr('Descripción de Actividad', 'Activity description')}</th>
+                    <th className="px-5 py-3 text-right">{tr('Acciones', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {last30Horas.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-10 text-center text-slate-500 font-mono">Aún no hay registros de horas en este periodo</td>
+                      <td colSpan={5} className="px-5 py-10 text-center text-slate-500 font-mono">{tr('Aún no hay registros de horas en este periodo', 'No hour records in this period yet')}</td>
                     </tr>
                   ) : (
                     last30Horas.map((h, idx) => (
                       editandoId === h.id && edicion ? (
                         <tr key={`${h.id || 'hr'}-${idx}`} className="bg-blue-50/40">
                           <td className="px-5 py-3">
-                            <input type="date" value={edicion.fecha} onChange={(e) => setEdicion({ ...edicion, fecha: e.target.value })} aria-label="Fecha" className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" />
+                            <input type="date" value={edicion.fecha} onChange={(e) => setEdicion({ ...edicion, fecha: e.target.value })} aria-label={tr('Fecha', 'Date')} className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" />
                           </td>
                           <td className="px-5 py-3">
-                            <select value={edicion.clienteId} onChange={(e) => setEdicion({ ...edicion, clienteId: e.target.value })} aria-label="Cliente" className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]">
-                              <option value="">Sin cliente</option>
+                            <select value={edicion.clienteId} onChange={(e) => setEdicion({ ...edicion, clienteId: e.target.value })} aria-label={tr('Cliente', 'Client')} className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]">
+                              <option value="">{tr('Sin cliente', 'No client')}</option>
                               {clientes.map((c, i) => <option key={`${c.id}-${i}`} value={c.id}>{c.nombre}</option>)}
                             </select>
-                            <select value={edicion.servicioId} onChange={(e) => setEdicion({ ...edicion, servicioId: e.target.value })} aria-label="Servicio" className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]">
-                              <option value="">Sin servicio</option>
+                            <select value={edicion.servicioId} onChange={(e) => setEdicion({ ...edicion, servicioId: e.target.value })} aria-label={tr('Servicio', 'Service')} className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]">
+                              <option value="">{tr('Sin servicio', 'No service')}</option>
                               {servicios.map((s, i) => <option key={`${s.id}-${i}`} value={s.id}>{s.nombre}</option>)}
                             </select>
                           </td>
                           <td className="px-5 py-3">
-                            <input type="number" min="0" step="0.25" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: Number(e.target.value) })} aria-label="Horas" className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" />
+                            <input type="number" min="0" step="0.25" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: Number(e.target.value) })} aria-label={tr('Horas', 'Hours')} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" />
                           </td>
                           <td className="px-5 py-3">
-                            <input value={edicion.descripcion} onChange={(e) => setEdicion({ ...edicion, descripcion: e.target.value })} aria-label="Descripción" placeholder="En qué se trabajó" className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]" />
+                            <input value={edicion.descripcion} onChange={(e) => setEdicion({ ...edicion, descripcion: e.target.value })} aria-label={tr('Descripción', 'Description')} placeholder={tr('En qué se trabajó', 'What you worked on')} className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]" />
                           </td>
                           <td className="px-5 py-3 text-right">
                             <div className="flex justify-end gap-1">
-                              <button type="button" onClick={guardarEdicion} disabled={!(edicion.horas > 0)} className="rounded bg-blue-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-blue-700 disabled:opacity-50">Guardar</button>
-                              <button type="button" onClick={cancelarEdicion} className="rounded border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+                              <button type="button" onClick={guardarEdicion} disabled={!(edicion.horas > 0)} className="rounded bg-blue-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{tr('Guardar', 'Save')}</button>
+                              <button type="button" onClick={cancelarEdicion} className="rounded border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">{tr('Cancelar', 'Cancel')}</button>
                             </div>
                           </td>
                         </tr>
@@ -634,11 +645,11 @@ export default function HorasAdmin({
                             <button
                               type="button"
                               onClick={() => empezarEdicion(h)}
-                              title="Editar este registro"
-                              aria-label={`Editar el registro del ${h.fecha}`}
+                              title={tr('Editar este registro', 'Edit this record')}
+                              aria-label={tr(`Editar el registro del ${h.fecha}`, `Edit the record from ${h.fecha}`)}
                               className="rounded border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:border-slate-300 hover:text-slate-900"
                             >
-                              Editar
+                              {tr('Editar', 'Edit')}
                             </button>
                             <InlineDeleteConfirm
                               confirming={confirmDeleteId === h.id}

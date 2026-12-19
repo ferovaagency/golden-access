@@ -1,5 +1,6 @@
 import { AppData } from '../types';
 import { FinancialMetrics, calcularProductividadServicios } from '../lib/calculations';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import {
   BarChart,
   Bar,
@@ -18,6 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 import { MetricTooltip } from './ui/MetricTooltip';
+import { useTr } from '../i18n/locale';
 
 interface DashboardProps {
   data: AppData;
@@ -28,6 +30,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ data, metrics, selectedMonth, formatCop, formatUsd }: DashboardProps) {
+  const tr = useTr();
   const { config, ventas, horas, clientes } = data;
   const {
     totalVentas,
@@ -133,9 +136,9 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
     : 0;
 
   const getFiscalAlertColor = (pct: number) => {
-    if (pct < 70) return { bar: '#a8c98a', text: 'bajo control', border: 'border-l-emerald-500 bg-slate-50' }; // green
-    if (pct < 100) return { bar: '#c9a961', text: 'alerta preventiva', border: 'border-l-blue-500 bg-slate-50' }; // gold
-    return { bar: '#c97a61', text: 'tope superado', border: 'border-l-rose-500 bg-slate-50' }; // terracota/red
+    if (pct < 70) return { bar: '#a8c98a', text: tr('bajo control', 'under control'), border: 'border-l-emerald-500 bg-slate-50' }; // green
+    if (pct < 100) return { bar: '#c9a961', text: tr('alerta preventiva', 'preventive alert'), border: 'border-l-blue-500 bg-slate-50' }; // gold
+    return { bar: '#c97a61', text: tr('tope superado', 'threshold exceeded'), border: 'border-l-rose-500 bg-slate-50' }; // terracota/red
   };
 
   const alertRenta = getFiscalAlertColor(pctRentaVentas);
@@ -184,44 +187,44 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       {/* 5-Level Utility Step Banner */}
       <div>
         <h3 className="text-xs font-mono tracking-[0.2em] text-slate-500 uppercase mb-4 flex items-center gap-1.5">
-          <TrendingUp className="w-4 h-4 text-blue-500" /> Niveles de Utilidad
+          <TrendingUp className="w-4 h-4 text-blue-500" /> {tr('Niveles de Utilidad', 'Profit levels')}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           
           <div className="bg-white border border-slate-200 border-l-4 border-l-[#a39d8e] p-5 rounded-lg">
-            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">Nivel 0</span>
-            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">Ventas Totales<MetricTooltip code="VENTAS_TOTALES" /></span>
+            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">{tr('Nivel 0', 'Level 0')}</span>
+            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">{tr('Ventas Totales', 'Total sales')}<MetricTooltip code="VENTAS_TOTALES" /></span>
             <div className="text-xl font-display font-semibold text-slate-900 mt-3">{formatCop(totalVentas)}</div>
-            <div className="text-[10px] text-slate-400 font-mono mt-1">100% de ingresos</div>
+            <div className="text-[10px] text-slate-400 font-mono mt-1">{tr('100% de ingresos', '100% of income')}</div>
           </div>
 
           <div className="bg-white border border-slate-200 border-l-4 border-l-blue-500 p-5 rounded-lg">
-            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">Nivel 1</span>
-            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">Utilidad Bruta<MetricTooltip code="UTILIDAD_BRUTA" /></span>
+            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">{tr('Nivel 1', 'Level 1')}</span>
+            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">{tr('Utilidad Bruta', 'Gross profit')}<MetricTooltip code="UTILIDAD_BRUTA" /></span>
             <div className="text-xl font-display font-semibold text-blue-500 mt-3">{formatCop(utilidadBruta)}</div>
-            <div className="text-[10px] text-slate-400 font-mono mt-1">Menos costos directos</div>
+            <div className="text-[10px] text-slate-400 font-mono mt-1">{tr('Menos costos directos', 'Less direct costs')}</div>
           </div>
 
           <div className="bg-white border border-slate-200 border-l-4 border-l-emerald-500 p-5 rounded-lg">
-            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">Nivel 2</span>
-            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">Utilidad Operacional<MetricTooltip code="UTILIDAD_OPERACIONAL" /></span>
+            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">{tr('Nivel 2', 'Level 2')}</span>
+            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">{tr('Utilidad Operacional', 'Operating profit')}<MetricTooltip code="UTILIDAD_OPERACIONAL" /></span>
             <div className="text-xl font-display font-semibold text-emerald-500 mt-3">{formatCop(utilidadOperacional)}</div>
-            <div className="text-[10px] text-slate-400 font-mono mt-1">Menos herramientas y fijos</div>
+            <div className="text-[10px] text-slate-400 font-mono mt-1">{tr('Menos herramientas y fijos', 'Less tools and fixed costs')}</div>
           </div>
 
           <div className="bg-white border border-slate-200 border-l-4 border-l-rose-500 p-5 rounded-lg">
-            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">Nivel 3</span>
-            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">Antes de Impuestos<MetricTooltip code="UTILIDAD_ANTES_IMPUESTOS" /></span>
+            <span className="text-[10px] font-mono tracking-wider text-slate-400 block uppercase">{tr('Nivel 3', 'Level 3')}</span>
+            <span className="text-sm font-sans font-medium text-slate-500 block mt-1">{tr('Antes de Impuestos', 'Before taxes')}<MetricTooltip code="UTILIDAD_ANTES_IMPUESTOS" /></span>
             <div className="text-xl font-display font-semibold text-slate-900 mt-3">{formatCop(utilidadAntesImpuestos)}</div>
-            <div className="text-[10px] text-slate-400 font-mono mt-1">Menos salario Mafe</div>
+            <div className="text-[10px] text-slate-400 font-mono mt-1">{tr('Menos salario Mafe', 'Less Mafe salary')}</div>
           </div>
 
           <div className="bg-white border border-slate-200 border-l-4 border-l-blue-500 p-5 rounded-lg relative overflow-hidden">
             <div className="absolute top-0 right-0 w-16 h-16 bg-blue-500/5 rounded-bl-full pointer-events-none" />
-            <span className="text-[10px] font-mono tracking-wider text-blue-500 block uppercase">Nivel 4 · Neto</span>
-            <span className="text-sm font-sans font-medium text-slate-900 block mt-1 font-semibold">Utilidad Neta Real<MetricTooltip code="UTILIDAD_NETA" /></span>
+            <span className="text-[10px] font-mono tracking-wider text-blue-500 block uppercase">{tr('Nivel 4 · Neto', 'Level 4 · Net')}</span>
+            <span className="text-sm font-sans font-medium text-slate-900 block mt-1 font-semibold">{tr('Utilidad Neta Real', 'Actual net profit')}<MetricTooltip code="UTILIDAD_NETA" /></span>
             <div className="text-xl font-display font-bold text-emerald-500 mt-3">{formatCop(utilidadNeta)}</div>
-            <div className="text-[10px] text-slate-400 font-mono mt-1">Menos Renta DIAN Est.</div>
+            <div className="text-[10px] text-slate-400 font-mono mt-1">{tr('Menos Renta DIAN Est.', 'Less est. DIAN income tax')}</div>
           </div>
 
         </div>
@@ -231,41 +234,41 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <div className="bg-white border border-slate-200 p-5 rounded-lg">
-          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">Retenciones Aplicadas</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">{tr('Retenciones Aplicadas', 'Withholding applied')}</span>
           <div className="text-2xl font-display font-medium text-rose-500 mt-2">{formatCop(totalRetencion)}</div>
-          <p className="text-[11px] text-slate-400 font-sans mt-2">Deducido en la fuente por declarar.</p>
+          <p className="text-[11px] text-slate-400 font-sans mt-2">{tr('Deducido en la fuente por declarar.', 'Withheld at source, to be declared.')}</p>
         </div>
 
         <div className="bg-white border border-slate-200 p-5 rounded-lg">
-          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">Lo que entra al Banco</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">{tr('Lo que entra al Banco', 'What reaches the bank')}</span>
           <div className="text-2xl font-display font-medium text-emerald-500 mt-2">{formatCop(loQueEntraAlBanco)}</div>
-          <p className="text-[11px] text-slate-400 font-sans mt-2">Valor neto sin retenciones.</p>
+          <p className="text-[11px] text-slate-400 font-sans mt-2">{tr('Valor neto sin retenciones.', 'Net value after withholding.')}</p>
         </div>
 
         <div className="bg-white border border-slate-200 p-5 rounded-lg flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">Control Salarial (Socio)</span>
+            <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">{tr('Control Salarial (Socio)', 'Salary control (partner)')}</span>
             <div className="flex items-baseline justify-between mt-2.5">
-              <span className="text-xs text-slate-500">Real Pagado:</span>
+              <span className="text-xs text-slate-500">{tr('Real Pagado:', 'Actually paid:')}</span>
               <span className="text-xl font-display font-semibold text-emerald-500">{formatCop(metrics.salariosRealesPagados)}</span>
             </div>
           </div>
           <div className="border-t border-slate-200/50 pt-2 mt-2 space-y-1 text-[10px] font-mono">
             <div className="flex justify-between text-slate-500">
-              <span>Propuesto:</span>
+              <span>{tr('Propuesto:', 'Proposed:')}</span>
               <span className="text-blue-500">{formatCop(salarioPropuesto)}</span>
             </div>
             <div className="flex justify-between text-slate-400">
-              <span>Neto Retirable Est:</span>
+              <span>{tr('Neto Retirable Est:', 'Est. net withdrawable:')}</span>
               <span className="text-slate-900">{formatCop(miSalarioNeto)}</span>
             </div>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 p-5 rounded-lg">
-          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">Adelantos Recibidos</span>
+          <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase block">{tr('Adelantos Recibidos', 'Advances received')}</span>
           <div className="text-2xl font-display font-medium text-slate-900 mt-2">{formatCop(totalAdelanto)}</div>
-          <p className="text-[11px] text-slate-400 font-sans mt-2">Suma de anticipos de clientes.</p>
+          <p className="text-[11px] text-slate-400 font-sans mt-2">{tr('Suma de anticipos de clientes.', 'Total of client advance payments.')}</p>
         </div>
 
       </div>
@@ -276,16 +279,16 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
         <div className="bg-white border border-slate-200 border-l-3 border-l-blue-500 p-6 rounded-lg flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">Ventas Nacionales</span>
+              <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">{tr('Ventas Nacionales', 'Domestic sales')}</span>
               <span className="text-[10px] bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded font-mono font-semibold">CO</span>
             </div>
             <div className="text-2xl font-display font-bold text-slate-900 mt-4">{formatCop(ventasNacionales)}</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Ventas en territorio colombiano. Sujetas a cobro de IVA y retenciones en la fuente según el estatuto.
+              {tr('Ventas en territorio colombiano. Sujetas a cobro de IVA y retenciones en la fuente según el estatuto.', 'Sales within Colombia. Subject to VAT (IVA) and withholding tax (retención en la fuente) under the tax statute.')}
             </p>
           </div>
           <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>Margen de contribución nacional:</span>
+            <span>{tr('Margen de contribución nacional:', 'Domestic contribution margin:')}</span>
             <span className="font-bold text-emerald-500">{margenNacional.toFixed(1)}%</span>
           </div>
         </div>
@@ -293,17 +296,17 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
         <div className="bg-white border border-slate-200 border-l-3 border-[#8a8377] p-6 rounded-lg flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">Ventas Internacionales</span>
+              <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">{tr('Ventas Internacionales', 'International sales')}</span>
               <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded font-mono font-semibold">GOB</span>
             </div>
             <div className="text-2xl font-display font-bold text-slate-900 mt-4">{formatCop(ventasInternacionales)}</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Exportación de servicios digitales. Exentas de IVA por ley especial de exportación.
+              {tr('Exportación de servicios digitales. Exentas de IVA por ley especial de exportación.', 'Export of digital services. Exempt from VAT (IVA) under the special export rules.')}
             </p>
           </div>
           <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>Nota de régimen tributario:</span>
-            <span className="text-emerald-500 font-semibold">Exenta de IVA (Art. 481 ET)</span>
+            <span>{tr('Nota de régimen tributario:', 'Tax regime note:')}</span>
+            <span className="text-emerald-500 font-semibold">{tr('Exenta de IVA (Art. 481 ET)', 'VAT (IVA) exempt (Art. 481 ET)')}</span>
           </div>
         </div>
 
@@ -313,27 +316,27 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       {totalHoras > 0 && (
         <div className="bg-white border border-slate-200 p-6 rounded-lg">
           <h4 className="text-xs font-mono tracking-[0.2em] text-slate-500 uppercase mb-4 flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-blue-500" /> Análisis del Valor de Mi Hora
+            <Clock className="w-4 h-4 text-blue-500" /> {tr('Análisis del Valor de Mi Hora', 'My hourly value analysis')}
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             <div className="bg-white/[0.01] border border-slate-200 p-4 rounded-lg">
-              <span className="text-[10px] font-mono text-slate-400 uppercase block">Hora Cobrada Promedio</span>
+              <span className="text-[10px] font-mono text-slate-400 uppercase block">{tr('Hora Cobrada Promedio', 'Average billed hour')}</span>
               <div className="text-xl font-display font-semibold text-slate-900 mt-2">{formatCop(horaCobradaObj)}</div>
-              <p className="text-[11px] text-slate-400 mt-1 font-mono">Factura general / Total horas registradas</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-mono">{tr('Factura general / Total horas registradas', 'Total billed / Total hours logged')}</p>
             </div>
 
             <div className="bg-white/[0.01] border border-slate-200 p-4 rounded-lg">
-              <span className="text-[10px] font-mono text-slate-400 uppercase block">Hora Real</span>
+              <span className="text-[10px] font-mono text-slate-400 uppercase block">{tr('Hora Real', 'Actual hour')}</span>
               <div className="text-xl font-display font-semibold text-emerald-500 mt-2">{formatCop(horaRealObj)}</div>
-              <p className="text-[11px] text-slate-400 mt-1 font-mono">Utilidad neta real / Total horas registradas</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-mono">{tr('Utilidad neta real / Total horas registradas', 'Actual net profit / Total hours logged')}</p>
             </div>
 
             <div className="bg-white/[0.01] border border-slate-200 p-4 rounded-lg">
-              <span className="text-[10px] font-mono text-blue-500 uppercase block font-semibold">Hora Mínima Objetivo</span>
+              <span className="text-[10px] font-mono text-blue-500 uppercase block font-semibold">{tr('Hora Mínima Objetivo', 'Minimum target hour')}</span>
               <div className="text-xl font-display font-semibold text-blue-500 mt-2">{formatCop(horaObjetivoMinima)}</div>
-              <p className="text-[11px] text-slate-400 mt-1 font-mono">Salario / Horas objetivo ({config.horas_objetivo_mes || 160})</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-mono">{tr('Salario / Horas objetivo', 'Salary / Target hours')} ({config.horas_objetivo_mes || 160})</p>
             </div>
 
           </div>
@@ -343,7 +346,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       {/* Tax alert progress lines (Anualizadas) */}
       <div className="bg-white border border-slate-200 p-6 rounded-lg">
         <h4 className="text-xs font-mono tracking-[0.2em] text-slate-500 uppercase mb-6 flex items-center gap-1.5">
-          <ShieldAlert className="w-4 h-4 text-rose-500" /> Proyecciones de Carga e Impuestos DIAN 2026
+          <ShieldAlert className="w-4 h-4 text-rose-500" /> {tr('Proyecciones de Carga e Impuestos DIAN', 'DIAN tax and burden projections')} {parametrosLegalesVigentes().anio}
         </h4>
 
         <div className="space-y-6">
@@ -351,8 +354,8 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
           {/* Card 1: Declarar Renta */}
           <div className={`border-l-3 p-4 rounded ${alertRenta.border}`}>
             <div className="flex flex-col sm:flex-row justify-between text-xs font-mono mb-2">
-              <span className="text-slate-900 uppercase font-semibold">1. Declaración de Renta Persona Natural</span>
-              <span className="text-slate-500">Ventas Anuales Proyectadas: <b className="text-white">{formatCop(projectedAnnualSales)}</b> / {formatCop(limiteRentaVentas)} (1.400 UVT)</span>
+              <span className="text-slate-900 uppercase font-semibold">{tr('1. Declaración de Renta Persona Natural', '1. Individual income tax return')}</span>
+              <span className="text-slate-500">{tr('Ventas Anuales Proyectadas:', 'Projected annual sales:')} <b className="text-white">{formatCop(projectedAnnualSales)}</b> / {formatCop(limiteRentaVentas)} ({tr('1.400 UVT', '1,400 UVT')})</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-2">
               <div 
@@ -361,7 +364,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
               />
             </div>
             <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 mt-2">
-              <span>Porcentaje de cumplimiento del tope: {pctRentaVentas.toFixed(0)}%</span>
+              <span>{tr('Porcentaje de cumplimiento del tope:', 'Share of threshold reached:')} {pctRentaVentas.toFixed(0)}%</span>
               <span className="uppercase tracking-wider font-semibold" style={{ color: alertRenta.bar }}>[{alertRenta.text}]</span>
             </div>
           </div>
@@ -369,8 +372,8 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
           {/* Card 2: Responsante IVA */}
           <div className={`border-l-3 p-4 rounded ${alertIva.border}`}>
             <div className="flex flex-col sm:flex-row justify-between text-xs font-mono mb-2">
-              <span className="text-slate-900 uppercase font-semibold">2. Responsabilidad de IVA (Art. 437 ET)</span>
-              <span className="text-slate-500">Tope de Ingresos: <b className="text-white">{formatCop(projectedAnnualSales)}</b> / {formatCop(limiteResponsableIva)} (3.500 UVT)</span>
+              <span className="text-slate-900 uppercase font-semibold">{tr('2. Responsabilidad de IVA (Art. 437 ET)', '2. VAT (IVA) responsibility (Art. 437 ET)')}</span>
+              <span className="text-slate-500">{tr('Tope de Ingresos:', 'Income threshold:')} <b className="text-white">{formatCop(projectedAnnualSales)}</b> / {formatCop(limiteResponsableIva)} ({tr('3.500 UVT', '3,500 UVT')})</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-2">
               <div 
@@ -379,7 +382,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
               />
             </div>
             <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 mt-2">
-              <span>Porcentaje de cumplimiento del tope: {pctIvaVentas.toFixed(0)}%</span>
+              <span>{tr('Porcentaje de cumplimiento del tope:', 'Share of threshold reached:')} {pctIvaVentas.toFixed(0)}%</span>
               <span className="uppercase tracking-wider font-semibold" style={{ color: alertIva.bar }}>[{alertIva.text}]</span>
             </div>
           </div>
@@ -387,8 +390,8 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
           {/* Card 3: Pagar Renta */}
           <div className={`border-l-3 p-4 rounded ${alertPagoRenta.border}`}>
             <div className="flex flex-col sm:flex-row justify-between text-xs font-mono mb-2">
-              <span className="text-slate-900 uppercase font-semibold">3. Impuesto de Renta a Pagar</span>
-              <span className="text-slate-500">Utilidad Gravable Anual: <b className="text-white">{formatCop(projectedAnnualNet)}</b> / Exento hasta {formatCop(limitePagaRenta)} (1.090 UVT)</span>
+              <span className="text-slate-900 uppercase font-semibold">{tr('3. Impuesto de Renta a Pagar', '3. Income tax payable')}</span>
+              <span className="text-slate-500">{tr('Utilidad Gravable Anual:', 'Annual taxable profit:')} <b className="text-white">{formatCop(projectedAnnualNet)}</b> / {tr('Exento hasta', 'Exempt up to')} {formatCop(limitePagaRenta)} ({tr('1.090 UVT', '1,090 UVT')})</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-2">
               <div 
@@ -397,7 +400,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
               />
             </div>
             <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 mt-2">
-              <span>Porcentaje de exención utilizado: {pctPagaRenta.toFixed(0)}%</span>
+              <span>{tr('Porcentaje de exención utilizado:', 'Share of exemption used:')} {pctPagaRenta.toFixed(0)}%</span>
               <span className="uppercase tracking-wider font-semibold" style={{ color: alertPagoRenta.bar }}>[{alertPagoRenta.text}]</span>
             </div>
           </div>
@@ -411,7 +414,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
         {/* Ventas por servicio */}
         <div className="bg-white border border-slate-200 p-6 rounded-lg">
           <h4 className="text-xs font-mono tracking-widest text-slate-500 uppercase mb-6">
-            Ventas por Servicio
+            {tr('Ventas por Servicio', 'Sales by service')}
           </h4>
           <div className="h-64">
             {chartServiceData.length > 0 ? (
@@ -421,13 +424,13 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
                   <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `$${(v/1e6).toFixed(1)}M`} />
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#0f172a', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(v: any) => [formatCop(v), 'Facturado']}
+                    formatter={(v: any) => [formatCop(v), tr('Facturado', 'Billed')]}
                   />
                   <Bar dataKey="ventas" fill="#2563eb" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">Sin información</div>
+              <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">{tr('Sin información', 'No data')}</div>
             )}
           </div>
         </div>
@@ -435,7 +438,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
         {/* Utilidad por servicio */}
         <div className="bg-white border border-slate-200 p-6 rounded-lg">
           <h4 className="text-xs font-mono tracking-widest text-slate-500 uppercase mb-6">
-            Utilidad Operativa Estimada por Servicio
+            {tr('Utilidad Operativa Estimada por Servicio', 'Estimated operating profit by service')}
           </h4>
           <div className="h-64">
             {chartServiceData.length > 0 ? (
@@ -445,13 +448,13 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
                   <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `$${(v / 1e6).toFixed(1)}M`} />
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#0f172a', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(v: any) => [formatCop(v), 'Utilidad']}
+                    formatter={(v: any) => [formatCop(v), tr('Utilidad', 'Profit')]}
                   />
                   <Bar dataKey="utilidad" fill="#16a34a" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">Sin información</div>
+              <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">{tr('Sin información', 'No data')}</div>
             )}
           </div>
         </div>
@@ -461,7 +464,7 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
       {/* Evolución Mensual (Ventas, Costos, Utilidad) */}
       <div className="bg-white border border-slate-200 p-6 rounded-lg">
         <h4 className="text-xs font-mono tracking-widest text-slate-500 uppercase mb-6">
-          Evolución Mensual (Ventas vs Costos vs Utilidad Neta)
+          {tr('Evolución Mensual (Ventas vs Costos vs Utilidad Neta)', 'Monthly trend (Sales vs Costs vs Net profit)')}
         </h4>
         <div className="h-72">
           {evolutionData.length > 0 ? (
@@ -475,13 +478,13 @@ export default function Dashboard({ data, metrics, selectedMonth, formatCop, for
                   formatter={(v: any) => [formatCop(v)]}
                 />
                 <Legend textAnchor="middle" wrapperStyle={{ fontSize: 11, color: '#e8e3d8', paddingTop: 10 }} />
-                <Line type="monotone" dataKey="ventas" name="Ventas" stroke="#2563eb" strokeWidth={2} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="costos" name="Costos + Fijos" stroke="#dc2626" strokeWidth={1.5} />
-                <Line type="monotone" dataKey="utilidad" name="Utilidad Estimada" stroke="#16a34a" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="ventas" name={tr('Ventas', 'Sales')} stroke="#2563eb" strokeWidth={2} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="costos" name={tr('Costos + Fijos', 'Costs + Fixed')} stroke="#dc2626" strokeWidth={1.5} />
+                <Line type="monotone" dataKey="utilidad" name={tr('Utilidad Estimada', 'Estimated profit')} stroke="#16a34a" strokeWidth={2.5} />
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">Sin información histórica suficiente</div>
+            <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">{tr('Sin información histórica suficiente', 'Not enough historical data')}</div>
           )}
         </div>
       </div>
