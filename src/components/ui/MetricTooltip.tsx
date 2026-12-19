@@ -1,4 +1,5 @@
 import { HelpCircle } from 'lucide-react';
+import { useTr } from '../../i18n/locale';
 import { getMetricDefinition } from '../../lib/metricsGlossary';
 
 /**
@@ -8,9 +9,10 @@ import { getMetricDefinition } from '../../lib/metricsGlossary';
  * valor mostrado por el padre.
  */
 export function MetricTooltip({ code, dark = false }: { code: string; dark?: boolean }) {
+  const tr = useTr();
   const def = getMetricDefinition(code);
   if (!def) return null;
-  const statusLabel = { confirmado: 'Confirmado', estimado: 'Estimado', proyectado: 'Proyectado' }[def.status];
+  const statusLabel = { confirmado: tr('Confirmado', 'Confirmed'), estimado: tr('Estimado', 'Estimated'), proyectado: tr('Proyectado', 'Projected') }[def.status];
   return (
     <span className="relative inline-flex group align-middle ml-1">
       <HelpCircle className={`w-3 h-3 cursor-help ${dark ? 'text-[#8a8377]' : 'text-slate-400'}`} />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowDown } from 'lucide-react';
+import { useTr } from '../../i18n/locale';
 
 // Distancia (px) desde el fondo dentro de la cual se considera que la persona
 // "está al final". No es 0 a propósito: con scroll suave, tipografías que
@@ -78,17 +79,18 @@ export function ConversationContent({ children, className = '' }: React.PropsWit
 
 /** Aparece sólo cuando te has ido hacia arriba; al final, estorba. */
 export function ConversationScrollButton({ className = '' }: { className?: string }) {
+  const tr = useTr();
   const ctx = React.useContext(ConversationCtx);
   if (!ctx || ctx.alFinal) return null;
   return (
     <button
       type="button"
       onClick={() => ctx.bajarAlFinal()}
-      aria-label="Bajar al final de la conversación"
+      aria-label={tr('Bajar al final de la conversación', 'Scroll to the end of the conversation')}
       className={`absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-md transition hover:bg-slate-50 hover:text-slate-900 ${className}`}
     >
       <ArrowDown className="h-3.5 w-3.5" />
-      Bajar al final
+      {tr('Bajar al final', 'Scroll to bottom')}
     </button>
   );
 }

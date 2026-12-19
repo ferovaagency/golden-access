@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Building2, Check, ChevronDown, LayoutGrid, Users } from 'lucide-react';
+import { useTr } from '../i18n/locale';
 import type { WorkspaceOption } from '../lib/organizationsService';
 
 // Selector de empresa activa. Cambiar aquí cambia la cuenta sobre la que opera
@@ -14,13 +15,14 @@ interface Props {
   onOpenGroup?: () => void;
 }
 
-const ETIQUETA: Record<WorkspaceOption['kind'], string> = {
-  propia: 'Tu negocio',
-  organizacion: 'Del holding',
-  colaboracion: 'Invitación',
+const ETIQUETA: Record<WorkspaceOption['kind'], [string, string]> = {
+  propia: ['Tu negocio', 'Your business'],
+  organizacion: ['Del holding', 'From the holding'],
+  colaboracion: ['Invitación', 'Invitation'],
 };
 
 export default function WorkspaceSwitcher({ options, active, onSelect, onOpenGroup }: Props) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export default function WorkspaceSwitcher({ options, active, onSelect, onOpenGro
         aria-haspopup="listbox"
         aria-expanded={open}
         className="flex max-w-56 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-left shadow-sm transition hover:border-slate-300"
-        title="Cambiar de empresa"
+        title={tr('Cambiar de empresa', 'Switch company')}
       >
         <Building2 className="h-3.5 w-3.5 shrink-0 text-blue-600" />
         <span className="min-w-0 truncate text-xs font-semibold text-slate-900">{active.nombre}</span>
@@ -76,7 +78,7 @@ export default function WorkspaceSwitcher({ options, active, onSelect, onOpenGro
                   : <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold text-slate-900">{o.nombre}</span>
-                  <span className="block text-[10px] text-slate-400">{ETIQUETA[o.kind]}</span>
+                  <span className="block text-[10px] text-slate-400">{tr(...ETIQUETA[o.kind])}</span>
                 </span>
                 {selected && <Check className="h-3.5 w-3.5 shrink-0 text-blue-600" />}
               </button>
@@ -90,8 +92,8 @@ export default function WorkspaceSwitcher({ options, active, onSelect, onOpenGro
             >
               <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-blue-600" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold text-slate-900">Todo el grupo</span>
-                <span className="block text-[10px] text-slate-400">Las empresas del holding, consolidadas</span>
+                <span className="block truncate text-xs font-semibold text-slate-900">{tr('Todo el grupo', 'Whole group')}</span>
+                <span className="block text-[10px] text-slate-400">{tr('Las empresas del holding, consolidadas', 'The holding companies, consolidated')}</span>
               </span>
             </button>
           )}

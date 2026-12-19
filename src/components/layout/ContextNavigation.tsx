@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { useTr } from '../../i18n/locale';
 import { itemContains, itemTarget, type NavigationItem } from './navigationTypes';
 
 interface ContextNavigationProps {
@@ -16,9 +17,10 @@ interface ContextNavigationProps {
  * desplegar todos los modulos simultaneamente".
  */
 export function ContextNavigation({ items, activeTab, onSelectItem, className = '', variant = 'horizontal' }: ContextNavigationProps) {
+  const tr = useTr();
   if (items.length === 0) return null;
   return (
-    <nav className={`${variant === 'vertical' ? 'space-y-1' : 'inline-flex max-w-full flex-wrap items-center gap-1 rounded-[var(--fv-radius-lg)] bg-[var(--fv-soft)] p-1'} ${className}`} aria-label="Navegación de la sección">
+    <nav className={`${variant === 'vertical' ? 'space-y-1' : 'inline-flex max-w-full flex-wrap items-center gap-1 rounded-[var(--fv-radius-lg)] bg-[var(--fv-soft)] p-1'} ${className}`} aria-label={tr('Navegación de la sección', 'Section navigation')}>
       {items.map((item, index) => {
         const isActive = itemContains(item, activeTab);
         const showGroupLabel = item.group && items.findIndex((candidate) => candidate.group === item.group) === index;

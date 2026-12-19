@@ -11,6 +11,10 @@
  */
 
 import type { ReactNode } from 'react';
+import { useTr } from '../../i18n/locale';
+
+// Para funciones que no son componentes: <html lang> lo fija AppLocaleProvider.
+const isEn = () => typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
 
 interface LoadingStateProps {
   label?: string;
@@ -19,19 +23,21 @@ interface LoadingStateProps {
   inline?: boolean;
 }
 
-export function LoadingState({ label = 'Cargando…', className = '', inline = false }: LoadingStateProps) {
+export function LoadingState({ label, className = '', inline = false }: LoadingStateProps) {
+  const tr = useTr();
+  const text = label ?? tr('Cargando…', 'Loading…');
   if (inline) {
     return (
       <span role="status" aria-live="polite" className={`inline-flex items-center gap-2 text-sm text-neutral-500 ${className}`}>
         <Spinner />
-        {label}
+        {text}
       </span>
     );
   }
   return (
     <div role="status" aria-live="polite" className={`flex flex-col items-center justify-center gap-3 py-10 text-neutral-500 ${className}`}>
       <Spinner />
-      <p className="text-sm">{label}</p>
+      <p className="text-sm">{text}</p>
     </div>
   );
 }
@@ -43,11 +49,12 @@ interface ErrorStateProps {
   className?: string;
 }
 
-export function ErrorState({ error, title = 'Algo salió mal', onRetry, className = '' }: ErrorStateProps) {
+export function ErrorState({ error, title, onRetry, className = '' }: ErrorStateProps) {
+  const tr = useTr();
   const message = normalizeError(error);
   return (
     <div role="alert" className={`flex flex-col items-start gap-2 rounded-md border border-red-200 bg-red-50 p-4 text-red-800 ${className}`}>
-      <p className="text-sm font-semibold">{title}</p>
+      <p className="text-sm font-semibold">{title ?? tr('Algo salió mal', 'Something went wrong')}</p>
       <p className="text-sm">{message}</p>
       {onRetry && (
         <button
@@ -55,7 +62,7 @@ export function ErrorState({ error, title = 'Algo salió mal', onRetry, classNam
           onClick={onRetry}
           className="mt-1 rounded bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700"
         >
-          Reintentar
+          {tr('Reintentar', 'Retry')}
         </button>
       )}
     </div>
@@ -91,7 +98,7 @@ function Spinner() {
 }
 
 export function normalizeError(err: unknown): string {
-  if (!err) return 'Error desconocido.';
+  if (!err) return isEn() ? 'Unknown error.' : 'Error desconocido.';
   if (typeof err === 'string') return err;
   if (err instanceof Error) return err.message;
   if (typeof err === 'object' && err !== null) {

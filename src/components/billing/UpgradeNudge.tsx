@@ -3,6 +3,7 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { PLAN_RANK, type PlanId } from '../../lib/planService';
 import { requestUpgrade } from '../../lib/planGate';
 import { trackEvent } from '../../lib/analytics';
+import { useTr } from '../../i18n/locale';
 
 /**
  * Invitación discreta a subir de plan (Gratis → Medio, Medio → Pro).
@@ -35,6 +36,7 @@ export function UpgradeNudge({ userId, plan, isTeam, enPrueba, activeTab, usage 
   activeTab: string;
   usage: NudgeUsage;
 }) {
+  const tr = useTr();
   const key = `ferova.upgrade-nudge.${userId}`;
   const nivel = PLAN_RANK[plan] ?? 3;
   const elegible = !isTeam && !enPrueba && nivel < 3;
@@ -64,36 +66,39 @@ export function UpgradeNudge({ userId, plan, isTeam, enPrueba, activeTab, usage 
 
   const haciaPro = nivel >= 1;
   const cercaDelTope = usage.limiteClientes !== null && usage.clientesActivos >= usage.limiteClientes - 1;
-  const titulo = haciaPro ? '¿Vendes con equipo?' : 'Lleva el control completo';
+  const titulo = haciaPro ? tr('¿Vendes con equipo?', 'Do you sell with a team?') : tr('Lleva el control completo', 'Take full control');
   const texto = cercaDelTope
-    ? `Tienes ${usage.clientesActivos} de ${usage.limiteClientes} clientes activos. ${haciaPro ? 'Pro no tiene tope.' : 'Medio llega a 10.'}`
+    ? tr(
+      `Tienes ${usage.clientesActivos} de ${usage.limiteClientes} clientes activos. ${haciaPro ? 'Pro no tiene tope.' : 'Medio llega a 10.'}`,
+      `You have ${usage.clientesActivos} of ${usage.limiteClientes} active clients. ${haciaPro ? 'Pro has no limit.' : 'Medio goes up to 10.'}`,
+    )
     : haciaPro
-      ? 'Pro suma CRM, WhatsApp, reportes CEO y varias empresas. 7 días de prueba.'
-      : 'Medio suma caja, cobros, impuestos y presupuesto por USD 20 al mes.';
+      ? tr('Pro suma CRM, WhatsApp, reportes CEO y varias empresas. 7 días de prueba.', 'Pro adds CRM, WhatsApp, CEO reports and multiple companies. 7-day trial.')
+      : tr('Medio suma caja, cobros, impuestos y presupuesto por USD 20 al mes.', 'Medio adds cash, collections, taxes and budget for USD 20 a month.');
 
   const verPlanes = () => {
     trackEvent('upgrade_nudge_click', { plan });
     snooze();
-    requestUpgrade({ motivo: haciaPro ? 'Pasa a Pro' : 'Pasa a Medio', planSugerido: haciaPro ? 'pro' : 'medio' });
+    requestUpgrade({ motivo: haciaPro ? tr('Pasa a Pro', 'Upgrade to Pro') : tr('Pasa a Medio', 'Upgrade to Medio'), planSugerido: haciaPro ? 'pro' : 'medio' });
   };
 
   return (
     <aside
-      aria-label="Sugerencia de plan"
+      aria-label={tr('Sugerencia de plan', 'Plan suggestion')}
       className="fixed bottom-4 left-4 z-[60] w-[min(calc(100vw-2rem),300px)] rounded-lg border border-slate-200 bg-white p-3.5 shadow-md sm:bottom-6 sm:left-6 lg:left-72"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] font-semibold text-slate-900">{titulo}</p>
-        <button type="button" onClick={snooze} aria-label="Cerrar sugerencia" title="No mostrar por 7 días" className="-mr-1 -mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+        <button type="button" onClick={snooze} aria-label={tr('Cerrar sugerencia', 'Close suggestion')} title={tr('No mostrar por 7 días', 'Do not show for 7 days')} className="-mr-1 -mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
       <p className="mt-1 text-xs leading-5 text-slate-600">{texto}</p>
       <div className="mt-2.5 flex items-center gap-3">
         <button type="button" onClick={verPlanes} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-          Ver planes <ArrowUpRight className="h-3.5 w-3.5" />
+          {tr('Ver planes', 'See plans')} <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
-        <button type="button" onClick={snooze} className="text-xs text-slate-400 hover:text-slate-600">Ahora no</button>
+        <button type="button" onClick={snooze} className="text-xs text-slate-400 hover:text-slate-600">{tr('Ahora no', 'Not now')}</button>
       </div>
     </aside>
   );

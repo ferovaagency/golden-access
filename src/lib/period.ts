@@ -31,14 +31,15 @@ function isoLocal(d: Date): string {
 }
 
 /** Atajos de período relativos a una fecha de referencia (hoy). */
-export function periodPresets(today: Date): { key: string; label: string; period: Period }[] {
+export function periodPresets(today: Date, locale: 'es' | 'en' = 'es'): { key: string; label: string; period: Period }[] {
   const y = today.getFullYear();
   const m = today.getMonth();
   const q = Math.floor(m / 3);
+  const en = locale === 'en';
   return [
-    { key: 'month', label: 'Este mes', period: { from: isoLocal(new Date(y, m, 1)), to: isoLocal(new Date(y, m + 1, 0)) } },
-    { key: 'quarter', label: 'Trimestre', period: { from: isoLocal(new Date(y, q * 3, 1)), to: isoLocal(new Date(y, q * 3 + 3, 0)) } },
-    { key: 'year', label: 'Año', period: { from: isoLocal(new Date(y, 0, 1)), to: isoLocal(new Date(y, 11, 31)) } },
-    { key: 'all', label: 'Todo', period: 'Todos' },
+    { key: 'month', label: en ? 'This month' : 'Este mes', period: { from: isoLocal(new Date(y, m, 1)), to: isoLocal(new Date(y, m + 1, 0)) } },
+    { key: 'quarter', label: en ? 'Quarter' : 'Trimestre', period: { from: isoLocal(new Date(y, q * 3, 1)), to: isoLocal(new Date(y, q * 3 + 3, 0)) } },
+    { key: 'year', label: en ? 'Year' : 'Año', period: { from: isoLocal(new Date(y, 0, 1)), to: isoLocal(new Date(y, 11, 31)) } },
+    { key: 'all', label: en ? 'All' : 'Todo', period: 'Todos' },
   ];
 }

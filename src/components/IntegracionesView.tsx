@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTr } from '../i18n/locale';
 import { fetchGoogleConnection, type GoogleConnection } from '../lib/googleConnectionService';
 import { Calendar, FileSpreadsheet, Mail, MessageSquare, Sparkles, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
 
@@ -19,7 +20,10 @@ const GoogleIcon = () => (
   </svg>
 );
 
-function StatusPill({ on, labelOn = 'Conectado', labelOff = 'Sin conectar' }: { on: boolean; labelOn?: string; labelOff?: string }) {
+function StatusPill({ on, labelOn, labelOff }: { on: boolean; labelOn?: string; labelOff?: string }) {
+  const tr = useTr();
+  labelOn = labelOn ?? tr('Conectado', 'Connected');
+  labelOff = labelOff ?? tr('Sin conectar', 'Not connected');
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${on ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {on ? labelOn : labelOff}
@@ -31,6 +35,7 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
   // La conexión guardada: `hasGoogleToken` sólo es cierto mientras dura el token
   // en memoria, así que al recargar la página la pantalla decía "sin conectar"
   // aunque la persona hubiera conectado hace un minuto.
+  const tr = useTr();
   const [conexion, setConexion] = useState<GoogleConnection | null>(null);
   useEffect(() => { fetchGoogleConnection().then(setConexion).catch(() => setConexion(null)); }, [hasGoogleToken]);
   const conectadoAlgunaVez = !!conexion?.connected;
@@ -39,8 +44,8 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
   return (
     <div className="mx-auto max-w-3xl space-y-6 text-slate-900">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Integraciones</h1>
-        <p className="text-sm text-slate-500">Conecta tus herramientas para que Ferova trabaje con lo que ya usas. Todo opcional: la app funciona sin conectar nada.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Integraciones', 'Integrations')}</h1>
+        <p className="text-sm text-slate-500">{tr('Conecta tus herramientas para que Ferova trabaje con lo que ya usas. Todo opcional: la app funciona sin conectar nada.', 'Connect your tools so Ferova works with what you already use. Everything is optional: the app works without connecting anything.')}</p>
       </header>
 
       {/* Google Workspace: no disponible. El login de Lovable Cloud le pide a
@@ -54,18 +59,19 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-200"><GoogleIcon /></div>
             <div>
               <h2 className="text-base font-semibold">Google Workspace</h2>
-              <p className="text-xs text-slate-500">Calendar, Sheets, Drive y Gmail.</p>
+              <p className="text-xs text-slate-500">{tr('Calendar, Sheets, Drive y Gmail.', 'Calendar, Sheets, Drive and Gmail.')}</p>
             </div>
           </div>
-          <StatusPill on={false} labelOff="Próximamente" />
+          <StatusPill on={false} labelOff={tr('Próximamente', 'Coming soon')} />
         </div>
         <div className="space-y-3 p-5 text-sm text-slate-600">
           <p>
-            La conexión directa con tu cuenta de Google todavía no está disponible. Mientras tanto, tus datos de Google Sheets
-            entran por <strong>Configuración → Migrar mis datos</strong> pegando el enlace de tu hoja.
+            {tr('La conexión directa con tu cuenta de Google todavía no está disponible. Mientras tanto, tus datos de Google Sheets entran por ', 'Connecting directly to your Google account is not available yet. In the meantime, your Google Sheets data comes in through ')}
+            <strong>{tr('Configuración → Migrar mis datos', 'Settings → Migrate my data')}</strong>
+            {tr(' pegando el enlace de tu hoja.', ' by pasting your sheet link.')}
           </p>
           <button onClick={() => onNavigate('ajustes')} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800">
-            Ir a Migrar mis datos <ArrowRight className="h-3.5 w-3.5" />
+            {tr('Ir a Migrar mis datos', 'Go to Migrate my data')} <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </section>
@@ -76,16 +82,16 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 ring-1 ring-violet-200"><Sparkles className="h-5 w-5 text-violet-600" /></div>
             <div>
-              <h2 className="text-base font-semibold">Apollo · Enriquecimiento de contactos</h2>
-              <p className="text-xs text-slate-500">Desde el CRM, genera un playbook de contacto (correo, LinkedIn, WhatsApp) para cada prospecto.</p>
+              <h2 className="text-base font-semibold">{tr('Apollo · Enriquecimiento de contactos', 'Apollo · Contact enrichment')}</h2>
+              <p className="text-xs text-slate-500">{tr('Desde el CRM, genera un playbook de contacto (correo, LinkedIn, WhatsApp) para cada prospecto.', 'From the CRM, generate an outreach playbook (email, LinkedIn, WhatsApp) for each prospect.')}</p>
             </div>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button onClick={() => onNavigate(isTeam ? 'ventas-crm' : 'clientes')} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800">
-            Ir al CRM <ArrowRight className="h-3.5 w-3.5" />
+            {tr('Ir al CRM', 'Go to CRM')} <ArrowRight className="h-3.5 w-3.5" />
           </button>
-          <span className="text-[11px] text-slate-400">Se activa desde el panel; si no aparece, escríbenos para habilitarlo.</span>
+          <span className="text-[11px] text-slate-400">{tr('Se activa desde el panel; si no aparece, escríbenos para habilitarlo.', 'It is turned on from the panel; if it does not show up, contact us to enable it.')}</span>
         </div>
       </section>
 
@@ -95,18 +101,18 @@ export default function IntegracionesView({ hasGoogleToken, connectingGoogle, is
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 ring-1 ring-green-200"><MessageSquare className="h-5 w-5 text-green-600" /></div>
             <div>
-              <h2 className="text-base font-semibold">WhatsApp · Bot de ventas</h2>
-              <p className="text-xs text-slate-500">Un asistente que responde a tus prospectos por WhatsApp con el conocimiento de tu negocio.</p>
+              <h2 className="text-base font-semibold">{tr('WhatsApp · Bot de ventas', 'WhatsApp · Sales bot')}</h2>
+              <p className="text-xs text-slate-500">{tr('Un asistente que responde a tus prospectos por WhatsApp con el conocimiento de tu negocio.', 'An assistant that answers your prospects on WhatsApp using your business knowledge.')}</p>
             </div>
           </div>
-          <StatusPill on={false} labelOff={isTeam ? 'Configurable' : 'Para equipos'} />
+          <StatusPill on={false} labelOff={isTeam ? tr('Configurable', 'Configurable') : tr('Para equipos', 'For teams')} />
         </div>
         {isTeam ? (
           <button onClick={() => onNavigate('crm-bot')} className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800">
-            Configurar el bot de WhatsApp <ArrowRight className="h-3.5 w-3.5" />
+            {tr('Configurar el bot de WhatsApp', 'Set up the WhatsApp bot')} <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <p className="mt-4 text-[11px] text-slate-400">Disponible para cuentas de equipo/agencia. Escríbenos si te interesa activarlo.</p>
+          <p className="mt-4 text-[11px] text-slate-400">{tr('Disponible para cuentas de equipo/agencia. Escríbenos si te interesa activarlo.', 'Available for team/agency accounts. Contact us if you want to turn it on.')}</p>
         )}
       </section>
     </div>

@@ -15,6 +15,8 @@ import OrganizationsManager from './OrganizationsManager';
 import type { BusinessProfile } from '../lib/businessProfileService';
 import { useToast, errMsg } from './ui/toast';
 import { listActiveTaxRules, type TaxRule } from '../lib/taxRulesService';
+import { useTr, useLocale } from '../i18n/locale';
+import { intlLocale } from '../i18n/appLocale';
 
 interface ConfigAdminProps {
   userId: string;
@@ -45,6 +47,8 @@ export default function ConfigAdmin({
   onSaveServicios,
   formatCop
 }: ConfigAdminProps) {
+  const tr = useTr();
+  const locale = useLocale();
   const { success: toastOk, error: toastErr } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedStatus, setCopiedStatus] = useState<string | null>(null);
@@ -85,9 +89,9 @@ export default function ConfigAdmin({
     try {
       const official = await fetchOfficialTrm();
       setTrm(official.trm);
-      setTrmNotice(`TRM oficial: $${official.trm.toLocaleString('es-CO')} (${official.source}${official.vigente_desde ? `, vigente desde ${official.vigente_desde.slice(0, 10)}` : ''}). Revisa y pulsa "Actualizar Parámetros" para guardarla.`);
+      setTrmNotice(tr(`TRM oficial: $${official.trm.toLocaleString('es-CO')} (${official.source}${official.vigente_desde ? `, vigente desde ${official.vigente_desde.slice(0, 10)}` : ''}). Revisa y pulsa "Actualizar Parámetros" para guardarla.`, `Official TRM (exchange rate): $${official.trm.toLocaleString('es-CO')} (${official.source}${official.vigente_desde ? `, effective since ${official.vigente_desde.slice(0, 10)}` : ''}). Review it and click "Update parameters" to save it.`));
     } catch (err: any) {
-      setTrmNotice(`No se pudo obtener la TRM oficial: ${errMsg(err)}`);
+      setTrmNotice(`${tr('No se pudo obtener la TRM oficial', 'Could not get the official TRM')}: ${errMsg(err)}`);
     } finally {
       setFetchingTrm(false);
     }
@@ -118,9 +122,9 @@ export default function ConfigAdmin({
         tarifa_iva: config.tarifa_iva ?? 0.19
       };
       await onSaveConfig(updated);
-      toastOk(`Configuración y variables DIAN ${parametrosLegalesVigentes().anio} actualizadas correctamente.`);
+      toastOk(tr(`Configuración y variables DIAN ${parametrosLegalesVigentes().anio} actualizadas correctamente.`, `Settings and DIAN ${parametrosLegalesVigentes().anio} variables updated successfully.`));
     } catch (err: any) {
-      toastErr(`Ocurrió un error al guardar: ${errMsg(err)}`);
+      toastErr(`${tr('Ocurrió un error al guardar', 'An error occurred while saving')}: ${errMsg(err)}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -161,7 +165,7 @@ export default function ConfigAdmin({
     });
 
     const body = [headers.join('\t'), ...rows.map(r => r.join('\t'))].join('\n');
-    triggerCopy(body, 'Ventas (TSV)');
+    triggerCopy(body, tr('Ventas (TSV)', 'Sales (TSV)'));
   };
 
   const exportClientesTsv = () => {
@@ -175,7 +179,7 @@ export default function ConfigAdmin({
       c.activo ? 'ACTIVO' : 'INACTIVO'
     ]);
     const body = [headers.join('\t'), ...rows.map(r => r.join('\t'))].join('\n');
-    triggerCopy(body, 'Clientes (TSV)');
+    triggerCopy(body, tr('Clientes (TSV)', 'Clients (TSV)'));
   };
 
   const exportHorasTsv = () => {
@@ -190,7 +194,7 @@ export default function ConfigAdmin({
       h.descripcion
     ]);
     const body = [headers.join('\t'), ...rows.map(r => r.join('\t'))].join('\n');
-    triggerCopy(body, 'Horas (TSV)');
+    triggerCopy(body, tr('Horas (TSV)', 'Hours (TSV)'));
   };
 
   // Portabilidad (Fase 6): descarga integral de TODOS los datos del usuario en
@@ -209,9 +213,9 @@ export default function ConfigAdmin({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toastOk('Exportación lista. Se descargó tu copia completa en JSON.');
+      toastOk(tr('Exportación lista. Se descargó tu copia completa en JSON.', 'Export ready. Your full JSON copy was downloaded.'));
     } catch (e) {
-      toastErr(errMsg(e) || 'No se pudo exportar. Intenta de nuevo.');
+      toastErr(errMsg(e) || tr('No se pudo exportar. Intenta de nuevo.', 'Could not export. Try again.'));
     } finally {
       setExportingAll(false);
     }
@@ -225,9 +229,9 @@ export default function ConfigAdmin({
       const { scheduledFor } = await requestAccountDeletion(userId);
       setDeletionScheduledFor(scheduledFor);
       setConfirmingDeletion(false);
-      toastOk('Solicitud registrada. Puedes cancelarla durante el período de gracia.');
+      toastOk(tr('Solicitud registrada. Puedes cancelarla durante el período de gracia.', 'Request registered. You can cancel it during the grace period.'));
     } catch (e) {
-      toastErr(errMsg(e) || 'No se pudo registrar la solicitud.');
+      toastErr(errMsg(e) || tr('No se pudo registrar la solicitud.', 'Could not register the request.'));
     } finally {
       setDeletionBusy(false);
     }
@@ -238,9 +242,9 @@ export default function ConfigAdmin({
     try {
       await cancelAccountDeletion(userId);
       setDeletionScheduledFor(null);
-      toastOk('Eliminación cancelada. Tu cuenta sigue activa.');
+      toastOk(tr('Eliminación cancelada. Tu cuenta sigue activa.', 'Deletion cancelled. Your account is still active.'));
     } catch (e) {
-      toastErr(errMsg(e) || 'No se pudo cancelar la solicitud.');
+      toastErr(errMsg(e) || tr('No se pudo cancelar la solicitud.', 'Could not cancel the request.'));
     } finally {
       setDeletionBusy(false);
     }
@@ -251,9 +255,9 @@ export default function ConfigAdmin({
       
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <div><h2 className="text-xl font-display font-medium text-blue-500">Configuración de Ferova One</h2>
-        <p className="text-xs text-slate-500 font-mono mt-1">Identidad, perfil fiscal, personalización y conexiones del negocio.</p></div>
-        <button type="button" onClick={() => window.dispatchEvent(new Event('ferova:start-tour'))} className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Route className="h-4 w-4" />Repetir recorrido</button>
+        <div><h2 className="text-xl font-display font-medium text-blue-500">{tr('Configuración de Ferova One', 'Ferova One settings')}</h2>
+        <p className="text-xs text-slate-500 font-mono mt-1">{tr('Identidad, perfil fiscal, personalización y conexiones del negocio.', 'Identity, tax profile, personalization and business connections.')}</p></div>
+        <button type="button" onClick={() => window.dispatchEvent(new Event('ferova:start-tour'))} className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Route className="h-4 w-4" />{tr('Repetir recorrido', 'Repeat tour')}</button>
       </div>
 
       <BusinessProfileSettings userId={userId} profile={businessProfile} onUpdated={onBusinessProfileUpdated} />
@@ -268,14 +272,14 @@ export default function ConfigAdmin({
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" /> Reglas tributarias vigentes {taxRules[0]?.effective_year}
+              <ShieldCheck className="w-4 h-4 text-emerald-600" /> {tr('Reglas tributarias vigentes', 'Current tax rules')} {taxRules[0]?.effective_year}
             </h3>
-            <p className="text-[11px] text-slate-500 mt-1">Fuente versionada y auditable (reemplaza el supuesto de "siempre los valores de hoy"). Todavía informativa: los cálculos de esta pantalla siguen usando los parámetros editables de abajo.</p>
+            <p className="text-[11px] text-slate-500 mt-1">{tr('Fuente versionada y auditable (reemplaza el supuesto de "siempre los valores de hoy"). Todavía informativa: los cálculos de esta pantalla siguen usando los parámetros editables de abajo.', 'Versioned, auditable source (replaces the assumption of "always today\'s values"). Still informational: calculations on this screen keep using the editable parameters below.')}</p>
           </div>
           <div className="overflow-x-auto text-xs">
             <table className="w-full text-left">
               <thead className="bg-slate-50 text-slate-500 font-mono uppercase text-[10px] border-b border-slate-200">
-                <tr><th className="px-5 py-2.5">Regla</th><th className="px-5 py-2.5">Contribuyente</th><th className="px-5 py-2.5 text-right">Valor</th><th className="px-5 py-2.5">Base</th><th className="px-5 py-2.5">Fuente</th></tr>
+                <tr><th className="px-5 py-2.5">{tr('Regla', 'Rule')}</th><th className="px-5 py-2.5">{tr('Contribuyente', 'Taxpayer')}</th><th className="px-5 py-2.5 text-right">{tr('Valor', 'Value')}</th><th className="px-5 py-2.5">{tr('Base', 'Base')}</th><th className="px-5 py-2.5">{tr('Fuente', 'Source')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {taxRules.map((rule) => (
@@ -299,7 +303,7 @@ export default function ConfigAdmin({
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden pb-4">
           <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4 flex items-center justify-between">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-              <Settings className="w-4 h-4 text-blue-500" /> Parámetros de Tributación Colombiana (DIAN {parametrosLegalesVigentes().anio})
+              <Settings className="w-4 h-4 text-blue-500" /> {tr('Parámetros de Tributación Colombiana', 'Colombian tax parameters')} (DIAN {parametrosLegalesVigentes().anio})
             </h3>
           </div>
 
@@ -308,11 +312,11 @@ export default function ConfigAdmin({
             {/* Constantes del año vigente */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                1. Constantes DIAN oficiales {parametrosLegalesVigentes().anio}
+                {tr('1. Constantes DIAN oficiales', '1. Official DIAN constants')} {parametrosLegalesVigentes().anio}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-sans">
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Unidad Valor Tributario (UVT)</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Unidad Valor Tributario (UVT)', 'Tax value unit (UVT)')}</label>
                   <input 
                     type="number" 
                     value={uvt}
@@ -320,11 +324,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Oficial {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().uvt.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? ' (provisional)' : ''}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().uvt.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Salario Mínimo (SMMLV)</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Salario Mínimo (SMMLV)', 'Minimum monthly wage (SMMLV)')}</label>
                   <input 
                     type="number" 
                     value={smmlv}
@@ -332,11 +336,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Oficial {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().smmlv.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? ' (provisional)' : ''}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().smmlv.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">TRM Dolar Estimada</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('TRM Dolar Estimada', 'Estimated USD TRM (exchange rate)')}</label>
                   <div className="flex gap-1.5">
                     <input
                       type="number"
@@ -349,13 +353,13 @@ export default function ConfigAdmin({
                       type="button"
                       onClick={handleFetchOfficialTrm}
                       disabled={fetchingTrm}
-                      title="Traer TRM oficial de datos.gov.co"
+                      title={tr('Traer TRM oficial de datos.gov.co', 'Fetch the official TRM from datos.gov.co')}
                       className="shrink-0 px-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-600 disabled:opacity-50"
                     >
                       <Landmark className={`w-4 h-4 ${fetchingTrm ? 'animate-pulse' : ''}`} />
                     </button>
                   </div>
-                  <span className="text-[10px] text-slate-400 block mt-1">COP por cada USD</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('COP por cada USD', 'COP per USD')}</span>
                   {trmNotice && (
                     <p className="text-[10px] text-blue-600 bg-blue-50 border border-blue-200 rounded p-1.5 mt-1.5 leading-relaxed">{trmNotice}</p>
                   )}
@@ -366,11 +370,11 @@ export default function ConfigAdmin({
             {/* Topes en UVT */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                2. Topes Anuales de Control (En UVT)
+                {tr('2. Topes Anuales de Control (En UVT)', '2. Annual control thresholds (in UVT)')}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-sans">
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Declarar Renta (Ventas)</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Declarar Renta (Ventas)', 'File income tax return (Sales)')}</label>
                   <input 
                     type="number" 
                     value={topeNoDeclaranteUvt}
@@ -378,11 +382,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Normalmente: 1.400 UVT</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 1.400 UVT', 'Usually: 1,400 UVT')}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Exento Pago de Renta</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Exento Pago de Renta', 'Exempt from income tax payment')}</label>
                   <input 
                     type="number" 
                     value={topeNoPagaRentaUvt}
@@ -390,11 +394,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Normalmente: 1.090 UVT</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 1.090 UVT', 'Usually: 1,090 UVT')}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Tope Responsable IVA</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Tope Responsable IVA', 'VAT (IVA) responsible threshold')}</label>
                   <input 
                     type="number" 
                     value={topeResponsableIvaUvt}
@@ -402,7 +406,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Normalmente: 3.500 UVT</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 3.500 UVT', 'Usually: 3,500 UVT')}</span>
                 </div>
               </div>
             </div>
@@ -410,11 +414,11 @@ export default function ConfigAdmin({
             {/* Tarifas retencion */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                3. Porcentajes de Retención en la Fuente
+                {tr('3. Porcentajes de Retención en la Fuente', '3. Withholding tax (retención en la fuente) rates')}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Cliente Declarante (Servicios)</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Cliente Declarante (Servicios)', 'Filer client (Services)')}</label>
                   <input 
                     type="number" 
                     value={tarifaRetDeclarante}
@@ -423,11 +427,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Porcentaje: 0.04 (4%)</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Porcentaje: 0.04 (4%)', 'Rate: 0.04 (4%)')}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Cliente NO Declarante</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Cliente NO Declarante', 'Non-filer client')}</label>
                   <input 
                     type="number" 
                     value={tarifaRetNoDeclarante}
@@ -436,7 +440,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Porcentaje: 0.06 (6%)</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Porcentaje: 0.06 (6%)', 'Rate: 0.06 (6%)')}</span>
                 </div>
               </div>
             </div>
@@ -444,11 +448,11 @@ export default function ConfigAdmin({
             {/* Metas Ferova */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                4. Parámetros de operación
+                {tr('4. Parámetros de operación', '4. Operating parameters')}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-sans">
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Sueldo Base Deseado</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Sueldo Base Deseado', 'Desired base salary')}</label>
                   <input
                     type="number"
                     value={salarioPropuesto}
@@ -459,7 +463,7 @@ export default function ConfigAdmin({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Cuota Comercial Ventas / Mes</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Cuota Comercial Ventas / Mes', 'Monthly sales quota')}</label>
                   <input
                     type="number"
                     value={metaVentasMensual}
@@ -470,7 +474,7 @@ export default function ConfigAdmin({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Objetivo Capacidad Horas / Mes</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Objetivo Capacidad Horas / Mes', 'Target capacity hours / month')}</label>
                   <input
                     type="number"
                     value={horasObjetivoMes}
@@ -481,7 +485,7 @@ export default function ConfigAdmin({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">Margen Mínimo por Defecto (%)</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Margen Mínimo por Defecto (%)', 'Default minimum margin (%)')}</label>
                   <input
                     type="number"
                     min="1"
@@ -491,7 +495,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">Se usa en Equilibrio por Servicio cuando ese servicio no tiene su propio margen objetivo.</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Se usa en Equilibrio por Servicio cuando ese servicio no tiene su propio margen objetivo.', 'Used in Break-even by service when that service has no target margin of its own.')}</span>
                 </div>
               </div>
             </div>
@@ -502,7 +506,7 @@ export default function ConfigAdmin({
                 disabled={isSubmitting}
                 className="flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded font-display text-xs transition cursor-pointer"
               >
-                <Save className="w-4 h-4" /> {isSubmitting ? 'Guardando...' : 'Actualizar Parámetros'}
+                <Save className="w-4 h-4" /> {isSubmitting ? tr('Guardando...', 'Saving...') : tr('Actualizar Parámetros', 'Update parameters')}
               </button>
             </div>
 
@@ -518,13 +522,13 @@ export default function ConfigAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-5">
             <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-                <Clipboard className="w-4 h-4 text-blue-500" /> Portapapeles contable rápido (TSV)
+                <Clipboard className="w-4 h-4 text-blue-500" /> {tr('Portapapeles contable rápido (TSV)', 'Quick accounting clipboard (TSV)')}
               </h3>
             </div>
 
             <div className="p-5 space-y-4 font-sans text-xs">
               <p className="text-slate-500 leading-relaxed text-[11px]">
-                Herramienta ágil sin descargas: copia las tres planillas principales en formato tabular listo para pegar directo en Microsoft Excel o Numbers para tu contador general:
+                {tr('Herramienta ágil sin descargas: copia las tres planillas principales en formato tabular listo para pegar directo en Microsoft Excel o Numbers para tu contador general:', 'Quick tool with no downloads: copy the three main sheets in tabular format, ready to paste straight into Microsoft Excel or Numbers for your accountant:')}
               </p>
 
               <div className="space-y-2">
@@ -532,27 +536,27 @@ export default function ConfigAdmin({
                   onClick={exportVentasTsv}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-[#0f0e0c] border border-slate-200 text-slate-900 rounded text-xs font-mono transition cursor-pointer"
                 >
-                  Planilla de Ventas ({ventas.length} registros)
+                  {tr('Planilla de Ventas', 'Sales sheet')} ({ventas.length} {tr('registros', 'records')})
                 </button>
 
                 <button 
                   onClick={exportClientesTsv}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-[#0f0e0c] border border-slate-200 text-slate-900 rounded text-xs font-mono transition cursor-pointer"
                 >
-                  Directorio Clientes ({clientes.length} perfiles)
+                  {tr('Directorio Clientes', 'Client directory')} ({clientes.length} {tr('perfiles', 'profiles')})
                 </button>
 
                 <button 
                   onClick={exportHorasTsv}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-[#0f0e0c] border border-slate-200 text-slate-900 rounded text-xs font-mono transition cursor-pointer"
                 >
-                  Bitácora de Horas ({horas.length} registros)
+                  {tr('Bitácora de Horas', 'Hours log')} ({horas.length} {tr('registros', 'records')})
                 </button>
               </div>
 
               {copiedStatus && (
                 <div className="mt-2 text-center p-2 bg-blue-500/10 text-blue-500 border border-blue-500/25 text-[10px] font-mono font-semibold rounded animate-pulse">
-                  📋 Planilla de "{copiedStatus}" copiada. ¡Pégala en Excel!
+                  {tr(`📋 Planilla de "${copiedStatus}" copiada. ¡Pégala en Excel!`, `📋 "${copiedStatus}" sheet copied. Paste it into Excel!`)}
                 </div>
               )}
             </div>
@@ -562,19 +566,19 @@ export default function ConfigAdmin({
           <div className="bg-white border border-slate-200 rounded-lg overflow-hidden pb-5">
             <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-                <Download className="w-4 h-4 text-blue-500" /> Exportar todos mis datos
+                <Download className="w-4 h-4 text-blue-500" /> {tr('Exportar todos mis datos', 'Export all my data')}
               </h3>
             </div>
             <div className="p-5 space-y-4 font-sans text-xs">
               <p className="text-slate-500 leading-relaxed text-[11px]">
-                Descarga una copia completa de tu información en Ferova One (finanzas, CRM, planner, horas, memoria del negocio y más) en formato JSON abierto. Tus datos son tuyos: llévatelos cuando quieras.
+                {tr('Descarga una copia completa de tu información en Ferova One (finanzas, CRM, planner, horas, memoria del negocio y más) en formato JSON abierto. Tus datos son tuyos: llévatelos cuando quieras.', 'Download a full copy of your information in Ferova One (finance, CRM, planner, hours, business memory and more) in open JSON format. Your data is yours: take it with you whenever you want.')}
               </p>
               <button
                 onClick={exportAllData}
                 disabled={exportingAll}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded text-xs font-mono font-semibold transition cursor-pointer"
               >
-                {exportingAll ? 'Preparando tu copia…' : 'Descargar copia completa (JSON)'}
+                {exportingAll ? tr('Preparando tu copia…', 'Preparing your copy…') : tr('Descargar copia completa (JSON)', 'Download full copy (JSON)')}
               </button>
             </div>
           </div>
@@ -583,29 +587,29 @@ export default function ConfigAdmin({
           <div className="bg-white border border-rose-200 rounded-lg overflow-hidden pb-5">
             <div className="bg-rose-50/50 border-b border-rose-200 px-5 py-3.5">
               <h3 className="text-xs font-mono tracking-widest text-rose-600 uppercase font-semibold flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-500" /> Eliminar mi cuenta
+                <AlertTriangle className="w-4 h-4 text-rose-500" /> {tr('Eliminar mi cuenta', 'Delete my account')}
               </h3>
             </div>
             <div className="p-5 space-y-4 font-sans text-xs">
               {deletionScheduledFor ? (
                 <>
                   <p className="text-slate-700 leading-relaxed text-[11px]">
-                    Tu cuenta está programada para eliminarse el{' '}
-                    <strong>{new Date(deletionScheduledFor).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.
-                    Antes de esa fecha puedes cancelar y todo sigue igual. Al eliminarse se borran tus datos y los derivados (incluida la memoria del negocio).
+                    {tr('Tu cuenta está programada para eliminarse el', 'Your account is scheduled to be deleted on')}{' '}
+                    <strong>{new Date(deletionScheduledFor).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.
+                    {tr('Antes de esa fecha puedes cancelar y todo sigue igual. Al eliminarse se borran tus datos y los derivados (incluida la memoria del negocio).', 'Before that date you can cancel and everything stays the same. When it is deleted, your data and derived data (including business memory) are erased.')}
                   </p>
                   <button
                     onClick={handleCancelDeletion}
                     disabled={deletionBusy}
                     className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-black disabled:opacity-60 text-white rounded text-xs font-mono font-semibold transition cursor-pointer"
                   >
-                    {deletionBusy ? 'Cancelando…' : 'Cancelar eliminación · mantener mi cuenta'}
+                    {deletionBusy ? tr('Cancelando…', 'Cancelling…') : tr('Cancelar eliminación · mantener mi cuenta', 'Cancel deletion · keep my account')}
                   </button>
                 </>
               ) : (
                 <>
                   <p className="text-slate-500 leading-relaxed text-[11px]">
-                    Solicita eliminar tu cuenta y tus datos. Tienes un período de gracia de {ACCOUNT_DELETION_GRACE_DAYS} días para arrepentirte; después, la eliminación es definitiva. Si tienes una suscripción activa, recuerda cancelarla en Paddle. Considera <strong>exportar tus datos</strong> antes.
+                    {tr(<>Solicita eliminar tu cuenta y tus datos. Tienes un período de gracia de {ACCOUNT_DELETION_GRACE_DAYS} días para arrepentirte; después, la eliminación es definitiva. Si tienes una suscripción activa, recuerda cancelarla en Paddle. Considera <strong>exportar tus datos</strong> antes.</>, <>Request deletion of your account and your data. You have a grace period of {ACCOUNT_DELETION_GRACE_DAYS} days to change your mind; after that, deletion is permanent. If you have an active subscription, remember to cancel it in Paddle. Consider <strong>exporting your data</strong> first.</>)}
                   </p>
                   {confirmingDeletion ? (
                     <div className="flex flex-col gap-2 sm:flex-row">
@@ -614,14 +618,14 @@ export default function ConfigAdmin({
                         disabled={deletionBusy}
                         className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white rounded text-xs font-mono font-semibold transition cursor-pointer"
                       >
-                        {deletionBusy ? 'Registrando…' : 'Sí, programar la eliminación'}
+                        {deletionBusy ? tr('Registrando…', 'Registering…') : tr('Sí, programar la eliminación', 'Yes, schedule the deletion')}
                       </button>
                       <button
                         onClick={() => setConfirmingDeletion(false)}
                         disabled={deletionBusy}
                         className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-700 rounded text-xs font-mono font-semibold transition cursor-pointer"
                       >
-                        Mejor no
+                        {tr('Mejor no', 'Never mind')}
                       </button>
                     </div>
                   ) : (
@@ -629,7 +633,7 @@ export default function ConfigAdmin({
                       onClick={() => setConfirmingDeletion(true)}
                       className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-rose-300 text-rose-600 hover:bg-rose-50 rounded text-xs font-mono font-semibold transition cursor-pointer"
                     >
-                      Solicitar eliminación de mi cuenta
+                      {tr('Solicitar eliminación de mi cuenta', 'Request deletion of my account')}
                     </button>
                   )}
                 </>
