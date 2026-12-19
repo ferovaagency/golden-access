@@ -8,10 +8,13 @@ import {
   Check,
   ChevronDown,
   Clock3,
+  FileSpreadsheet,
   FolderKanban,
   Menu,
+  Search,
   ShieldCheck,
   Sparkles,
+  UserRound,
   Wallet,
   X,
 } from "lucide-react";
@@ -121,6 +124,7 @@ function LandingHeader() {
           <a href="#producto">{tr("Producto", "Product")}</a>
           <a href="#como-funciona">{tr("Cómo funciona", "How it works")}</a>
           <a href="#precios">{tr("Precios", "Pricing")}</a>
+          <Link to="/contratar">{tr("Contratar", "Hire")}</Link>
           <Link to="/blog">{tr("Recursos", "Resources")}</Link>
         </nav>
         <div className="fo-header-actions">
@@ -156,6 +160,9 @@ function LandingHeader() {
           <a href="#precios" onClick={closeMenu}>
             {tr("Planes y precios", "Plans and pricing")}
           </a>
+          <Link to="/contratar" onClick={closeMenu}>
+            {tr("Contratar profesionales", "Hire professionals")}
+          </Link>
           <Link to="/blog" onClick={closeMenu}>
             {tr("Recursos", "Resources")}
           </Link>
@@ -487,6 +494,71 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        <section id="nuevo" className="fo-section fo-container" aria-labelledby="nuevo-title">
+          <div className="fo-section-heading">
+            <div>
+              <p className="fo-eyebrow">{tr("NUEVO EN FEROVA ONE", "NEW IN FEROVA ONE")}</p>
+              <h2 id="nuevo-title">
+                {tr("Consigue clientes", "Land clients")}
+                <br />
+                {tr("y trae lo que ya tienes.", "and bring what you already have.")}
+              </h2>
+            </div>
+            <p>
+              {tr("Tu perfil profesional te pone frente a quien contrata, y tus datos de Excel o Google Sheets entran sin volver a escribirlos.", "Your professional profile puts you in front of people hiring, and your Excel or Google Sheets data comes in without retyping it.")}
+            </p>
+          </div>
+          <div className="fo-benefits">
+            <article className="fo-benefit">
+              <div className="fo-feature-icon">
+                <UserRound size={23} />
+              </div>
+              <h3>
+                {tr("Perfil", "Professional")}
+                <br />
+                {tr("profesional.", "profile.")}
+              </h3>
+              <p>
+                {tr("Sube tu CV o pega el enlace de tu sitio web y la IA arma tu perfil con habilidades, servicios y portafolio. Publícalo y aparece en Google y en el buscador de clientes.", "Upload your CV or paste your website link and the AI builds your profile with skills, services and portfolio. Publish it and show up on Google and in the client search.")}
+              </p>
+              <Link to="/profesionales">
+                {tr("Crear mi perfil ", "Create my profile ")}<ArrowUpRight size={16} />
+              </Link>
+            </article>
+            <article className="fo-benefit">
+              <div className="fo-feature-icon">
+                <Search size={23} />
+              </div>
+              <h3>
+                {tr("Buscar", "Find")}
+                <br />
+                {tr("profesionales.", "professionals.")}
+              </h3>
+              <p>
+                {tr("¿Necesitas contratar? Describe el trabajo con tus palabras y te mostramos los freelancers que encajan, ordenados por relevancia. Gratis y sin comisiones.", "Need to hire? Describe the job in your own words and we show you the freelancers who fit, ranked by relevance. Free and commission-free.")}
+              </p>
+              <Link to="/contratar">
+                {tr("Buscar profesionales ", "Search professionals ")}<ArrowUpRight size={16} />
+              </Link>
+            </article>
+            <article className="fo-benefit">
+              <div className="fo-feature-icon">
+                <FileSpreadsheet size={23} />
+              </div>
+              <h3>
+                {tr("Migra tus datos", "Move your data")}
+                <br />
+                {tr("y tu memoria.", "and your memory.")}
+              </h3>
+              <p>
+                {tr("Importa tus clientes y servicios desde Excel o Google Sheets. La Memoria del negocio guarda tus decisiones y procesos para que el asistente responda con tu contexto.", "Import your clients and services from Excel or Google Sheets. Business Memory keeps your decisions and processes so the assistant answers with your context.")}
+              </p>
+              <Link to="/funciones/asistente-ia">
+                {tr("Conocer el asistente ", "Meet the assistant ")}<ArrowUpRight size={16} />
+              </Link>
+            </article>
+          </div>
+        </section>
         <section id="demo" className="fo-section fo-container fo-demo" aria-labelledby="demo-title">
           <div className="fo-section-heading">
             <div>
@@ -619,6 +691,8 @@ export default function Landing() {
             <Link to="/funciones/planner">Planner</Link>
             <Link to="/funciones/crm">CRM</Link>
             <Link to="/precios">{tr("Planes y precios", "Plans and pricing")}</Link>
+            <Link to="/profesionales">{tr("Perfil profesional", "Professional profile")}</Link>
+            <Link to="/contratar">{tr("Contratar profesionales", "Hire professionals")}</Link>
           </nav>
           <nav aria-label={tr("Recursos", "Resources")}>
             <b>{tr("Recursos", "Resources")}</b>

@@ -144,3 +144,20 @@ export async function perfilPublico(slug: string): Promise<PerfilPublico | null>
   const r = data?.[0] as PerfilPublico | undefined;
   return r ? { ...r, plan: normalizarPerfilPlan(r.plan), testimonios: r.testimonios ?? [], servicios: r.servicios ?? [], portafolio: r.portafolio ?? [] } : null;
 }
+
+/** Tarjeta pública de un profesional (páginas /contratar y /profesionales, sin sesión). */
+export interface TalentoPublico { slug: string; nombre: string; titular: string; ciudad: string | null; habilidades: string[]; experiencia?: string | null; destacado: boolean; coincidencias?: string[] }
+/** Búsqueda sin cuenta: solo perfiles Medio/Pro que aceptaron aparecer en buscadores. Máx. 12. */
+export async function buscarTalentoPublico(texto: string): Promise<TalentoPublico[]> {
+  const t = texto.trim().slice(0, 2000);
+  if (t.length < 3) return [];
+  const { data, error } = await (supabase as any).rpc('trabajo_buscar_publico', { p_texto: t });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TalentoPublico[];
+}
+/** Vitrina de perfiles publicados (Pro primero, luego los más recientes). */
+export async function directorioTalento(limite = 24): Promise<TalentoPublico[]> {
+  const { data, error } = await (supabase as any).rpc('trabajo_directorio_publico', { p_limite: limite });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TalentoPublico[];
+}

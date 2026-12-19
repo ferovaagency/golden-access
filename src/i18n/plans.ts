@@ -14,6 +14,7 @@ const FREE_EN = {
     "1 project with time tracking and timer",
     "Planner: 15 tasks a week",
     "AI assistant: 10 questions a month",
+    "Professional profile with a shareable link",
   ],
 };
 
@@ -30,6 +31,7 @@ const PAID_EN: Record<PaidTier, { etiqueta: string; para: string; promesa: strin
       "Profitability by client and by service",
       "Unlimited projects · Google Calendar and Sheets backup",
       "AI assistant: 150 questions a month · Business memory",
+      "Professional profile on Google and in the client search",
       "2 users",
     ],
   },
@@ -45,6 +47,7 @@ const PAID_EN: Record<PaidTier, { etiqueta: string; para: string; promesa: strin
       "CEO reports, business health and MRR goals",
       "Multiple companies / holding",
       "AI assistant: 1,000 questions a month",
+      "Pro profile: a page per service, testimonials and a link to your site",
       "5 users with permissions",
     ],
   },

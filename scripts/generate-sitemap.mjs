@@ -24,6 +24,8 @@ const STATIC_ROUTES = [
   "/funciones/planner",
   "/funciones/asistente-ia",
   "/precios",
+  "/contratar",
+  "/profesionales",
   "/blog",
   "/privacidad",
   "/terminos",

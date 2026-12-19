@@ -27,6 +27,12 @@ export function MarketingHeader() {
           <Link to="/funciones" className="hover:text-[#1f1b16]">
             {tr("Producto", "Product")}
           </Link>
+          <Link to="/contratar" className="hover:text-[#1f1b16]">
+            {tr("Contratar", "Hire")}
+          </Link>
+          <Link to="/profesionales" className="hover:text-[#1f1b16]">
+            {tr("Para freelancers", "For freelancers")}
+          </Link>
           <Link to="/precios" className="hover:text-[#1f1b16]">
             {tr("Precios", "Pricing")}
           </Link>
