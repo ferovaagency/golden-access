@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Config, Venta, Cliente, Hora, Servicio } from '../types';
-import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
+import { configLegalDelPais, parametrosDelPais } from '../lib/parametrosPaises';
 import { convertToCop } from '../lib/calculations';
 import { fetchOfficialTrm } from '../lib/financeService';
 import { Settings, Save, Clipboard, Landmark, Route, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
@@ -63,9 +63,17 @@ export default function ConfigAdmin({
   // Reglas tributarias versionadas (tax_rules, Manual maestro sección 17) --
   // panel de solo lectura por ahora; ningún cálculo las consume todavía (ver
   // docs/METRICS_CATALOG.md, Fase 3).
+  // País del perfil fiscal: decide qué parámetros legales se muestran y cargan.
+  // Fuera de Colombia nunca se usan valores colombianos (src/lib/parametrosPaises.ts).
+  const [paisCodigo, setPaisCodigo] = useState<string>('CO');
+  const pp = parametrosDelPais(paisCodigo);
+  const esCO = pp.pais.codigo === 'CO';
+  const valorLegal = (n: number) =>
+    n ? `${n.toLocaleString(intlLocale(locale))} ${pp.pais.moneda}`.trim() : tr('sin dato (0)', 'no data (0)');
+
   useEffect(() => {
-    listActiveTaxRules('CO', new Date().getFullYear()).then(setTaxRules).catch(() => setTaxRules([]));
-  }, []);
+    listActiveTaxRules(pp.pais.codigo === 'OTRO' ? '--' : pp.pais.codigo, pp.anio).then(setTaxRules).catch(() => setTaxRules([]));
+  }, [pp.pais.codigo, pp.anio]);
 
   // Form State
   const [trm, setTrm] = useState(config.trm);
@@ -76,12 +84,12 @@ export default function ConfigAdmin({
   const [horasObjetivoMes, setHorasObjetivoMes] = useState(config.horas_objetivo_mes);
   const [margenMinimoPct, setMargenMinimoPct] = useState(Math.round((config.margen_minimo ?? 0.30) * 100));
 
-  const [topeNoDeclaranteUvt, setTopeNoDeclaranteUvt] = useState(config.tope_no_declarante_uvt || 1400);
-  const [topeNoPagaRentaUvt, setTopeNoPagaRentaUvt] = useState(config.tope_no_paga_renta_uvt || 1090);
-  const [topeResponsableIvaUvt, setTopeResponsableIvaUvt] = useState(config.tope_responsable_iva_uvt || 3500);
+  const [topeNoDeclaranteUvt, setTopeNoDeclaranteUvt] = useState(config.tope_no_declarante_uvt ?? 0);
+  const [topeNoPagaRentaUvt, setTopeNoPagaRentaUvt] = useState(config.tope_no_paga_renta_uvt ?? 0);
+  const [topeResponsableIvaUvt, setTopeResponsableIvaUvt] = useState(config.tope_responsable_iva_uvt ?? 0);
 
-  const [tarifaRetDeclarante, setTarifaRetDeclarante] = useState(config.tarifa_ret_declarante || 0.04);
-  const [tarifaRetNoDeclarante, setTarifaRetNoDeclarante] = useState(config.tarifa_ret_no_declarante || 0.06);
+  const [tarifaRetDeclarante, setTarifaRetDeclarante] = useState(config.tarifa_ret_declarante ?? 0);
+  const [tarifaRetNoDeclarante, setTarifaRetNoDeclarante] = useState(config.tarifa_ret_no_declarante ?? 0);
 
   const handleFetchOfficialTrm = async () => {
     setFetchingTrm(true);
@@ -94,6 +102,31 @@ export default function ConfigAdmin({
       setTrmNotice(`${tr('No se pudo obtener la TRM oficial', 'Could not get the official TRM')}: ${errMsg(err)}`);
     } finally {
       setFetchingTrm(false);
+    }
+  };
+
+  // Al cambiar de país: carga los valores legales de ese país (0 donde no hay dato)
+  // y conserva las metas del negocio (sueldo, ventas, horas, margen).
+  const aplicarPais = async (codigo: string) => {
+    const legales = configLegalDelPais(codigo);
+    const updated = { ...config, ...legales } as Config;
+    if (parametrosDelPais(codigo).pais.codigo === 'CO' && !updated.trm) updated.trm = 4000;
+    try {
+      await onSaveConfig(updated);
+      setUvt(updated.uvt);
+      setSmmlv(updated.smmlv);
+      setTrm(updated.trm);
+      setTopeNoDeclaranteUvt(updated.tope_no_declarante_uvt);
+      setTopeNoPagaRentaUvt(updated.tope_no_paga_renta_uvt);
+      setTopeResponsableIvaUvt(updated.tope_responsable_iva_uvt);
+      setTarifaRetDeclarante(updated.tarifa_ret_declarante);
+      setTarifaRetNoDeclarante(updated.tarifa_ret_no_declarante);
+      const p = parametrosDelPais(codigo);
+      toastOk(p.verificar
+        ? tr(`Cargamos los parámetros de ${p.pais.nombre[0]}. Verifícalos: los que no tenemos quedaron en 0.`, `We loaded the parameters for ${p.pais.nombre[1]}. Please verify them: the ones we don't have are set to 0.`)
+        : tr(`Cargamos los parámetros oficiales de ${p.pais.nombre[0]} ${p.anio}.`, `We loaded the official ${p.pais.nombre[1]} ${p.anio} parameters.`));
+    } catch (err: any) {
+      toastErr(`${tr('No se pudieron cargar los parámetros del país', 'Could not load the country parameters')}: ${errMsg(err)}`);
     }
   };
 
@@ -110,19 +143,19 @@ export default function ConfigAdmin({
         tope_responsable_iva_uvt: Number(topeResponsableIvaUvt),
         tarifa_ret_declarante: Number(tarifaRetDeclarante),
         tarifa_ret_no_declarante: Number(tarifaRetNoDeclarante),
-        retencion_servicio_min_uvt: config.retencion_servicio_min_uvt || 4,
+        retencion_servicio_min_uvt: config.retencion_servicio_min_uvt ?? 0,
         salario_propuesto: Number(salarioPropuesto),
         meta_ventas_mensual: Number(metaVentasMensual),
         horas_objetivo_mes: Number(horasObjetivoMes),
         margen_minimo: Math.min(Math.max(Number(margenMinimoPct) / 100, 0), 0.99),
         umbral_perdida_horas: config.umbral_perdida_horas ?? 0.75,
-        tarifa_salud: config.tarifa_salud ?? 0.125,
-        tarifa_pension: config.tarifa_pension ?? 0.16,
-        ibc_porcentaje: config.ibc_porcentaje ?? 0.40,
-        tarifa_iva: config.tarifa_iva ?? 0.19
+        tarifa_salud: config.tarifa_salud ?? 0,
+        tarifa_pension: config.tarifa_pension ?? 0,
+        ibc_porcentaje: config.ibc_porcentaje ?? 0,
+        tarifa_iva: config.tarifa_iva ?? 0
       };
       await onSaveConfig(updated);
-      toastOk(tr(`Configuración y variables DIAN ${parametrosLegalesVigentes().anio} actualizadas correctamente.`, `Settings and DIAN ${parametrosLegalesVigentes().anio} variables updated successfully.`));
+      toastOk(tr(`Parámetros de ${pp.anio} actualizados correctamente.`, `${pp.anio} parameters updated successfully.`));
     } catch (err: any) {
       toastErr(`${tr('Ocurrió un error al guardar', 'An error occurred while saving')}: ${errMsg(err)}`);
     } finally {
@@ -266,7 +299,7 @@ export default function ConfigAdmin({
 
       <CollaboratorsManager />
 
-      <FiscalProfileSection />
+      <FiscalProfileSection onCountryLoaded={setPaisCodigo} onCountryChange={async (codigo) => { setPaisCodigo(codigo); await aplicarPais(codigo); }} />
 
       {taxRules && taxRules.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
@@ -303,20 +336,37 @@ export default function ConfigAdmin({
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden pb-4">
           <div className="bg-white/[0.02] border-b border-slate-200 px-5 py-4 flex items-center justify-between">
             <h3 className="text-xs font-mono tracking-widest text-slate-500 uppercase font-semibold flex items-center gap-2">
-              <Settings className="w-4 h-4 text-blue-500" /> {tr('Parámetros de Tributación Colombiana', 'Colombian tax parameters')} (DIAN {parametrosLegalesVigentes().anio})
+              <Settings className="w-4 h-4 text-blue-500" /> {tr('Parámetros tributarios', 'Tax parameters')} · {tr(...pp.pais.nombre)} · {tr(...pp.pais.jurisdiccion)} ({pp.anio})
             </h3>
           </div>
 
           <form onSubmit={handleFormSubmit} className="p-5 space-y-6 text-xs font-sans">
+            {pp.verificar && (
+              <div role="note" className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-900">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div>
+                  <p className="font-semibold">{tr('Verifica estos datos antes de usarlos.', 'Verify these figures before using them.')}</p>
+                  <p>
+                    {esCO
+                      ? tr('Algunos valores del año son provisionales hasta que salga la norma oficial.', 'Some values for this year are provisional until the official rule is published.')
+                      : tr(
+                          `Son los valores de ${pp.pais.nombre[0]} (${pp.pais.jurisdiccion[0]}) que tenemos cargados; confírmalos con la autoridad tributaria. Los que no tenemos aparecen en 0: complétalos tú.`,
+                          `These are the values we have for ${pp.pais.nombre[1]} (${pp.pais.jurisdiccion[1]}); confirm them with the tax authority. The ones we don't have show as 0: fill them in yourself.`,
+                        )}
+                  </p>
+                  <p className="mt-1 text-amber-800/80">{tr('Fuente', 'Source')}: {pp.fuente}</p>
+                </div>
+              </div>
+            )}
             
             {/* Constantes del año vigente */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                {tr('1. Constantes DIAN oficiales', '1. Official DIAN constants')} {parametrosLegalesVigentes().anio}
+                {esCO ? tr('1. Constantes DIAN oficiales', '1. Official DIAN constants') : tr('1. Valores legales del país', '1. Country legal values')} {pp.anio}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-sans">
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Unidad Valor Tributario (UVT)', 'Tax value unit (UVT)')}</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr(...pp.pais.etiquetas.unidad)}</label>
                   <input 
                     type="number" 
                     value={uvt}
@@ -324,11 +374,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().uvt.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {pp.anio}: {valorLegal(pp.valores.uvt)}{pp.provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('Salario Mínimo (SMMLV)', 'Minimum monthly wage (SMMLV)')}</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr(...pp.pais.etiquetas.salarioMinimo)}</label>
                   <input 
                     type="number" 
                     value={smmlv}
@@ -336,11 +386,11 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {parametrosLegalesVigentes().anio}: ${parametrosLegalesVigentes().smmlv.toLocaleString('es-CO')} COP{parametrosLegalesVigentes().provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Oficial', 'Official')} {pp.anio}: {valorLegal(pp.valores.smmlv)}{pp.provisional ? tr(' (provisional)', ' (provisional)') : ''}</span>
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{tr('TRM Dolar Estimada', 'Estimated USD TRM (exchange rate)')}</label>
+                  <label className="block text-slate-500 text-[10px] uppercase font-mono mb-1">{esCO ? tr('TRM Dolar Estimada', 'Estimated USD TRM (exchange rate)') : tr('Tasa de cambio a USD', 'Exchange rate to USD')}</label>
                   <div className="flex gap-1.5">
                     <input
                       type="number"
@@ -349,7 +399,7 @@ export default function ConfigAdmin({
                       required
                       className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                     />
-                    <button
+                    {esCO && <button
                       type="button"
                       onClick={handleFetchOfficialTrm}
                       disabled={fetchingTrm}
@@ -357,9 +407,9 @@ export default function ConfigAdmin({
                       className="shrink-0 px-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-600 disabled:opacity-50"
                     >
                       <Landmark className={`w-4 h-4 ${fetchingTrm ? 'animate-pulse' : ''}`} />
-                    </button>
+                    </button>}
                   </div>
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('COP por cada USD', 'COP per USD')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('COP por cada USD', 'COP per USD') : tr(`${pp.pais.moneda || 'Moneda local'} por cada USD. Sin dato: escríbela tú.`, `${pp.pais.moneda || 'Local currency'} per USD. No data: enter it yourself.`)}</span>
                   {trmNotice && (
                     <p className="text-[10px] text-blue-600 bg-blue-50 border border-blue-200 rounded p-1.5 mt-1.5 leading-relaxed">{trmNotice}</p>
                   )}
@@ -382,7 +432,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 1.400 UVT', 'Usually: 1,400 UVT')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('Normalmente: 1.400 UVT', 'Usually: 1,400 UVT') : tr('Equivalente del país: verifícalo (0 si no aplica)', 'Country equivalent: verify it (0 if it does not apply)')}</span>
                 </div>
 
                 <div>
@@ -394,7 +444,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 1.090 UVT', 'Usually: 1,090 UVT')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('Normalmente: 1.090 UVT', 'Usually: 1,090 UVT') : tr('Equivalente del país: verifícalo (0 si no aplica)', 'Country equivalent: verify it (0 if it does not apply)')}</span>
                 </div>
 
                 <div>
@@ -406,7 +456,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Normalmente: 3.500 UVT', 'Usually: 3,500 UVT')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('Normalmente: 3.500 UVT', 'Usually: 3,500 UVT') : tr('Equivalente del país: verifícalo (0 si no aplica)', 'Country equivalent: verify it (0 if it does not apply)')}</span>
                 </div>
               </div>
             </div>
@@ -414,7 +464,7 @@ export default function ConfigAdmin({
             {/* Tarifas retencion */}
             <div className="space-y-4">
               <h4 className="font-semibold text-blue-500 border-b border-slate-200 pb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                {tr('3. Porcentajes de Retención en la Fuente', '3. Withholding tax (retención en la fuente) rates')}
+                {esCO ? tr('3. Porcentajes de Retención en la Fuente', '3. Withholding tax (retención en la fuente) rates') : `3. ${tr(...pp.pais.etiquetas.retencion)}`}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
                 <div>
@@ -427,7 +477,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Porcentaje: 0.04 (4%)', 'Rate: 0.04 (4%)')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('Porcentaje: 0.04 (4%)', 'Rate: 0.04 (4%)') : tr('Equivalente del país: verifícalo (0 si no aplica)', 'Country equivalent: verify it (0 if it does not apply)')}</span>
                 </div>
 
                 <div>
@@ -440,7 +490,7 @@ export default function ConfigAdmin({
                     required
                     className="w-full bg-slate-50 text-slate-900 border border-slate-200 p-2.5 rounded font-mono focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-400 block mt-1">{tr('Porcentaje: 0.06 (6%)', 'Rate: 0.06 (6%)')}</span>
+                  <span className="text-[10px] text-slate-400 block mt-1">{esCO ? tr('Porcentaje: 0.06 (6%)', 'Rate: 0.06 (6%)') : tr('Equivalente del país: verifícalo (0 si no aplica)', 'Country equivalent: verify it (0 if it does not apply)')}</span>
                 </div>
               </div>
             </div>
