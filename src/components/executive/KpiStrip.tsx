@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
 import { AnimatedCard } from '../motion/AnimatedCard';
 import { MetricTooltip } from '../ui/MetricTooltip';
+import { useTr } from '../../i18n/locale';
 
 export interface KpiItem {
   key: string;
@@ -60,9 +61,10 @@ function KpiCard({ item, periodKey, reduce }: { item: KpiItem; periodKey: string
 
 /** KPI strip del Executive Control Center. Cuenta desde 0 solo en la primera carga de cada periodo (manual, sec. 4). */
 export function KpiStrip({ items, periodKey }: KpiStripProps) {
+  const tr = useTr();
   const reduce = Boolean(useReducedMotion());
   return (
-    <section aria-label="Indicadores clave" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <section aria-label={tr('Indicadores clave', 'Key indicators')} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {items.map((item) => (
         <KpiCard key={item.key} item={item} periodKey={periodKey} reduce={reduce} />
       ))}

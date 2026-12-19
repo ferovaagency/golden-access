@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale, useTr } from '../i18n/locale';
 import { Search, ArrowRight, Command as CommandIcon, Zap, LayoutGrid, FileText, CalendarCheck, Users, Wallet, Target, MessageCircle, Star, Sparkles } from 'lucide-react';
 
 export type CommandItem = {
@@ -23,43 +24,54 @@ type Props = {
   searchEntries?: Array<{ id: string; label: string; hint: string; tab: string; keywords?: string }>;
 };
 
+const GROUP_LABEL: Record<CommandItem['group'], [string, string]> = {
+  Navegar: ['Navegar', 'Navigate'],
+  Acciones: ['Acciones', 'Actions'],
+  CRM: ['CRM', 'CRM'],
+  Finanzas: ['Finanzas', 'Finance'],
+  Datos: ['Datos', 'Data'],
+};
+
 export default function CommandPalette({ open, onClose, onNavigate, isTeam, hasFinance, onOpenAI, onOpenNotifications, searchEntries = [] }: Props) {
+  const tr = useTr();
+  const locale = useLocale();
   const [q, setQ] = useState('');
   const [idx, setIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const items: CommandItem[] = useMemo(() => {
+    const t = (es: string, en: string) => (locale === 'en' ? en : es);
     const go = (id: string) => () => { onNavigate(id); onClose(); };
     const base: CommandItem[] = [
-      { id: 'nav:home', label: 'Ir a Inicio', group: 'Navegar', icon: LayoutGrid, run: go('dashboard') },
-      { id: 'nav:planner', label: 'Planificador', group: 'Navegar', icon: CalendarCheck, run: go('planner') },
-      { id: 'nav:reports', label: 'Reportes CEO', group: 'Navegar', icon: FileText, run: go('reports') },
-      { id: 'nav:proyectos', label: 'Proyectos', group: 'Navegar', icon: LayoutGrid, run: go('proyectos') },
+      { id: 'nav:home', label: t('Ir a Inicio', 'Go to Home'), group: 'Navegar', icon: LayoutGrid, run: go('dashboard') },
+      { id: 'nav:planner', label: t('Planificador', 'Planner'), group: 'Navegar', icon: CalendarCheck, run: go('planner') },
+      { id: 'nav:reports', label: t('Reportes CEO', 'CEO reports'), group: 'Navegar', icon: FileText, run: go('reports') },
+      { id: 'nav:proyectos', label: t('Proyectos', 'Projects'), group: 'Navegar', icon: LayoutGrid, run: go('proyectos') },
     ];
     if (hasFinance) {
       base.push(
-        { id: 'nav:dashboard', label: 'Finanzas · Dashboard', group: 'Finanzas', icon: Wallet, run: go('dashboard') },
-        { id: 'nav:ventas', label: 'Ingresos', group: 'Finanzas', icon: Wallet, run: go('ventas') },
-        { id: 'nav:pagos', label: 'Pagos', group: 'Finanzas', icon: Wallet, run: go('pagosEgresos') },
-        { id: 'nav:gastos', label: 'Costos fijos', group: 'Finanzas', icon: Wallet, run: go('gastos') },
-        { id: 'nav:caja', label: 'Caja y bancos', group: 'Finanzas', icon: Wallet, run: go('finCaja') },
-        { id: 'nav:cobrar', label: 'Cobrar y pagar', group: 'Finanzas', icon: Wallet, run: go('finCobrar') },
-        { id: 'nav:estado', label: 'Estado y presupuesto', group: 'Finanzas', icon: Wallet, run: go('finEstado') },
-        { id: 'nav:horas', label: 'Horas', group: 'Finanzas', icon: Wallet, run: go('horas') },
-        { id: 'nav:clientes', label: 'Clientes', group: 'Finanzas', icon: Users, run: go('clientes') },
-        { id: 'nav:servicios', label: 'Servicios', group: 'Finanzas', icon: Wallet, run: go('servicios') },
-        { id: 'nav:iva', label: 'IVA', group: 'Finanzas', icon: Wallet, run: go('iva') },
-        { id: 'nav:alertas', label: 'Alertas DIAN', group: 'Finanzas', icon: Wallet, run: go('alertas') },
-        { id: 'nav:equilibrioGlobal', label: 'Punto de equilibrio', group: 'Finanzas', icon: Target, run: go('equilibrioGlobal') },
-        { id: 'nav:equilibrioServicio', label: 'Rentabilidad por servicio', group: 'Finanzas', icon: Target, run: go('equilibrioServicio') },
-        { id: 'nav:ajustes', label: 'Negocio y equipo', group: 'Navegar', icon: LayoutGrid, run: go('ajustes') },
+        { id: 'nav:dashboard', label: t('Finanzas · Dashboard', 'Finance · Dashboard'), group: 'Finanzas', icon: Wallet, run: go('dashboard') },
+        { id: 'nav:ventas', label: t('Ingresos', 'Income'), group: 'Finanzas', icon: Wallet, run: go('ventas') },
+        { id: 'nav:pagos', label: t('Pagos', 'Payments'), group: 'Finanzas', icon: Wallet, run: go('pagosEgresos') },
+        { id: 'nav:gastos', label: t('Costos fijos', 'Fixed costs'), group: 'Finanzas', icon: Wallet, run: go('gastos') },
+        { id: 'nav:caja', label: t('Caja y bancos', 'Cash and banks'), group: 'Finanzas', icon: Wallet, run: go('finCaja') },
+        { id: 'nav:cobrar', label: t('Cobrar y pagar', 'Receivables and payables'), group: 'Finanzas', icon: Wallet, run: go('finCobrar') },
+        { id: 'nav:estado', label: t('Estado y presupuesto', 'Statement and budget'), group: 'Finanzas', icon: Wallet, run: go('finEstado') },
+        { id: 'nav:horas', label: t('Horas', 'Hours'), group: 'Finanzas', icon: Wallet, run: go('horas') },
+        { id: 'nav:clientes', label: t('Clientes', 'Clients'), group: 'Finanzas', icon: Users, run: go('clientes') },
+        { id: 'nav:servicios', label: t('Servicios', 'Services'), group: 'Finanzas', icon: Wallet, run: go('servicios') },
+        { id: 'nav:iva', label: t('IVA', 'VAT (IVA)'), group: 'Finanzas', icon: Wallet, run: go('iva') },
+        { id: 'nav:alertas', label: t('Alertas DIAN', 'DIAN alerts'), group: 'Finanzas', icon: Wallet, run: go('alertas') },
+        { id: 'nav:equilibrioGlobal', label: t('Punto de equilibrio', 'Break-even point'), group: 'Finanzas', icon: Target, run: go('equilibrioGlobal') },
+        { id: 'nav:equilibrioServicio', label: t('Rentabilidad por servicio', 'Profitability by service'), group: 'Finanzas', icon: Target, run: go('equilibrioServicio') },
+        { id: 'nav:ajustes', label: t('Negocio y equipo', 'Business and team'), group: 'Navegar', icon: LayoutGrid, run: go('ajustes') },
       );
     }
     if (isTeam) {
       base.push(
-        { id: 'nav:crm', label: 'CRM y Ventas', group: 'CRM', icon: Target, run: go('ventas-crm') },
-        { id: 'nav:citas', label: 'CRM · Citas', group: 'CRM', icon: CalendarCheck, run: go('crm-citas') },
-        { id: 'nav:bot', label: 'CRM · Bot WhatsApp', group: 'CRM', icon: MessageCircle, run: go('crm-bot') },
+        { id: 'nav:crm', label: t('CRM y Ventas', 'CRM and Sales'), group: 'CRM', icon: Target, run: go('ventas-crm') },
+        { id: 'nav:citas', label: t('CRM · Citas', 'CRM · Appointments'), group: 'CRM', icon: CalendarCheck, run: go('crm-citas') },
+        { id: 'nav:bot', label: t('CRM · Bot WhatsApp', 'CRM · WhatsApp bot'), group: 'CRM', icon: MessageCircle, run: go('crm-bot') },
       );
     }
     base.push(...searchEntries.map((entry) => ({
@@ -72,18 +84,18 @@ export default function CommandPalette({ open, onClose, onNavigate, isTeam, hasF
       run: go(entry.tab),
     })));
     base.push(
-      { id: 'act:ai', label: 'Preguntar a la IA ejecutiva', group: 'Acciones', icon: Sparkles, hint: 'Abre el asistente', run: () => { onOpenAI?.(); onClose(); } },
-      { id: 'act:notifs', label: 'Ver notificaciones y puntos ciegos', group: 'Acciones', icon: Zap, run: () => { onOpenNotifications?.(); onClose(); } },
-      { id: 'act:report', label: 'Generar reporte CEO ahora', group: 'Acciones', icon: FileText, run: go('reports') },
+      { id: 'act:ai', label: t('Preguntar a la IA ejecutiva', 'Ask the executive AI'), group: 'Acciones', icon: Sparkles, hint: t('Abre el asistente', 'Opens the assistant'), run: () => { onOpenAI?.(); onClose(); } },
+      { id: 'act:notifs', label: t('Ver notificaciones y puntos ciegos', 'View notifications and blind spots'), group: 'Acciones', icon: Zap, run: () => { onOpenNotifications?.(); onClose(); } },
+      { id: 'act:report', label: t('Generar reporte CEO ahora', 'Generate CEO report now'), group: 'Acciones', icon: FileText, run: go('reports') },
     );
     return base;
-  }, [isTeam, hasFinance, onNavigate, onClose, onOpenAI, onOpenNotifications, searchEntries]);
+  }, [isTeam, hasFinance, onNavigate, onClose, onOpenAI, onOpenNotifications, searchEntries, locale]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return items;
-    return items.filter(i => (i.label + ' ' + (i.keywords || '') + ' ' + i.group).toLowerCase().includes(s));
-  }, [q, items]);
+    return items.filter(i => (i.label + ' ' + (i.keywords || '') + ' ' + i.group + ' ' + tr(...GROUP_LABEL[i.group])).toLowerCase().includes(s));
+  }, [q, items, locale]);
 
   useEffect(() => { setIdx(0); }, [q, open]);
   useEffect(() => {
@@ -123,18 +135,18 @@ export default function CommandPalette({ open, onClose, onNavigate, isTeam, hasF
             ref={inputRef}
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="Buscar o ejecutar una acción…"
+            placeholder={tr('Buscar o ejecutar una acción…', 'Search or run an action…')}
             className="flex-1 bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400"
           />
           <kbd className="text-[10px] font-mono text-slate-400 border border-slate-200 rounded px-1.5 py-0.5">ESC</kbd>
         </div>
         <div className="max-h-[400px] overflow-y-auto py-2">
           {filtered.length === 0 && (
-            <p className="px-4 py-8 text-center text-xs text-slate-400">Sin resultados</p>
+            <p className="px-4 py-8 text-center text-xs text-slate-400">{tr('Sin resultados', 'No results')}</p>
           )}
           {Object.entries(grouped).map(([group, list]) => (
             <div key={group} className="mb-1">
-              <p className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{group}</p>
+              <p className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{GROUP_LABEL[group as CommandItem['group']] ? tr(...GROUP_LABEL[group as CommandItem['group']]) : group}</p>
               {list.map((i) => {
                 running++;
                 const active = running === idx;
@@ -156,8 +168,8 @@ export default function CommandPalette({ open, onClose, onNavigate, isTeam, hasF
           ))}
         </div>
         <div className="border-t border-slate-100 px-4 py-2 flex items-center justify-between text-[10px] text-slate-400 bg-slate-50">
-          <span className="flex items-center gap-1"><CommandIcon className="w-3 h-3" /> K para abrir en cualquier momento</span>
-          <span>↑↓ navegar · ↵ ejecutar</span>
+          <span className="flex items-center gap-1"><CommandIcon className="w-3 h-3" /> {tr('K para abrir en cualquier momento', 'K to open anytime')}</span>
+          <span>{tr('↑↓ navegar · ↵ ejecutar', '↑↓ navigate · ↵ run')}</span>
         </div>
       </div>
     </div>

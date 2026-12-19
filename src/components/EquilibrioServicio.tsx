@@ -3,6 +3,7 @@ import { convertToCop, calcularCostosHerramientas } from '../lib/calculations';
 import { calcularPrecioIdeal } from '../lib/pricingIdeal';
 import { type Period, inPeriod } from '../lib/period';
 import { Sparkles } from 'lucide-react';
+import { useTr } from '../i18n/locale';
 
 interface EquilibrioServicioProps {
   servicios: Servicio[];
@@ -23,6 +24,7 @@ export default function EquilibrioServicio({
   period,
   formatCop
 }: EquilibrioServicioProps) {
+  const tr = useTr();
   const currentVentas = ventas.filter(v => inPeriod(v.fecha, period));
 
   const clientesActivosCount = clientes.filter(c => c.activo).length;
@@ -41,13 +43,13 @@ export default function EquilibrioServicio({
       
       {/* Visual Header */}
       <div className="border-b border-[#2a2620] pb-5">
-        <h2 className="text-xl font-display font-medium text-blue-500">Equilibrio por Línea de Servicio</h2>
-        <p className="text-xs text-[#a39d8e] font-mono mt-1">Análisis de autosuficiencia y metas de venta física unitarias</p>
+        <h2 className="text-xl font-display font-medium text-blue-500">{tr('Equilibrio por Línea de Servicio', 'Break-even by service line')}</h2>
+        <p className="text-xs text-[#a39d8e] font-mono mt-1">{tr('Análisis de autosuficiencia y metas de venta física unitarias', 'Self-sufficiency analysis and unit sales goals')}</p>
       </div>
 
       {servicios.length === 0 ? (
         <div className="bg-[#161412] border border-[#2a2620] p-8 text-center rounded text-[#8a8377] font-mono">
-          No hay líneas de servicio creadas en el sistema. Agrégalas en Configuración.
+          {tr('No hay líneas de servicio creadas en el sistema. Agrégalas en Configuración.', 'No service lines have been created yet. Add them in Settings.')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -98,7 +100,7 @@ export default function EquilibrioServicio({
                     {srv.nombre}
                   </h3>
                   <span className="text-[10px] font-mono bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
-                    Análisis
+                    {tr('Análisis', 'Analysis')}
                   </span>
                 </div>
 
@@ -106,16 +108,16 @@ export default function EquilibrioServicio({
                 <div className="p-5 space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-white/[0.01] border border-[#2a2620]/80 p-3 rounded">
-                      <span className="font-mono text-[#8a8377] text-[10px] uppercase block">Unidades Equilibrio</span>
+                      <span className="font-mono text-[#8a8377] text-[10px] uppercase block">{tr('Unidades Equilibrio', 'Break-even units')}</span>
                       <span className="font-display font-bold text-blue-500 text-lg mt-1 block">
-                        {unidadesEquilibrioEstimadas} <span className="text-xs font-sans text-[#a39d8e]">uds/mes</span>
+                        {unidadesEquilibrioEstimadas} <span className="text-xs font-sans text-[#a39d8e]">{tr('uds/mes', 'units/mo')}</span>
                       </span>
                     </div>
 
                     <div className="bg-white/[0.01] border border-[#2a2620]/80 p-3 rounded">
-                      <span className="font-mono text-[#8a8377] text-[10px] uppercase block">Unidades Vendidas</span>
+                      <span className="font-mono text-[#8a8377] text-[10px] uppercase block">{tr('Unidades Vendidas', 'Units sold')}</span>
                       <span className="font-display font-bold text-white text-lg mt-1 block" style={{ color: metBreakeven ? 'var(--success)' : 'var(--text)' }}>
-                        {totalQuantitySoldSrv} <span className="text-xs font-sans text-[#a39d8e]">uds</span>
+                        {totalQuantitySoldSrv} <span className="text-xs font-sans text-[#a39d8e]">{tr('uds', 'units')}</span>
                       </span>
                     </div>
                   </div>
@@ -123,7 +125,7 @@ export default function EquilibrioServicio({
                   {/* Progressive indicator */}
                   <div className="space-y-1.5 pt-1">
                     <div className="flex justify-between font-mono text-[10px] text-[#a39d8e]">
-                      <span>Avance de Equilibrio por Contrato:</span>
+                      <span>{tr('Avance de Equilibrio por Contrato:', 'Break-even progress per contract:')}</span>
                       <span className={`font-semibold ${metBreakeven ? 'text-emerald-500' : 'text-amber-500'}`}>
                         {porcentajeCumplido.toFixed(0)}%
                       </span>
@@ -141,22 +143,22 @@ export default function EquilibrioServicio({
 
                   {/* Direct costs table */}
                   <div className="border-t border-[#2a2620] pt-4.5 space-y-2">
-                    <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#a39d8e]">Matriz de Estructura de Costos del Servicio (Mensual)</h4>
+                    <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#a39d8e]">{tr('Matriz de Estructura de Costos del Servicio (Mensual)', 'Service cost structure matrix (monthly)')}</h4>
                     <div className="bg-[#0f0e0c]/40 border border-[#2a2620]/80 rounded p-3 space-y-2 font-mono text-[11px] text-[#a39d8e]">
                       <div className="flex justify-between">
-                        <span>Costo Directo Unitario (Entrega / Infra):</span>
+                        <span>{tr('Costo Directo Unitario (Entrega / Infra):', 'Direct unit cost (delivery / infrastructure):')}</span>
                         <span className="text-white">{formatCop(directCostCop)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Herramientas SaaS Asignadas:</span>
+                        <span>{tr('Herramientas SaaS Asignadas:', 'Assigned SaaS tools:')}</span>
                         <span className="text-white">{formatCop(toolsCostSrv)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Gastos y Nómina Prorrateada:</span>
+                        <span>{tr('Gastos y Nómina Prorrateada:', 'Prorated expenses and payroll:')}</span>
                         <span className="text-white">{formatCop(overheadSocioPorServicio)}</span>
                       </div>
                       <div className="flex justify-between border-t border-[#2a2620]/60 pt-1.5 text-[#e8e3d8] font-semibold">
-                        <span>Total Carga Estructural:</span>
+                        <span>{tr('Total Carga Estructural:', 'Total structural load:')}</span>
                         <span>{formatCop(costoFijoAsignadoSrv)}</span>
                       </div>
                     </div>
@@ -178,19 +180,19 @@ export default function EquilibrioServicio({
                     return (
                       <div className="border-t border-[#2a2620] pt-4 space-y-2">
                         <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#a39d8e] flex items-center gap-1.5">
-                          <Sparkles className="h-3 w-3 text-blue-500" /> Precio Ideal Recomendado
+                          <Sparkles className="h-3 w-3 text-blue-500" /> {tr('Precio Ideal Recomendado', 'Recommended ideal price')}
                         </h4>
                         <div className="bg-blue-500/5 border border-blue-500/25 rounded p-3 space-y-1.5 font-mono text-[11px]">
                           <div className="flex justify-between text-[#e8e3d8]">
-                            <span>Precio ideal (margen {(ideal.margenAplicado * 100).toFixed(0)}%):</span>
+                            <span>{tr('Precio ideal', 'Ideal price')} ({tr('margen', 'margin')} {(ideal.margenAplicado * 100).toFixed(0)}%):</span>
                             <span className="font-display font-bold text-blue-500 text-base">{formatCop(ideal.precioIdeal)}</span>
                           </div>
                           <div className="text-[10px] text-[#8a8377]">{ideal.formulaHumana}</div>
                           {precioHabitualCop != null && brechaHabitual != null && (
                             <div className="flex justify-between text-[#a39d8e] pt-1 border-t border-[#2a2620]/60">
-                              <span>vs precio habitual ({srv.precio_habitual_moneda === 'USD' ? `US$${srv.precio_habitual!.toLocaleString('en-US')} · ` : ''}{formatCop(precioHabitualCop)}):</span>
+                              <span>{tr('vs precio habitual', 'vs. usual price')} ({srv.precio_habitual_moneda === 'USD' ? `US$${srv.precio_habitual!.toLocaleString('en-US')} · ` : ''}{formatCop(precioHabitualCop)}):</span>
                               <span className={brechaHabitual > 0 ? 'text-amber-500' : 'text-emerald-500'}>
-                                {brechaHabitual > 0 ? '↑ subir ' : '↓ bajar '}{formatCop(Math.abs(brechaHabitual))}
+                                {brechaHabitual > 0 ? tr('↑ subir ', '↑ raise ') : tr('↓ bajar ', '↓ lower ')}{formatCop(Math.abs(brechaHabitual))}
                               </span>
                             </div>
                           )}
@@ -205,7 +207,7 @@ export default function EquilibrioServicio({
 
                 {/* Footer note */}
                 <div className="px-5 py-3 border-t border-[#2a2620]/75 text-[11px] font-mono text-[#8a8377] flex items-center justify-between">
-                  <span>Precio de venta de referencia:</span>
+                  <span>{tr('Precio de venta de referencia:', 'Reference sale price:')}</span>
                   <span className="text-white font-medium">{formatCop(averagePriceCop)}</span>
                 </div>
 

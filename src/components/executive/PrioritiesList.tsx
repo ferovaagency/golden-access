@@ -1,6 +1,7 @@
 import { CalendarCheck } from 'lucide-react';
 import { AnimatedCard } from '../motion/AnimatedCard';
 import type { Signal } from './types';
+import { useTr } from '../../i18n/locale';
 
 interface PrioritiesListProps {
   priorities: Signal[];
@@ -9,12 +10,13 @@ interface PrioritiesListProps {
 
 /** Acciones con destino directo al modulo correcto -- misma lista `priorities` que ya arma Home.tsx. */
 export function PrioritiesList({ priorities, onNavigate }: PrioritiesListProps) {
+  const tr = useTr();
   return (
     <AnimatedCard className="rounded-[var(--ferova-radius-card)] border border-[var(--ferova-line)] bg-[var(--ferova-surface)] p-5 shadow-[var(--ferova-shadow)] sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a39a8a]">Hoy</p>
-          <h3 className="mt-1 font-display text-lg font-semibold text-[#1f1b16]">Prioridades</h3>
+          <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a39a8a]">{tr('Hoy', 'Today')}</p>
+          <h3 className="mt-1 font-display text-lg font-semibold text-[#1f1b16]">{tr('Prioridades', 'Priorities')}</h3>
         </div>
         <CalendarCheck className="h-5 w-5 text-[var(--ferova-brand)]" />
       </div>
@@ -32,7 +34,7 @@ export function PrioritiesList({ priorities, onNavigate }: PrioritiesListProps) 
             )}
           </div>
         )) : (
-          <p className="py-4 text-sm text-[#8a8377]">Sin prioridades pendientes para este período.</p>
+          <p className="py-4 text-sm text-[#8a8377]">{tr('Sin prioridades pendientes para este período.', 'No pending priorities for this period.')}</p>
         )}
       </div>
     </AnimatedCard>

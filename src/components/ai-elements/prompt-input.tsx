@@ -1,5 +1,6 @@
 import React from 'react';
 import { Send, Square } from 'lucide-react';
+import { useTr } from '../../i18n/locale';
 
 export function PromptInput({ children, onSubmit, className = '' }: React.PropsWithChildren<{ onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void; className?: string }>) {
   return <form onSubmit={onSubmit} className={`rounded-2xl border border-slate-200 bg-white p-2 shadow-sm ${className}`}>{children}</form>;
@@ -14,6 +15,7 @@ export function PromptInputFooter({ children, className = '' }: React.PropsWithC
 }
 
 export function PromptInputSubmit({ status, disabled, onStop }: { status?: string; disabled?: boolean; onStop?: () => void }) {
+  const tr = useTr();
   const loading = status === 'submitted' || status === 'streaming';
   return (
     <button
@@ -21,7 +23,7 @@ export function PromptInputSubmit({ status, disabled, onStop }: { status?: strin
       onClick={loading ? onStop : undefined}
       disabled={disabled && !loading}
       className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-      aria-label={loading ? 'Detener respuesta' : 'Enviar mensaje'}
+      aria-label={loading ? tr('Detener respuesta', 'Stop response') : tr('Enviar mensaje', 'Send message')}
     >
       {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
     </button>

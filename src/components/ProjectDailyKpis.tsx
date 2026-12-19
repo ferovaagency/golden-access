@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Loader2, Check } from 'lucide-react';
+import { useTr } from '../i18n/locale';
 
 // Registro diario + cumplimiento POR PROYECTO. TOMA los KPIs que se crean en la
 // sección "KPIs" del proyecto (no los crea aquí); registra el valor diario y
@@ -44,6 +45,8 @@ export default function ProjectDailyKpis({
   /** Guarda el valor del día en el historial del KPI (y con él, el "actual"). */
   onRegistrar: (kpiId: string, fecha: string, valor: number) => Promise<void> | void;
 }) {
+  const tr = useTr();
+  const cadenciaLabel = (c: string) => ({ diario: tr('diario', 'daily'), semanal: tr('semanal', 'weekly'), mensual: tr('mensual', 'monthly'), anual: tr('anual', 'yearly') } as Record<string, string>)[c] ?? c;
   const [savingId, setSavingId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const loading = false;
@@ -102,24 +105,24 @@ export default function ProjectDailyKpis({
     <div className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Registro diario y cumplimiento</p>
-          <p className="mt-0.5 text-sm font-semibold text-slate-900">Registras el diario; el semanal, mensual y anual se recalculan solos.</p>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{tr('Registro diario y cumplimiento', 'Daily log and performance')}</p>
+          <p className="mt-0.5 text-sm font-semibold text-slate-900">{tr('Registras el diario; el semanal, mensual y anual se recalculan solos.', 'You log the daily value; weekly, monthly and yearly totals update on their own.')}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-wider text-slate-500">Cumplimiento mensual</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">{tr('Cumplimiento mensual', 'Monthly performance')}</p>
           <p className={`text-2xl font-bold ${cumplimientoMensual >= 80 ? 'text-emerald-700' : cumplimientoMensual >= 40 ? 'text-amber-600' : 'text-slate-900'}`}>{cumplimientoMensual}%</p>
         </div>
       </div>
 
       {kpis.length === 0 ? (
-        <p className="py-5 text-center text-sm text-slate-400">Este proyecto aún no tiene KPIs. Créalos en la sección <b>KPIs</b> más abajo y aquí podrás registrarlos cada día.</p>
+        <p className="py-5 text-center text-sm text-slate-400">{tr(<>Este proyecto aún no tiene KPIs. Créalos en la sección <b>KPIs</b> más abajo y aquí podrás registrarlos cada día.</>, <>This project has no KPIs yet. Create them in the <b>KPIs</b> section below and you can log them here every day.</>)}</p>
       ) : loading ? (
         <div className="flex items-center justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-blue-600" /></div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="border-b border-slate-200 text-left text-xs text-slate-500">
-              <th className="py-2">KPI</th><th>Frec.</th><th className="text-right">Meta</th><th className="text-right">Hoy</th><th className="text-right">Semana</th><th className="text-right">Mes</th><th className="text-right">Año</th><th className="text-right">Registrar hoy</th>
+              <th className="py-2">KPI</th><th>{tr('Frec.', 'Freq.')}</th><th className="text-right">{tr('Meta', 'Goal')}</th><th className="text-right">{tr('Hoy', 'Today')}</th><th className="text-right">{tr('Semana', 'Week')}</th><th className="text-right">{tr('Mes', 'Month')}</th><th className="text-right">{tr('Año', 'Year')}</th><th className="text-right">{tr('Registrar hoy', 'Log today')}</th>
             </tr></thead>
             <tbody>
               {kpis.map((k) => {
@@ -128,7 +131,7 @@ export default function ProjectDailyKpis({
                 return (
                   <tr key={k.id} className="border-b border-slate-100">
                     <td className="py-2 font-medium text-slate-900">{k.nombre}</td>
-                    <td className="text-slate-500">{k.cadencia || 'diario'}</td>
+                    <td className="text-slate-500">{cadenciaLabel(k.cadencia || 'diario')}</td>
                     <td className="text-right">{k.meta || '—'}</td>
                     <td className={`text-right ${meta > 0 && s.hoy >= meta ? 'font-semibold text-emerald-700' : ''}`}>{s.hoy}</td>
                     <td className="text-right text-slate-600">{s.semana}</td>
@@ -137,7 +140,7 @@ export default function ProjectDailyKpis({
                     <td className="text-right">
                       <div className="inline-flex items-center gap-1">
                         <input type="number" value={drafts[k.id] ?? ''} onChange={(e) => setDrafts((d) => ({ ...d, [k.id]: e.target.value }))} placeholder={String(s.hoy || 0)} className="w-16 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs" />
-                        <button onClick={() => registrarHoy(k.id)} disabled={savingId === k.id} className="grid h-7 w-7 place-items-center rounded bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50" title="Guardar el valor de hoy">{savingId === k.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}</button>
+                        <button onClick={() => registrarHoy(k.id)} disabled={savingId === k.id} className="grid h-7 w-7 place-items-center rounded bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50" title={tr('Guardar el valor de hoy', "Save today's value")}>{savingId === k.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}</button>
                       </div>
                     </td>
                   </tr>

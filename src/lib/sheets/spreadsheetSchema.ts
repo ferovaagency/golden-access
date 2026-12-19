@@ -1,3 +1,4 @@
+import { parametrosLegalesVigentes } from '../parametrosLegales';
 /**
  * Creation/seeding of the "Ferova_OS_Financiero" spreadsheet schema itself
  * (the 9 worksheets and their headers). Split out of sheetsService.ts
@@ -64,7 +65,7 @@ export async function seedSpreadsheet(spreadsheetId: string, accessToken: string
           'tarifa_pension', 'ibc_porcentaje', 'tarifa_iva', 'salario_propuesto', 'horas_objetivo_mes', 'meta_ventas_mensual'
         ],
         [
-          4000, 52374, 1750905, 1400, 1090, 3500, 4, 0.04, 0.06, 0.125, 0.16, 0.40, 0.19, 4500000, 160, 15000000
+          4000, parametrosLegalesVigentes().uvt, parametrosLegalesVigentes().smmlv, 1400, 1090, 3500, 4, 0.04, 0.06, 0.125, 0.16, 0.40, 0.19, 4500000, 160, 15000000
         ]
       ]
     },

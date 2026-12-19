@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { logger } from '../lib/logger';
+import { LocaleContext } from '../i18n/locale';
 
 interface Props {
   children: React.ReactNode;
@@ -16,6 +17,8 @@ interface State {
 // app never white-screens. Route-level boundaries can be added by wrapping
 // individual <Route element={...}/> children with a scoped instance.
 export default class ErrorBoundary extends React.Component<Props, State> {
+  static contextType = LocaleContext;
+  declare context: React.ContextType<typeof LocaleContext>;
   state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
@@ -30,6 +33,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   render() {
     if (!this.state.error) return this.props.children;
+    const en = this.context === 'en';
     if (this.props.fallback) return this.props.fallback(this.state.error, this.reset);
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
@@ -38,10 +42,10 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-red-50 text-red-600">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h1 className="font-display text-lg font-semibold text-slate-900">Algo salió mal</h1>
+            <h1 className="font-display text-lg font-semibold text-slate-900">{en ? 'Something went wrong' : 'Algo salió mal'}</h1>
           </div>
           <p className="text-sm text-slate-600 mb-4">
-            Ocurrió un error inesperado en esta pantalla. Tus datos están a salvo.
+            {en ? 'An unexpected error occurred on this screen. Your data is safe.' : 'Ocurrió un error inesperado en esta pantalla. Tus datos están a salvo.'}
           </p>
           <pre className="mb-4 max-h-40 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
             {this.state.error.message}
@@ -51,13 +55,13 @@ export default class ErrorBoundary extends React.Component<Props, State> {
               onClick={this.reset}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
-              <RefreshCw className="h-4 w-4" /> Reintentar
+              <RefreshCw className="h-4 w-4" /> {en ? 'Retry' : 'Reintentar'}
             </button>
             <button
               onClick={() => (window.location.href = '/')}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Ir al inicio
+              {en ? 'Go to home' : 'Ir al inicio'}
             </button>
           </div>
         </div>

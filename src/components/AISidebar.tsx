@@ -15,6 +15,7 @@ import { Message, MessageContent, MessageResponse } from './ai-elements/message'
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from './ai-elements/prompt-input';
 import { Shimmer } from './ai-elements/shimmer';
 import { AiDisclosure } from './AiDisclosure';
+import { useTr } from '../i18n/locale';
 
 interface Props {
   user: User;
@@ -39,6 +40,10 @@ interface AssistantMessageRow {
 }
 
 export default function AISidebar({ user, collapsed, onToggle, width, onResize, currentArea, metrics }: Props) {
+  const tr = useTr();
+  // Ref para que el transporte (memoizado) use siempre el idioma actual sin recrearse.
+  const trRef = useRef(tr);
+  trRef.current = tr;
   const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState('');
@@ -72,6 +77,7 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
   const transport = useMemo(() => new DefaultChatTransport({
     api: getSupabaseFunctionUrl('business-assistant-chat'),
     fetch: async (input, init) => {
+      const t = trRef.current;
       const attempt = async () => {
         const { data } = await supabase.auth.getSession();
         const headers = new Headers(init?.headers);
@@ -101,7 +107,7 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
       try {
         response = await attempt();
       } catch {
-        throw new Error('El asistente no está disponible temporalmente. Revisa tu conexión; las demás funciones siguen operando.');
+        throw new Error(t('El asistente no está disponible temporalmente. Revisa tu conexión; las demás funciones siguen operando.', 'The assistant is temporarily unavailable. Check your connection; the rest of the app keeps working.'));
       }
       if (response.status === 401) {
         // The access token can expire or get rotated (e.g. another tab refreshing
@@ -112,13 +118,13 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
           try {
             response = await attempt();
           } catch {
-            throw new Error('El asistente no está disponible temporalmente. Revisa tu conexión; las demás funciones siguen operando.');
+            throw new Error(t('El asistente no está disponible temporalmente. Revisa tu conexión; las demás funciones siguen operando.', 'The assistant is temporarily unavailable. Check your connection; the rest of the app keeps working.'));
           }
         }
       }
       if (response.status === 402) {
         // Tope del plan: el modal de upgrade se abre solo y el chat muestra el motivo.
-        let detalle = 'Alcanzaste el tope de consultas al asistente de tu plan.';
+        let detalle = t('Alcanzaste el tope de consultas al asistente de tu plan.', 'You reached your plan\'s limit of assistant queries.');
         try { const body = await response.json(); if (body?.message) detalle = body.message; } catch { /* sin cuerpo */ }
         requestUpgrade({ motivo: detalle, planSugerido: minimumPlanFor({ limit: 'consultas_ia_mes' }), limit: 'consultas_ia_mes' });
         throw new Error(detalle);
@@ -129,14 +135,14 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
         // Map HTTP status to a functional Spanish message.
         const friendly =
           status === 401 || status === 403
-            ? 'Tu sesión expiró. Recarga la página para volver a iniciar sesión.'
+            ? t('Tu sesión expiró. Recarga la página para volver a iniciar sesión.', 'Your session expired. Reload the page to sign in again.')
             : status === 404
-              ? 'El asistente no está disponible temporalmente. Las demás funciones siguen operando.'
+              ? t('El asistente no está disponible temporalmente. Las demás funciones siguen operando.', 'The assistant is temporarily unavailable. The rest of the app keeps working.')
               : status === 429
-                ? 'El asistente recibió muchas consultas seguidas. Intenta de nuevo en un minuto.'
+                ? t('El asistente recibió muchas consultas seguidas. Intenta de nuevo en un minuto.', 'The assistant received too many requests in a row. Try again in a minute.')
                 : status >= 500
-                  ? 'El asistente no está disponible temporalmente. Las demás funciones siguen operando.'
-                  : 'El asistente no pudo responder ahora. Intenta reformular tu pregunta.';
+                  ? t('El asistente no está disponible temporalmente. Las demás funciones siguen operando.', 'The assistant is temporarily unavailable. The rest of the app keeps working.')
+                  : t('El asistente no pudo responder ahora. Intenta reformular tu pregunta.', 'The assistant could not answer right now. Try rephrasing your question.');
         throw new Error(friendly);
       }
       return response;
@@ -197,7 +203,7 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
       <div
         onMouseDown={onDragStart}
         className="absolute left-0 top-0 hidden h-full w-1 cursor-col-resize hover:bg-blue-200/60 lg:block"
-        title="Arrastra para redimensionar"
+        title={tr('Arrastra para redimensionar', 'Drag to resize')}
       />
       <header className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
         <div className="flex items-center gap-2.5">
@@ -205,15 +211,15 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 font-display">Asistente Ferova</h2>
-            <p className="text-[11px] text-slate-500">{currentArea ? `Contexto: ${currentArea}` : 'Contexto de tu negocio'}</p>
+            <h2 className="text-sm font-semibold text-slate-900 font-display">{tr('Asistente Ferova', 'Ferova assistant')}</h2>
+            <p className="text-[11px] text-slate-500">{currentArea ? `${tr('Contexto', 'Context')}: ${currentArea}` : tr('Contexto de tu negocio', 'Your business context')}</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={clearHistory} className="grid h-8 w-8 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" title="Borrar conversación" aria-label="Borrar conversación">
+          <button onClick={clearHistory} className="grid h-8 w-8 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" title={tr('Borrar conversación', 'Clear conversation')} aria-label={tr('Borrar conversación', 'Clear conversation')}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
-          <button onClick={onToggle} className="grid h-8 w-8 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" title="Colapsar" aria-label="Colapsar asistente">
+          <button onClick={onToggle} className="grid h-8 w-8 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" title={tr('Colapsar', 'Collapse')} aria-label={tr('Colapsar asistente', 'Collapse assistant')}>
             <PanelRightClose className="h-4 w-4" />
           </button>
         </div>
@@ -223,10 +229,10 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
         <div className="pt-3"><AiDisclosure variant="banner" /></div>
         <Conversation>
           <ConversationContent>
-            {!loaded && <Shimmer>Cargando historial…</Shimmer>}
+            {!loaded && <Shimmer>{tr('Cargando historial…', 'Loading history…')}</Shimmer>}
             {loaded && messages.length === 0 && (
               <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
-                Preguntame por rentabilidad, pipeline, reseñas, clientes, gastos o el siguiente paso del negocio.
+                {tr('Preguntame por rentabilidad, pipeline, reseñas, clientes, gastos o el siguiente paso del negocio.', 'Ask me about profitability, pipeline, reviews, clients, expenses or the next step for your business.')}
               </div>
             )}
             {messages.map((m) => (
@@ -237,7 +243,7 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
                 </MessageContent>
               </Message>
             ))}
-            {status === 'submitted' && <Shimmer>Pensando con datos del negocio…</Shimmer>}
+            {status === 'submitted' && <Shimmer>{tr('Pensando con datos del negocio…', 'Thinking with your business data…')}</Shimmer>}
             {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error.message}</p>}
           </ConversationContent>
           <ConversationScrollButton />
@@ -249,11 +255,11 @@ export default function AISidebar({ user, collapsed, onToggle, width, onResize, 
               ref={textareaRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Pregúntame sobre tu negocio…"
+              placeholder={tr('Pregúntame sobre tu negocio…', 'Ask me about your business…')}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) submit(e as any); }}
             />
             <PromptInputFooter className="justify-between">
-              <span className="text-[10px] text-slate-400">Asistente de IA: responde con tus datos reales y puede equivocarse. Verifica antes de decidir.</span>
+              <span className="text-[10px] text-slate-400">{tr('Asistente de IA: responde con tus datos reales y puede equivocarse. Verifica antes de decidir.', 'AI assistant: answers with your real data and can make mistakes. Double-check before deciding.')}</span>
               <PromptInputSubmit status={status} disabled={!input.trim()} onStop={stop} />
             </PromptInputFooter>
           </PromptInput>

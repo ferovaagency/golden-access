@@ -1,3 +1,4 @@
+import { useTr } from '../../i18n/locale';
 import type { NavigationSection } from './navigationTypes';
 
 interface PrimaryNavigationProps {
@@ -16,8 +17,9 @@ interface PrimaryNavigationProps {
  * subnavegacion del manual: no desplegar todos los modulos a la vez).
  */
 export function PrimaryNavigation({ sections, activeSectionId, onSelectSection, className = '', collapsed = false }: PrimaryNavigationProps) {
+  const tr = useTr();
   return (
-    <nav className={`space-y-1 ${className}`} aria-label="Navegación principal">
+    <nav className={`space-y-1 ${className}`} aria-label={tr('Navegación principal', 'Main navigation')}>
       {sections.map((section) => {
         const Icon = section.icon;
         const isActive = section.id === activeSectionId;

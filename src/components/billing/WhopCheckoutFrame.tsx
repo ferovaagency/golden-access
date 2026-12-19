@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { loadWhop } from '@whop/elements';
 import { Checkout, CheckoutElement, WhopElements } from '@whop/elements-react';
+import { useLocale, useTr } from '../../i18n/locale';
 import type { PaidTier, Periodo } from '../../lib/planService';
 import { getAffiliateCode, whopPlanIdFor, WHOP_ENVIRONMENT } from '../../lib/whop';
 
@@ -26,6 +27,8 @@ export default function WhopCheckoutFrame({ user, plan, periodo, onPaid, onLoadE
   onPaid: () => void;
   onLoadError: (message: string) => void;
 }) {
+  const tr = useTr();
+  const locale = useLocale();
   const loader = useMemo(() => getLoader(), []);
   const affiliateCode = useMemo(() => getAffiliateCode() ?? undefined, []);
   const returnUrl = `${window.location.origin}/app?checkout=whop`;
@@ -34,8 +37,8 @@ export default function WhopCheckoutFrame({ user, plan, periodo, onPaid, onLoadE
     <WhopElements
       elements={loader}
       environment={WHOP_ENVIRONMENT}
-      locale="es"
-      onLoadError={(error) => onLoadError(`No se pudo cargar el pago de Whop: ${error.message}`)}
+      locale={locale}
+      onLoadError={(error) => onLoadError(tr(`No se pudo cargar el pago de Whop: ${error.message}`, `Could not load the Whop payment form: ${error.message}`))}
     >
       <Checkout
         plan={whopPlanIdFor(plan, periodo)}

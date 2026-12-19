@@ -151,7 +151,7 @@ export async function verifyWhopWebhook(headers: Headers, rawBody: string, secre
 
   const message = new TextEncoder().encode(`${id}.${timestamp}.${rawBody}`);
   for (const keyBytes of candidateKeys(secret)) {
-    const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const key = await crypto.subtle.importKey("raw", keyBytes.slice(), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const signed = new Uint8Array(await crypto.subtle.sign("HMAC", key, message));
     const expected = btoa(String.fromCharCode(...signed));
     if (provided.some((sig) => timingSafeEqual(sig, expected))) return true;

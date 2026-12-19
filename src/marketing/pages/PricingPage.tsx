@@ -3,6 +3,7 @@ import { MarketingHeader } from '../components/MarketingHeader';
 import { MarketingFooter } from '../components/MarketingFooter';
 import { Reveal } from '../components/Reveal';
 import { PlanPricingTable } from '../components/PlanPricingTable';
+import { FounderOffer, founderOfferActive } from '../components/FounderOffer';
 import { SeoHead } from '../../seo/SeoHead';
 import { breadcrumbSchema, softwareApplicationSchema } from '../../seo/StructuredData';
 import { trackEvent } from '../../lib/analytics';
@@ -52,6 +53,11 @@ export default function PricingPage() {
           <h1 className="font-display text-3xl font-bold text-[#1f1b16] sm:text-4xl">{tr("Empieza gratis. Paga cuando tu negocio lo pida.", "Start free. Pay when your business needs it.")}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-[#57524a]">{tr("Planes que crecen con tus clientes: hasta 2 gratis, hasta 10 en Medio o ilimitados en Pro. Sin tarjeta para empezar. Anual con 30 % de ahorro, sin permanencia.", "Plans that grow with your client list: up to 2 for free, up to 10 on Medio, or unlimited on Pro. No card needed to start. Save 30% on annual billing, with no lock-in.")}</p>
         </Reveal>
+        {founderOfferActive() && (
+          <Reveal className="mt-10">
+            <FounderOffer />
+          </Reveal>
+        )}
         <Reveal className="mt-10">
           <PlanPricingTable source="/precios" />
         </Reveal>

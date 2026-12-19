@@ -122,8 +122,8 @@ export async function logCalculationRun(userId: string, input: LogCalculationRun
   const { error } = await supabase.from('calculation_runs').insert({
     user_id: userId,
     calculation_type: input.calculationType,
-    inputs: input.inputs as Json,
-    outputs: input.outputs as Json,
+    inputs: input.inputs as NonNullable<Json>,
+    outputs: input.outputs as NonNullable<Json>,
     notes: input.notes ?? [],
   });
   if (error) console.error('logCalculationRun error', error);

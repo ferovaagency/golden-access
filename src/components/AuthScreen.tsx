@@ -4,6 +4,7 @@ import { googleSignIn, microsoftSignIn, emailSignIn, emailSignUp, magicLinkSignI
 import { trackEvent } from '../lib/analytics';
 import { getPlanCatalog } from '../lib/planService';
 import { planIntentPath, type PlanIntent } from '../lib/planIntent';
+import { useTr } from '../i18n/locale';
 
 // Pantalla de acceso. Tres caminos: Google, correo + contraseña y enlace
 // mágico (sin contraseña). Si la persona llegó desde la landing con un plan
@@ -13,6 +14,7 @@ import { planIntentPath, type PlanIntent } from '../lib/planIntent';
 type Mode = 'signin' | 'signup' | 'magic';
 
 export default function AuthScreen({ intent = null }: { intent?: PlanIntent | null }) {
+  const tr = useTr();
   const [mode, setMode] = useState<Mode>(intent ? 'magic' : 'signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +35,7 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
     try {
       await googleSignIn();
     } catch (e: any) {
-      setError(e.message || 'Error al autenticar con Google.');
+      setError(e.message || tr('Error al autenticar con Google.', 'Error signing in with Google.'));
     }
   };
 
@@ -43,7 +45,7 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
     try {
       await microsoftSignIn();
     } catch (e: any) {
-      setError(e.message || 'Error al autenticar con Microsoft.');
+      setError(e.message || tr('Error al autenticar con Microsoft.', 'Error signing in with Microsoft.'));
     }
   };
 
@@ -56,7 +58,7 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
       if (mode === 'magic') {
         trackEvent('login_click', { method: 'magic_link', plan: intent?.plan });
         await magicLinkSignIn(email, returnPath);
-        setInfo(`Te enviamos un enlace a ${email}. Ábrelo y entras sin contraseña.`);
+        setInfo(tr(`Te enviamos un enlace a ${email}. Ábrelo y entras sin contraseña.`, `We sent a link to ${email}. Open it and you're in, no password needed.`));
       } else if (mode === 'signin') {
         trackEvent('login_click', { method: 'email' });
         await emailSignIn(email, password);
@@ -64,10 +66,10 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
         trackEvent('signup_start', { method: 'email' });
         await emailSignUp(email, password, returnPath);
         trackEvent('signup_complete', { method: 'email' });
-        setInfo('Revisa tu correo para confirmar tu cuenta antes de iniciar sesión.');
+        setInfo(tr('Revisa tu correo para confirmar tu cuenta antes de iniciar sesión.', 'Check your email to confirm your account before signing in.'));
       }
     } catch (e: any) {
-      setError(e.message || 'No se pudo procesar la solicitud.');
+      setError(e.message || tr('No se pudo procesar la solicitud.', 'We could not process the request.'));
     } finally {
       setLoading(false);
     }
@@ -85,11 +87,11 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             Ferova One
           </h1>
           <p className="text-sm text-slate-500">
-            Finanzas, Growth CRM y asistente IA para operar con claridad
+            {tr('Finanzas, Growth CRM y asistente IA para operar con claridad', 'Finance, Growth CRM and an AI assistant to run your business with clarity')}
           </p>
           {planElegido && (
             <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-              <Sparkles className="h-3.5 w-3.5" /> Plan {planElegido.nombre} · {intent?.periodo === 'anual' ? 'anual' : 'mensual'} · empiezas gratis y lo activas al entrar
+              <Sparkles className="h-3.5 w-3.5" /> {tr('Plan', 'Plan')} {planElegido.nombre} · {intent?.periodo === 'anual' ? tr('anual', 'yearly') : tr('mensual', 'monthly')} · {tr('empiezas gratis y lo activas al entrar', 'you start free and activate it when you sign in')}
             </p>
           )}
         </div>
@@ -104,7 +106,7 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             <path fill="#FBBC05" d="M5.27 14.3c-.24-.72-.38-1.5-.38-2.3s.14-1.58.38-2.3L1.28 6.61C.46 8.23 0 10.06 0 12s.46 3.77 1.28 5.39l3.99-3.09z" />
             <path fill="#34A853" d="M12 23.5c3.24 0 5.96-1.07 7.94-2.91l-3.65-2.83c-1.04.7-2.38 1.11-4.29 1.11-3.13 0-5.79-2.11-6.74-5.2l-3.99 3.09C3.25 20.81 7.3 23.5 12 23.5z" />
           </svg>
-          <span>Continuar con Google</span>
+          <span>{tr('Continuar con Google', 'Continue with Google')}</span>
         </button>
 
         <button
@@ -117,16 +119,16 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             <path fill="#05a6f0" d="M1 12h10v10H1z" />
             <path fill="#ffba08" d="M12 12h10v10H12z" />
           </svg>
-          <span>Continuar con Microsoft</span>
+          <span>{tr('Continuar con Microsoft', 'Continue with Microsoft')}</span>
         </button>
 
         <div className="flex items-center gap-3 text-xs text-slate-400">
-          <div className="flex-1 h-px bg-slate-200" />o<div className="flex-1 h-px bg-slate-200" />
+          <div className="flex-1 h-px bg-slate-200" />{tr('o', 'or')}<div className="flex-1 h-px bg-slate-200" />
         </div>
 
         <form onSubmit={handleEmail} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="auth-email" className="text-xs font-semibold text-[var(--fv-ink-2)]">Correo de trabajo</label>
+            <label htmlFor="auth-email" className="text-xs font-semibold text-[var(--fv-ink-2)]">{tr('Correo de trabajo', 'Work email')}</label>
             <input
             id="auth-email"
             name="email"
@@ -134,14 +136,14 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             required
             autoComplete="email"
             spellCheck={false}
-            placeholder="correo@empresa.com"
+            placeholder={tr('correo@empresa.com', 'email@company.com')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-[var(--fv-radius-md)] border border-[var(--fv-line)] bg-[var(--fv-surface)] px-3 py-3 text-sm text-[var(--fv-ink)] placeholder:text-[var(--fv-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-brand)] focus-visible:ring-offset-1"
           />
           </div>
           {mode !== 'magic' && <div className="space-y-1.5">
-            <label htmlFor="auth-password" className="text-xs font-semibold text-[var(--fv-ink-2)]">Contraseña</label>
+            <label htmlFor="auth-password" className="text-xs font-semibold text-[var(--fv-ink-2)]">{tr('Contraseña', 'Password')}</label>
             <input
             id="auth-password"
             name="password"
@@ -149,7 +151,7 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             required
             minLength={6}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            placeholder="Contraseña"
+            placeholder={tr('Contraseña', 'Password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-[var(--fv-radius-md)] border border-[var(--fv-line)] bg-[var(--fv-surface)] px-3 py-3 text-sm text-[var(--fv-ink)] placeholder:text-[var(--fv-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-brand)] focus-visible:ring-offset-1"
@@ -173,15 +175,15 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             className="flex w-full items-center justify-center gap-2 rounded-[var(--fv-radius-md)] bg-[var(--fv-brand)] py-3 font-semibold text-white transition-colors hover:bg-[var(--fv-brand-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-brand)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : mode === 'magic' ? <WandSparkles className="w-4 h-4" /> : null}
-            {mode === 'magic' ? 'Enviarme un enlace de acceso' : mode === 'signin' ? 'Iniciar sesión' : planElegido ? `Crear cuenta y probar ${planElegido.nombre}` : 'Crear cuenta'}
+            {mode === 'magic' ? tr('Enviarme un enlace de acceso', 'Email me a sign-in link') : mode === 'signin' ? tr('Iniciar sesión', 'Sign in') : planElegido ? tr(`Crear cuenta y probar ${planElegido.nombre}`, `Create account and try ${planElegido.nombre}`) : tr('Crear cuenta', 'Create account')}
           </button>
-          {mode === 'magic' && <p className="text-center text-[11px] text-slate-400">Sin contraseña: te llega un enlace de un solo uso. Si no tienes cuenta, se crea sola.</p>}
+          {mode === 'magic' && <p className="text-center text-[11px] text-slate-400">{tr('Sin contraseña: te llega un enlace de un solo uso. Si no tienes cuenta, se crea sola.', 'No password: you get a one-time link. If you don\'t have an account, one is created for you.')}</p>}
         </form>
 
         <div className="flex flex-col items-center gap-1">
           {mode !== 'magic' && (
             <button type="button" onClick={() => { setMode('magic'); setError(null); setInfo(null); }} className="w-full rounded-[var(--fv-radius-xs)] py-1 text-sm text-[var(--fv-muted)] transition-colors hover:text-[var(--fv-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-brand)]">
-              Entrar con un enlace por correo (sin contraseña)
+              {tr('Entrar con un enlace por correo (sin contraseña)', 'Sign in with an email link (no password)')}
             </button>
           )}
           <button
@@ -194,13 +196,13 @@ export default function AuthScreen({ intent = null }: { intent?: PlanIntent | nu
             className="w-full rounded-[var(--fv-radius-xs)] py-1 text-sm text-[var(--fv-muted)] transition-colors hover:text-[var(--fv-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-brand)]"
           >
             {mode === 'signin'
-              ? '¿No tienes cuenta? Regístrate con contraseña'
-              : mode === 'signup' ? '¿Ya tienes cuenta? Inicia sesión' : 'Prefiero usar contraseña'}
+              ? tr('¿No tienes cuenta? Regístrate con contraseña', "Don't have an account? Sign up with a password")
+              : mode === 'signup' ? tr('¿Ya tienes cuenta? Inicia sesión', 'Already have an account? Sign in') : tr('Prefiero usar contraseña', 'I prefer to use a password')}
           </button>
         </div>
 
         <p className="text-xs text-slate-400 text-center pt-2 leading-relaxed">
-          Al usar Ferova One puedes consultar la <a href="/privacidad" target="_blank" rel="noreferrer" className="underline hover:text-blue-700">Política de Tratamiento de Datos</a> y los <a href="/terminos" target="_blank" rel="noreferrer" className="underline hover:text-blue-700">Términos y Condiciones</a>.<br />
+          {tr('Al usar Ferova One puedes consultar la', 'By using Ferova One you can review the')} <a href="/privacidad" target="_blank" rel="noreferrer" className="underline hover:text-blue-700">{tr('Política de Tratamiento de Datos', 'Data Processing Policy')}</a> {tr('y los', 'and the')} <a href="/terminos" target="_blank" rel="noreferrer" className="underline hover:text-blue-700">{tr('Términos y Condiciones', 'Terms and Conditions')}</a>.<br />
           Mafe © 2026 · Bogotá D.C., Colombia
         </p>
       </div>

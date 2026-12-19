@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { AppData } from '../types';
+import { parametrosLegalesVigentes } from '../lib/parametrosLegales';
 import { FinancialMetrics, convertToCop, proyeccionAnualDelAnio } from '../lib/calculations';
 import { ShieldCheck, ArrowRightLeft, AlertTriangle } from 'lucide-react';
+import { useTr } from '../i18n/locale';
 
 interface ImpuestosIvaProps {
   data: AppData;
@@ -10,6 +12,7 @@ interface ImpuestosIvaProps {
 }
 
 export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaProps) {
+  const tr = useTr();
   const { config, ventas, servicios } = data;
 
   // IVA Generado real: suma del IVA de las ventas cuyo servicio marca `aplica_iva`.
@@ -80,13 +83,13 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
     return (
       <div className="space-y-6 animate-fade-in">
         <div className="border-b border-slate-200 pb-5">
-          <h2 className="text-xl font-display font-medium text-slate-900">Control de IVA y Obligaciones DIAN</h2>
-          <p className="text-xs text-slate-500 font-mono mt-1">Reglas tributarias locales aún no configuradas</p>
+          <h2 className="text-xl font-display font-medium text-slate-900">{tr('Control de IVA y Obligaciones DIAN', 'VAT (IVA) and DIAN obligations control')}</h2>
+          <p className="text-xs text-slate-500 font-mono mt-1">{tr('Reglas tributarias locales aún no configuradas', 'Local tax rules not configured yet')}</p>
         </div>
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-sm text-amber-800">
-          <p className="font-semibold mb-1">Configuración fiscal pendiente</p>
-          <p>{metrics.fiscalNotice || `Las reglas del país ${metrics.fiscalCountry} no están cargadas. IVA, retenciones y topes se ocultan hasta cargar el régimen local.`}</p>
-          <p className="mt-2 text-xs">Ajusta tu país en <b>Configuración → Perfil fiscal</b> o vuelve a Colombia (CO) para ver el Estatuto Tributario y el simulador de IVA.</p>
+          <p className="font-semibold mb-1">{tr('Configuración fiscal pendiente', 'Tax setup pending')}</p>
+          <p>{metrics.fiscalNotice || tr(`Las reglas del país ${metrics.fiscalCountry} no están cargadas. IVA, retenciones y topes se ocultan hasta cargar el régimen local.`, `The rules for ${metrics.fiscalCountry} are not loaded. VAT (IVA), withholding and thresholds are hidden until the local regime is loaded.`)}</p>
+          <p className="mt-2 text-xs">{tr(<>Ajusta tu país en <b>Configuración → Perfil fiscal</b> o vuelve a Colombia (CO) para ver el Estatuto Tributario y el simulador de IVA.</>, <>Set your country in <b>Settings → Tax profile</b> or switch back to Colombia (CO) to see the Tax Statute (Estatuto Tributario) and the VAT (IVA) simulator.</>)}</p>
         </div>
       </div>
     );
@@ -97,8 +100,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
 
       {/* Header */}
       <div className="border-b border-[#2a2620] pb-5">
-        <h2 className="text-xl font-display font-medium text-blue-500">Control de IVA y Obligaciones DIAN</h2>
-        <p className="text-xs text-[#a39d8e] font-mono mt-1">Evaluación de responsabilidad tributaria bajo el Estatuto Colombiano 2026</p>
+        <h2 className="text-xl font-display font-medium text-blue-500">{tr('Control de IVA y Obligaciones DIAN', 'VAT (IVA) and DIAN obligations control')}</h2>
+        <p className="text-xs text-[#a39d8e] font-mono mt-1">{tr('Evaluación de responsabilidad tributaria bajo el Estatuto Tributario vigente en', 'Tax liability assessment under the Tax Statute (Estatuto Tributario) in force in')} {parametrosLegalesVigentes().anio}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -107,16 +110,16 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
         <div className="lg:col-span-6 bg-[#161412] border border-[#2a2620] rounded-lg overflow-hidden pb-6">
           <div className="bg-white/[0.02] border-b border-[#2a2620] px-5 py-4 flex items-center justify-between">
             <h3 className="text-xs font-mono tracking-widest text-[#a39d8e] uppercase font-semibold">
-              Chequeo del Art. 437 del Estatuto Tributario
+              {tr('Chequeo del Art. 437 del Estatuto Tributario', 'Article 437 Tax Statute check')}
             </h3>
             <span className="text-[10px] font-mono bg-amber-500/10 text-blue-500 px-2 py-0.5 rounded uppercase font-bold">
-              Límite: 3.500 UVT ({formatCop(limite3500Uvt)})
+              {tr('Límite: 3.500 UVT', 'Limit: 3,500 UVT')} ({formatCop(limite3500Uvt)})
             </span>
           </div>
 
           <div className="p-5 space-y-4 text-xs font-sans">
             <p className="text-[11px] text-[#a39d8e] leading-relaxed">
-              Para permanecer en el **Régimen Simplificado (No responsable de IVA)** en Colombia, Mafe debe cumplir con TODOS los siguientes requisitos simultáneos. Si alguno falla, pasas a Régimen Común.
+              {tr('Para permanecer en el **Régimen Simplificado (No responsable de IVA)** en Colombia, Mafe debe cumplir con TODOS los siguientes requisitos simultáneos. Si alguno falla, pasas a Régimen Común.', 'To stay in the **Simplified Regime (not responsible for VAT/IVA)** in Colombia, Mafe must meet ALL of the following requirements at the same time. If any one fails, you move to the Common Regime.')}
             </p>
 
             <div className="space-y-3 pt-2">
@@ -130,13 +133,13 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-1">
-                  <span className="font-semibold block text-[#e8e3d8]">1. Ventas anuales por debajo de 3.500 UVT</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('1. Ventas anuales por debajo de 3.500 UVT', '1. Annual sales below 3,500 UVT')}</span>
                   <span className="text-[11px] text-[#8a8377] block">
-                    Tus ventas anualizadas estimadas son de <b className={isIngresosTopeSuperado ? 'text-rose-500' : 'text-slate-900'}>{formatCop(proyeccionAnualIngresos)}</b>. Límite: {formatCop(limite3500Uvt)}.
+                    {tr('Tus ventas anualizadas estimadas son de', 'Your estimated annualized sales are')} <b className={isIngresosTopeSuperado ? 'text-rose-500' : 'text-slate-900'}>{formatCop(proyeccionAnualIngresos)}</b>. {tr('Límite', 'Limit')}: {formatCop(limite3500Uvt)}.
                   </span>
                   {isIngresosTopeSuperado && (
                     <span className="text-[10px] text-rose-500 font-mono font-bold block">
-                      ⚠ ALERTA: Has superado el tope automático legal del periodo.
+                      {tr('⚠ ALERTA: Has superado el tope automático legal del periodo.', '⚠ ALERT: You have exceeded the automatic legal threshold for the period.')}
                     </span>
                   )}
                 </div>
@@ -151,8 +154,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-0.5">
-                  <span className="font-semibold block text-[#e8e3d8]">2. Establecimientos de comercio</span>
-                  <span className="text-[11px] text-[#8a8377] block">No poseer más de un establecimiento de comercio, oficina o local físico comercial.</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('2. Establecimientos de comercio', '2. Commercial establishments')}</span>
+                  <span className="text-[11px] text-[#8a8377] block">{tr('No poseer más de un establecimiento de comercio, oficina o local físico comercial.', 'Do not own more than one commercial establishment, office or physical business premises.')}</span>
                 </div>
               </div>
 
@@ -165,8 +168,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-0.5">
-                  <span className="font-semibold block text-[#e8e3d8]">3. Actividades operadas bajo Franquicia</span>
-                  <span className="text-[11px] text-[#8a8377] block">Que en el local no se desarrollen actividades bajo franquicia, regalía ni concesión marcaria.</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('3. Actividades operadas bajo Franquicia', '3. Activities operated under a franchise')}</span>
+                  <span className="text-[11px] text-[#8a8377] block">{tr('Que en el local no se desarrollen actividades bajo franquicia, regalía ni concesión marcaria.', 'No activities at the premises may be run under a franchise, royalty or trademark concession.')}</span>
                 </div>
               </div>
 
@@ -179,8 +182,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-0.5">
-                  <span className="font-semibold block text-[#e8e3d8]">4. Calidad de Usuario Aduanero</span>
-                  <span className="text-[11px] text-[#8a8377] block">No ser calificado como usuario aduanero (los exportadores de servicios exentos Art. 481 están autorizados).</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('4. Calidad de Usuario Aduanero', '4. Customs user status')}</span>
+                  <span className="text-[11px] text-[#8a8377] block">{tr('No ser calificado como usuario aduanero (los exportadores de servicios exentos Art. 481 están autorizados).', 'Not being classified as a customs user (exempt service exporters under Art. 481 are allowed).')}</span>
                 </div>
               </div>
 
@@ -193,8 +196,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-0.5">
-                  <span className="font-semibold block text-[#e8e3d8]">5. Contratos individuales menores a 3.500 UVT</span>
-                  <span className="text-[11px] text-[#8a8377] block">No haber celebrado contratos de venta individuales mayor o igual a {formatCop(limite3500Uvt)} en este ejercicio fiscal.</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('5. Contratos individuales menores a 3.500 UVT', '5. Individual contracts below 3,500 UVT')}</span>
+                  <span className="text-[11px] text-[#8a8377] block">{tr('No haber celebrado contratos de venta individuales mayor o igual a', 'Not having signed individual sales contracts of')} {formatCop(limite3500Uvt)} {tr('en este ejercicio fiscal.', 'or more in this fiscal year.')}</span>
                 </div>
               </div>
 
@@ -207,8 +210,8 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   className="w-4 h-4 accent-blue-500 mt-0.5"
                 />
                 <div className="space-y-0.5">
-                  <span className="font-semibold block text-[#e8e3d8]">6. Consignaciones bancarias anuales</span>
-                  <span className="text-[11px] text-[#8a8377] block">Consignaciones, depósitos o inversiones financieras totales en el año deben ser menores a 3.500 UVT.</span>
+                  <span className="font-semibold block text-[#e8e3d8]">{tr('6. Consignaciones bancarias anuales', '6. Annual bank deposits')}</span>
+                  <span className="text-[11px] text-[#8a8377] block">{tr('Consignaciones, depósitos o inversiones financieras totales en el año deben ser menores a 3.500 UVT.', 'Total deposits, bank transfers in or financial investments during the year must be below 3,500 UVT.')}</span>
                 </div>
               </div>
 
@@ -218,12 +221,12 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
             {criteria1 && criteria2 && criteria3 && criteria4 && criteria5 && criteria6 ? (
               <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded text-emerald-500 flex items-center gap-2 mt-4 font-mono text-[11px]">
                 <ShieldCheck className="w-4.5 h-4.5 text-emerald-500 shrink-0" />
-                <span>Cumples con todo el estatuto simplificado. No eres responsable de IVA.</span>
+                <span>{tr('Cumples con todo el estatuto simplificado. No eres responsable de IVA.', 'You meet every simplified-regime requirement. You are not responsible for VAT (IVA).')}</span>
               </div>
             ) : (
               <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded text-rose-500 flex items-center gap-2 mt-4 font-mono text-[11px]">
                 <AlertTriangle className="w-4.5 h-4.5 text-rose-500 shrink-0" />
-                <span>Déficit normativo: Eres o debes registrarte legalmente como responsable de IVA.</span>
+                <span>{tr('Déficit normativo: Eres o debes registrarte legalmente como responsable de IVA.', 'Compliance gap: you are, or must legally register as, responsible for VAT (IVA).')}</span>
               </div>
             )}
 
@@ -235,18 +238,18 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
           <div className="bg-white/[0.02] border-b border-[#2a2620] px-5 py-4 flex items-center gap-2">
             <ArrowRightLeft className="w-4 h-4 text-blue-500" />
             <h3 className="text-xs font-mono tracking-widest text-[#a39d8e] uppercase font-semibold">
-              Simulador del Cruce de IVA Bimestral
+              {tr('Simulador del Cruce de IVA Bimestral', 'Bimonthly VAT (IVA) offset simulator')}
             </h3>
           </div>
 
           <div className="p-5 space-y-5 text-xs font-sans">
             <p className="text-[11px] text-[#a39d8e] leading-relaxed">
-              En el régimen común, debes realizar una declaración bimestral restando el IVA que pagas en tus compras de servicios o insumos (IVA Descontable) del IVA que le cobraste a tus clientes nacionales (IVA Generado).
+              {tr('En el régimen común, debes realizar una declaración bimestral restando el IVA que pagas en tus compras de servicios o insumos (IVA Descontable) del IVA que le cobraste a tus clientes nacionales (IVA Generado).', 'Under the common regime, you must file a bimonthly return subtracting the VAT you pay on purchases of services or supplies (deductible VAT) from the VAT you charged your domestic clients (VAT generated).')}
             </p>
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-[#a39d8e] text-[10px] uppercase font-mono mb-1.5">IVA Generado (Tus Ventas)</label>
+                <label className="block text-[#a39d8e] text-[10px] uppercase font-mono mb-1.5">{tr('IVA Generado (Tus Ventas)', 'VAT generated (your sales)')}</label>
                 <input
                   type="number"
                   min="0"
@@ -256,15 +259,15 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   placeholder="300000"
                 />
                 <p className="mt-1.5 text-[10px] text-[#8a8377] leading-snug">
-                  Calculado de tus ventas nacionales con IVA: <b className="text-blue-500">{formatCop(Math.round(ivaGeneradoCalculado))}</b>
+                  {tr('Calculado de tus ventas nacionales con IVA:', 'Calculated from your domestic sales with VAT:')} <b className="text-blue-500">{formatCop(Math.round(ivaGeneradoCalculado))}</b>
                   {ivaGenTouched && (
-                    <button type="button" onClick={() => { setIvaGenTouched(false); }} className="ml-1 text-blue-500 underline hover:no-underline">usar este</button>
+                    <button type="button" onClick={() => { setIvaGenTouched(false); }} className="ml-1 text-blue-500 underline hover:no-underline">{tr('usar este', 'use this')}</button>
                   )}
                 </p>
               </div>
 
               <div>
-                <label className="block text-[#a39d8e] text-[10px] uppercase font-mono mb-1.5">IVA Descontable (Tus Compras)</label>
+                <label className="block text-[#a39d8e] text-[10px] uppercase font-mono mb-1.5">{tr('IVA Descontable (Tus Compras)', 'Deductible VAT (your purchases)')}</label>
                 <input
                   type="number"
                   min="0"
@@ -274,9 +277,9 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
                   placeholder="100000"
                 />
                 <p className="mt-1.5 text-[10px] text-[#8a8377] leading-snug">
-                  Calculado del IVA indicado en tus pagos/egresos: <b className="text-blue-500">{formatCop(Math.round(ivaDescontableCalculado))}</b>
+                  {tr('Calculado del IVA indicado en tus pagos/egresos:', 'Calculated from the VAT listed in your payments/expenses:')} <b className="text-blue-500">{formatCop(Math.round(ivaDescontableCalculado))}</b>
                   {ivaDescTouched && (
-                    <button type="button" onClick={() => setIvaDescTouched(false)} className="ml-1 text-blue-500 underline hover:no-underline">usar este</button>
+                    <button type="button" onClick={() => setIvaDescTouched(false)} className="ml-1 text-blue-500 underline hover:no-underline">{tr('usar este', 'use this')}</button>
                   )}
                 </p>
               </div>
@@ -284,10 +287,10 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
 
             {/* Calculations Balance Block */}
             <div className="bg-[#13110f] border border-[#2a2620] p-4 rounded-lg space-y-4">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8a8377] block text-center border-b border-[#2a2620]/50 pb-2">Resultado Matemático Fiscal</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8a8377] block text-center border-b border-[#2a2620]/50 pb-2">{tr('Resultado Matemático Fiscal', 'Tax calculation result')}</span>
               
               <div className="flex justify-between items-center text-[#e8e3d8]">
-                <span>Saldo Bruto Netiado:</span>
+                <span>{tr('Saldo Bruto Netiado:', 'Gross netted balance:')}</span>
                 <span className="font-mono font-bold text-lg" style={{ color: esSaldoAPagar ? 'var(--danger)' : (esSaldoAFavor ? 'var(--success)' : 'var(--text)') }}>
                   {formatCop(Math.abs(saldoIvaNettoValue))}
                 </span>
@@ -295,19 +298,19 @@ export default function ImpuestosIva({ data, metrics, formatCop }: ImpuestosIvaP
 
               {esSaldoAPagar && (
                 <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded text-rose-500 leading-relaxed text-[11px]">
-                  <strong>📋 Pago a la DIAN</strong>: Debes presentar declaración de IVA y consignar un saldo de <strong>{formatCop(saldoIvaNettoValue)}</strong>. Esto es dinero recaudado de tus clientes, no un costo directo de Ferova.
+                  <strong>{tr('📋 Pago a la DIAN', '📋 Payment to the DIAN')}</strong>: {tr('Debes presentar declaración de IVA y consignar un saldo de', 'You must file a VAT (IVA) return and pay a balance of')} <strong>{formatCop(saldoIvaNettoValue)}</strong>. {tr('Esto es dinero recaudado de tus clientes, no un costo directo de Ferova.', 'This is money collected from your clients, not a direct cost for Ferova.')}
                 </div>
               )}
 
               {esSaldoAFavor && (
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded text-emerald-500 leading-relaxed text-[11px]">
-                  <strong>🌟 Saldo a Favor</strong>: Tienes un saldo a favor de <strong>{formatCop(Math.abs(saldoIvaNettoValue))}</strong>. Puedes compensarlo o arrastrarlo en el próximo bimestre para pagar menos IVA descontando compras futuras.
+                  <strong>{tr('🌟 Saldo a Favor', '🌟 Credit balance')}</strong>: {tr('Tienes un saldo a favor de', 'You have a credit balance of')} <strong>{formatCop(Math.abs(saldoIvaNettoValue))}</strong>. {tr('Puedes compensarlo o arrastrarlo en el próximo bimestre para pagar menos IVA descontando compras futuras.', 'You can offset it or carry it into the next bimonthly period to pay less VAT (IVA) by deducting future purchases.')}
                 </div>
               )}
 
               {saldoIvaNettoValue === 0 && (
                 <div className="p-3 bg-white/[0.02] border border-[#2a2620] rounded text-[#8a8377] text-center text-[11px]">
-                  Ingresa montos simulados de IVA para evaluar el cruce.
+                  {tr('Ingresa montos simulados de IVA para evaluar el cruce.', 'Enter simulated VAT (IVA) amounts to evaluate the offset.')}
                 </div>
               )}
             </div>

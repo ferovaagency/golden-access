@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bell, AlertTriangle, TrendingDown, Zap, CheckCircle2, X } from 'lucide-react';
 import { db } from '../lib/db';
+import { useTr } from '../i18n/locale';
 import { listMyNotifications, markNotificationRead } from '../lib/userEngagementService';
 
 interface BlindspotRow {
@@ -32,6 +33,7 @@ type Props = { userId: string; onNavigate?: (tab: string) => void };
 const READ_KEY = 'ferova.notif.read';
 
 export default function NotificationsBell({ userId, onNavigate }: Props) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notif[]>([]);
   const [readSet, setReadSet] = useState<Set<string>>(() => {
@@ -71,13 +73,13 @@ export default function NotificationsBell({ userId, onNavigate }: Props) {
         actionTab: r.action_route,
         createdAt: r.detected_at,
       }));
-      const direct = personal.map((notification) => ({ id: notification.id, title: notification.title, detail: notification.message, urgency: 'low' as const, category: `De ${notification.sender_name}`, createdAt: notification.created_at, actionTab: notification.action_tab, personal: true }));
+      const direct = personal.map((notification) => ({ id: notification.id, title: notification.title, detail: notification.message, urgency: 'low' as const, category: tr(`De ${notification.sender_name}`, `From ${notification.sender_name}`), createdAt: notification.created_at, actionTab: notification.action_tab, personal: true }));
       setItems([...direct, ...blindspots].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
       const alreadyRead = new Set(personal.filter((notification) => notification.read_at).map((notification) => notification.id));
       if (alreadyRead.size) setReadSet((current) => new Set([...current, ...alreadyRead]));
     })();
     return () => { cancelled = true; };
-  }, [userId, open]);
+  }, [userId, open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unread = useMemo(() => items.filter(i => !readSet.has(i.id)).length, [items, readSet]);
 
@@ -96,7 +98,7 @@ export default function NotificationsBell({ userId, onNavigate }: Props) {
       <button
         onClick={() => setOpen(o => !o)}
         className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:text-slate-900 hover:border-slate-300 transition"
-        title="Notificaciones"
+        title={tr('Notificaciones', 'Notifications')}
       >
         <Bell className="w-4 h-4" />
         {unread > 0 && (
@@ -112,12 +114,12 @@ export default function NotificationsBell({ userId, onNavigate }: Props) {
           <div className="absolute right-0 mt-2 w-[360px] max-h-[520px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
               <div>
-                <p className="text-sm font-semibold text-slate-900">Notificaciones inteligentes</p>
-                <p className="text-[11px] text-slate-400">Alertas de Ferova One y mensajes de María Fernanda</p>
+                <p className="text-sm font-semibold text-slate-900">{tr('Notificaciones inteligentes', 'Smart notifications')}</p>
+                <p className="text-[11px] text-slate-400">{tr('Alertas de Ferova One y mensajes de María Fernanda', 'Ferova One alerts and messages from María Fernanda')}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {unread > 0 && (
-                  <button onClick={markAllRead} className="text-[11px] text-blue-600 hover:underline">Marcar leído</button>
+                  <button onClick={markAllRead} className="text-[11px] text-blue-600 hover:underline">{tr('Marcar leído', 'Mark as read')}</button>
                 )}
                 <button onClick={() => setOpen(false)} className="p-1 text-slate-400 hover:text-slate-700"><X className="w-3.5 h-3.5" /></button>
               </div>
@@ -126,8 +128,8 @@ export default function NotificationsBell({ userId, onNavigate }: Props) {
               {items.length === 0 && (
                 <div className="px-4 py-10 text-center">
                   <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-500 mb-2" />
-                  <p className="text-sm font-semibold text-slate-700">Todo tranquilo</p>
-                  <p className="text-[11px] text-slate-400 mt-1">Sin puntos ciegos activos</p>
+                  <p className="text-sm font-semibold text-slate-700">{tr('Todo tranquilo', 'All clear')}</p>
+                  <p className="text-[11px] text-slate-400 mt-1">{tr('Sin puntos ciegos activos', 'No active blind spots')}</p>
                 </div>
               )}
               {items.map(n => {

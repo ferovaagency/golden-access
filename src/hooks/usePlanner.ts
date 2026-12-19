@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { plannerService, type CompleteTaskResult, type CreatePlannerBlockInput, type PlannerBlock, type PlannerBriefing, type PlannerClient, type PlannerDraft, type PlannerInbox, type PlannerInsight, type PlannerServiceOption, type PlannerTask, type UpdatePlannerTaskInput } from '../lib/plannerService';
 import { countTodayAutoActions } from '../lib/auditLogService';
 import { assertWithinLimit, isLimitError } from '../lib/planGate';
+import { useTr } from '../i18n/locale';
 
 function today() { return todayInTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Bogota'); }
 
@@ -16,6 +17,11 @@ function todayInTimeZone(timeZone: string, instant = new Date()) {
 }
 
 export function usePlanner() {
+  // tr cambia en cada render: se guarda en un ref para no invalidar los useCallback.
+  const trHook = useTr();
+  const trRef = useRef(trHook);
+  trRef.current = trHook;
+  const tr = (es: string, en: string) => trRef.current(es, en);
   const [inbox, setInbox] = useState<PlannerInbox[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [clients, setClients] = useState<PlannerClient[]>([]);
@@ -34,7 +40,7 @@ export function usePlanner() {
   const [calendar, setCalendar] = useState<{ estado: 'conectado' | 'sin_conexion' | 'error'; eventos: number; detalle: string | null } | null>(null);
   const checkCalendar = useCallback(async () => {
     try { setCalendar(await plannerService.calendarStatus(date)); }
-    catch (err: any) { setCalendar({ estado: 'error', eventos: 0, detalle: err?.message || 'Sin respuesta.' }); }
+    catch (err: any) { setCalendar({ estado: 'error', eventos: 0, detalle: err?.message || tr('Sin respuesta.', 'No response.') }); }
   }, [date]);
 
   const revealFirstPlannedDay = useCallback((plannedBlocks: Array<{ starts_at: string }> | undefined, zone: string) => {
@@ -94,7 +100,7 @@ export function usePlanner() {
       if (data?.service_avg_minutes) setServiceAvgMinutes(data.service_avg_minutes);
       return data?.drafts || [];
     } catch (err: any) {
-      setError(err?.message || 'No fue posible interpretar el texto.');
+      setError(err?.message || tr('No fue posible interpretar el texto.', 'We couldn\'t interpret the text.'));
       return [];
     } finally {
       setBusy(null);
@@ -113,7 +119,7 @@ export function usePlanner() {
       catch (limit) { if (isLimitError(limit)) { setError(limit.message); return false; } throw limit; }
       const { data, error: err } = await plannerService.commitDrafts(drafts);
       if (err || !data?.ok) {
-        setError(err?.message || data?.message || 'No fue posible guardar las tareas.');
+        setError(err?.message || data?.message || tr('No fue posible guardar las tareas.', 'We couldn\'t save the tasks.'));
         await refresh();
         return false;
       }
@@ -126,7 +132,7 @@ export function usePlanner() {
       await refresh();
       return true;
     } catch (err: any) {
-      setError(err?.message || 'No fue posible guardar las tareas.');
+      setError(err?.message || tr('No fue posible guardar las tareas.', 'We couldn\'t save the tasks.'));
       return false;
     } finally {
       setBusy(null);
@@ -149,7 +155,7 @@ export function usePlanner() {
       }
       await refresh();
     } catch (err: any) {
-      setError(err?.message || 'No fue posible clasificar las tareas.');
+      setError(err?.message || tr('No fue posible clasificar las tareas.', 'We couldn\'t classify the tasks.'));
     } finally {
       setBusy(null);
     }
@@ -168,7 +174,7 @@ export function usePlanner() {
       }
       await refresh();
     } catch (err: any) {
-      setError(err?.message || 'No fue posible organizar la agenda.');
+      setError(err?.message || tr('No fue posible organizar la agenda.', 'We couldn\'t organize your schedule.'));
     } finally {
       setBusy(null);
     }
@@ -197,7 +203,7 @@ export function usePlanner() {
       await refresh();
       return result;
     } catch (err: any) {
-      setError(err.message || 'No fue posible completar la tarea.');
+      setError(err.message || tr('No fue posible completar la tarea.', 'We couldn\'t complete the task.'));
       throw err;
     } finally {
       setBusy(null);
@@ -206,25 +212,25 @@ export function usePlanner() {
   const startTask = useCallback(async (id: string) => {
     setBusy('task'); setError(null);
     try { await plannerService.startTask(id); await refresh(); }
-    catch (err: any) { setError(err.message || 'No fue posible iniciar la tarea.'); throw err; }
+    catch (err: any) { setError(err.message || tr('No fue posible iniciar la tarea.', 'We couldn\'t start the task.')); throw err; }
     finally { setBusy(null); }
   }, [refresh]);
   const setResponsable = useCallback(async (id: string, responsableUserId: string | null) => {
     setError(null);
     try { await plannerService.setResponsable(id, responsableUserId); }
-    catch (err: any) { setError(err?.message || 'No fue posible asignar la tarea.'); }
+    catch (err: any) { setError(err?.message || tr('No fue posible asignar la tarea.', 'We couldn\'t assign the task.')); }
     finally { await refresh(); }
   }, [refresh]);
   const pauseTask = useCallback(async (id: string) => {
     setBusy('task'); setError(null);
     try { await plannerService.pauseTask(id); await refresh(); }
-    catch (err: any) { setError(err.message || 'No fue posible pausar la tarea.'); throw err; }
+    catch (err: any) { setError(err.message || tr('No fue posible pausar la tarea.', 'We couldn\'t pause the task.')); throw err; }
     finally { setBusy(null); }
   }, [refresh]);
   const updateTask = useCallback(async (id: string, input: UpdatePlannerTaskInput) => {
     setBusy('task'); setError(null);
     try { const result = await plannerService.updateTask(id, input); await refresh(); return result; }
-    catch (err: any) { setError(err.message || 'No fue posible actualizar la tarea.'); throw err; }
+    catch (err: any) { setError(err.message || tr('No fue posible actualizar la tarea.', 'We couldn\'t update the task.')); throw err; }
     finally { setBusy(null); }
   }, [refresh]);
   const postponeTask = useCallback(async (id: string) => { await plannerService.postponeTask(id); await refresh(); }, [refresh]);
@@ -239,7 +245,7 @@ export function usePlanner() {
       if (status === 'done') { await plannerService.completeTask(id); }
       else await plannerService.setStatus(id, status as any);
     }
-    catch (err: any) { setError(err?.message || 'No fue posible cambiar el estado de la tarea.'); }
+    catch (err: any) { setError(err?.message || tr('No fue posible cambiar el estado de la tarea.', 'We couldn\'t change the task status.')); }
     finally { await refresh(); }
   }, [refresh]);
   const deleteTask = useCallback(async (id: string) => { await plannerService.deleteTask(id); await refresh(); }, [refresh]);
@@ -250,7 +256,7 @@ export function usePlanner() {
       await plannerService.createBlock(input);
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'No fue posible crear el bloque.');
+      setError(err.message || tr('No fue posible crear el bloque.', 'We couldn\'t create the block.'));
       throw err;
     } finally {
       setBusy(null);
@@ -259,13 +265,13 @@ export function usePlanner() {
   const updateBlock = useCallback(async (id: string, input: Parameters<typeof plannerService.updateBlock>[1]) => {
     setBusy('block'); setError(null);
     try { await plannerService.updateBlock(id, input); await refresh(); }
-    catch (err: any) { setError(err?.message || 'No fue posible editar el bloque.'); throw err; }
+    catch (err: any) { setError(err?.message || tr('No fue posible editar el bloque.', 'We couldn\'t edit the block.')); throw err; }
     finally { setBusy(null); }
   }, [refresh]);
   const deleteBlock = useCallback(async (id: string, scope: 'one' | 'series' = 'one') => {
     setBusy('block'); setError(null);
     try { const n = await plannerService.deleteBlock(id, scope); await refresh(); return n; }
-    catch (err: any) { setError(err?.message || 'No fue posible eliminar el bloque.'); throw err; }
+    catch (err: any) { setError(err?.message || tr('No fue posible eliminar el bloque.', 'We couldn\'t delete the block.')); throw err; }
     finally { setBusy(null); }
   }, [refresh]);
   const dismissInsight = useCallback(async (id: string) => { await plannerService.dismissInsight(id); setInsights((prev) => prev.filter((i) => i.id !== id)); }, []);
