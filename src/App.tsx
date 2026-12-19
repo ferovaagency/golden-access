@@ -635,7 +635,9 @@ function AppInner() {
     finEstado: { entitlement: 'finance_advanced', nombre: tr('Estado de resultados y presupuesto', 'Income statement and budget') },
     iva: { entitlement: 'finance_advanced', nombre: tr('IVA', 'VAT (IVA)') },
     alertas: { entitlement: 'finance_advanced', nombre: tr('Alertas DIAN y topes', 'DIAN alerts and thresholds') },
-    memoria: { entitlement: 'finance_advanced', nombre: tr('Memoria del negocio', 'Business memory') },
+    // Memoria: abierta en todos los planes desde el 18-dic-2026 (Gratis escribe
+    // notas a mano; Medio suma la revisión nocturna; Pro el historial y todos
+    // los módulos). El reparto lo aplica el servidor (brain-knowledge).
     // Pro.
     kpisOperativos: { entitlement: 'advanced_analytics', nombre: tr('Metas de MRR y seguimiento', 'MRR goals and tracking') },
     holding: { entitlement: 'team_management', nombre: tr('Varias empresas (holding)', 'Multiple companies (holding)') },
@@ -726,7 +728,7 @@ function AppInner() {
         { id: 'profesionales', label: tr('Buscar profesionales', 'Find professionals'), hint: tr('Pega el puesto o perfil que buscas y ve quién encaja', 'Paste the role or profile you are looking for and see who fits') },
       ] : []),
       { id: 'plan', label: tr('Plan y suscripción', 'Plan and subscription'), hint: tr('Plan, pagos y cancelación', 'Plan, payments and cancellation') },
-      gatedItem('memoria', tr('Memoria', 'Memory'), tr('Cerebro del negocio: lo que sabe de ti y de tu operación', 'Business brain: what it knows about you and your operation')),
+      { id: 'memoria', label: tr('Memoria', 'Memory'), hint: tr('Cerebro del negocio: lo que sabe de ti y de tu operación', 'Business brain: what it knows about you and your operation') },
       ...(isTeam ? [{ id: 'admin', label: tr('Administración Ferova', 'Ferova administration'), hint: tr('Usuarios, planes, feedback y operaciones', 'Users, plans, feedback and operations') }] : []),
     ] },
   ];

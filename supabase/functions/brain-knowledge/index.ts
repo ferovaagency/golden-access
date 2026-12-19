@@ -2,6 +2,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { embedAndStoreChunks } from "../_shared/brain.ts";
 import { resolveActiveContext } from "../_shared/account.ts";
+import { capacidadCerebro, detectarSensible, esSeccion, mencionaPrecio, claveTitulo, NOTA_PRECIOS, seccionPorDefecto } from "../_shared/cerebro.ts";
+import { aplicarPropuestaManual, revisarBandejaCuenta, type FilaBandeja } from "../_shared/cerebro-revision.ts";
+import { resolvePlanForAccount } from "../_shared/plan.ts";
 
 // CRUD de la memoria del negocio (cerebro) para la pantalla de Memoria.
 //
@@ -21,6 +24,14 @@ import { resolveActiveContext } from "../_shared/account.ts";
 // La cuenta activa se resuelve en la base (`active_context_for_user`), no desde
 // la petición: esta función usa service_role y se salta la RLS, así que estas
 // comprobaciones SON el control de acceso.
+//
+// CEREBRO (beta de Ferova Brain, 18-dic-2026): ver _shared/cerebro.ts.
+//   · Lo que escribe el dueño de la cuenta (o cada quien en lo privado) se
+//     aplica al instante. Lo que un colaborador cambia en lo del negocio entra
+//     como propuesta a la Bandeja.
+//   · Nada sensible: se rechaza al guardar.
+//   · Bandeja: aplicar o descartar a mano; "Revisar ahora" con IA (Medio y Pro).
+//   · Historial con deshacer (Pro).
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -109,9 +120,36 @@ Deno.serve(async (req) => {
     const isAdmin = isTeam && ["owner", "admin"].includes((member as { rol?: string }).rol || "");
 
     const { accountId, orgId } = await resolveActiveContext(admin, userId);
+    const esDueno = userId === accountId;
+
+    // Plan de la cuenta activa (decide revisión con IA e historial).
+    let ownerEmail = email;
+    if (!esDueno) {
+      const { data: owner } = await admin.auth.admin.getUserById(accountId);
+      ownerEmail = owner?.user?.email || "";
+    }
+    const plan = await resolvePlanForAccount(admin, accountId, ownerEmail);
+    const cap = capacidadCerebro(plan, isTeam);
 
     const payload = await req.json().catch(() => ({}));
     const action = payload?.action as string;
+    const pickSeccion = (value: unknown) => (esSeccion(value) ? value : null);
+    const fuenteDe = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 300) : "");
+    /** Aviso (no bloquea) cuando el dueño escribe un precio fuera de su nota. */
+    const avisoPrecio = (title: string, content: string, seccion: string | null) =>
+      seccion !== NOTA_PRECIOS && claveTitulo(title) !== claveTitulo(NOTA_PRECIOS) && mencionaPrecio(content)
+        ? `Esta nota menciona un precio. Regla del cerebro: los precios viven en la nota "${NOTA_PRECIOS}".`
+        : null;
+    /** Propuesta a la Bandeja (colaborador sobre lo del negocio). */
+    const proponer = async (fila: { owner: string; knowledge_id: string | null; titulo: string; contenido: string; seccion: string | null; fuente: string }) => {
+      const { data, error } = await admin.from("ferova_brain_bandeja").insert({
+        owner_user_id: fila.owner, org_id: orgId, account_id: accountId, knowledge_id: fila.knowledge_id,
+        titulo: fila.titulo, contenido: fila.contenido, seccion: fila.seccion, fuente: fila.fuente || null,
+        origen: "persona", es_del_dueno: false, created_by: userId,
+      }).select("id").single();
+      if (error || !data) return json({ ok: false, message: error?.message || "No se pudo enviar a la Bandeja." }, 500);
+      return json({ ok: true, propuesta: true, id: data.id, message: "Quedó en la Bandeja: el dueño de la cuenta o la revisión de la noche la aplica." });
+    };
 
     // Permiso sobre una fila:
     //   sin dueño  => cerebro de Ferova, sólo un admin del equipo;
@@ -126,8 +164,17 @@ Deno.serve(async (req) => {
       const filtros = [`owner_user_id.eq.${accountId}`, `owner_user_id.eq.${userId}`];
       if (isTeam) filtros.push("owner_user_id.is.null");
       const base = "id, title, content, source, tags, owner_user_id, org_id, created_at, updated_at";
+      const documental = `${base}, tipo, area, estado, enlace_origen, fecha_revision, bitacora`;
       const leer = (cols: string): any => admin.from("ferova_knowledge").select(cols).or(filtros.join(",")).order("updated_at", { ascending: false }).limit(500);
-      let { data, error }: { data: any[] | null; error: any } = await leer(`${base}, tipo, area, estado, enlace_origen, fecha_revision, bitacora`);
+      // Con la migración del cerebro (20261218150000) se leen sección, fuente y
+      // la última edición del dueño; sin ella, lo del sistema documental; y sin
+      // éste, lo básico. Así la Memoria nunca queda en blanco por una migración
+      // pendiente (la sección se deduce en seccionPorDefecto).
+      let { data, error }: { data: any[] | null; error: any } = await leer(`${documental}, seccion, fuente, dueno_edito_at`);
+      if (error && esColumnaFaltante(error)) {
+        console.error("[brain-knowledge] faltan columnas del cerebro; aplicar 20261218150000", error.message);
+        ({ data, error } = await leer(documental));
+      }
       if (error && esColumnaFaltante(error)) {
         // Base sin la migración 20261001020000_memoria_sistema_documental: se lee
         // lo básico y se completa con los valores por defecto de esa migración,
@@ -143,8 +190,22 @@ Deno.serve(async (req) => {
         // `global` es la etiqueta que la pantalla ya entiende como "lo que ve
         // todo el equipo de este negocio".
         alcance: k.owner_user_id === userId && k.owner_user_id !== accountId ? "privado" : "global",
+        seccion: esSeccion(k.seccion) ? k.seccion : seccionPorDefecto(k),
       }));
-      return json({ ok: true, items, is_admin: isAdmin });
+      const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
+      const [{ data: bandeja }, { data: revisiones }] = await Promise.all([
+        admin.from("ferova_brain_bandeja")
+          .select("id, owner_user_id, knowledge_id, titulo, contenido, seccion, fuente, origen, es_del_dueno, estado, nota_revision, created_by, created_at, revisada_at")
+          .eq("account_id", accountId)
+          .or(`estado.in.(pendiente,requiere_decision),revisada_at.gte.${hace14}`)
+          .in("owner_user_id", [accountId, userId])
+          .order("created_at", { ascending: false })
+          .limit(100),
+        admin.from("ferova_brain_revisiones").select("id, origen, aplicadas, requiere_decision, rechazadas, modulos, detalle, created_at")
+          .eq("account_id", accountId).order("created_at", { ascending: false }).limit(5),
+      ]);
+      const conPermiso = (bandeja || []).map((b: any) => ({ ...b, puede_decidir: b.owner_user_id === userId || (b.owner_user_id === accountId && esDueno) }));
+      return json({ ok: true, items, is_admin: isAdmin, es_dueno: esDueno, plan, capacidad: cap, bandeja: conPermiso, revisiones: revisiones || [] });
     }
 
     if (action === "create") {
@@ -153,6 +214,14 @@ Deno.serve(async (req) => {
       const scope = payload.scope === "privado" ? "privado" : "global";
       const tags = Array.isArray(payload.tags) ? payload.tags.slice(0, 20) : [];
       if (!title || !content) return json({ ok: false, message: "Faltan titulo o contenido." }, 400);
+      const sensible = detectarSensible(`${title}\n${content}`);
+      if (sensible) return json({ ok: false, message: `No se guardó: trae ${sensible}. El cerebro no guarda datos sensibles.` }, 400);
+      const seccion = pickSeccion(payload.seccion);
+      const fuente = fuenteDe(payload.fuente);
+      // Un colaborador no escribe directo en lo del negocio: propone.
+      if (scope === "global" && !esDueno) {
+        return await proponer({ owner: accountId, knowledge_id: null, titulo: title, contenido: content, seccion, fuente });
+      }
       // Sistema documental: lo que una persona escribe a mano queda Aprobado
       // (ella es la revisora), salvo que elija dejarlo "Por revisar" o
       // "Requiere decisión". Lo que escribe una IA entra siempre "Por revisar"
@@ -171,6 +240,8 @@ Deno.serve(async (req) => {
         .insert({
           title, content, owner_user_id: owner, org_id: orgId, source: "manual", tags, created_by: userId,
           tipo, area, estado, enlace_origen: enlace,
+          seccion: seccion || seccionPorDefecto({ tipo, area }), fuente: fuente || enlace || "Escrita a mano",
+          ultima_edicion_por: userId, dueno_edito_at: esDueno ? new Date().toISOString() : null,
           fecha_revision: estado === "Aprobado" ? new Date().toISOString().slice(0, 10) : null,
           revisado_por: estado === "Aprobado" ? userId : null,
           bitacora: [entrada(userId, "creada", payload.cambio)],
@@ -188,16 +259,25 @@ Deno.serve(async (req) => {
       }
       if (error || !data) return json({ ok: false, message: error?.message || "No se pudo crear." }, 500);
       await reembed(admin, data.id, content);
-      return json({ ok: true, id: data.id });
+      return json({ ok: true, id: data.id, aviso: avisoPrecio(title, content, seccion) });
     }
 
     if (action === "update") {
       const id = (payload.id || "").toString();
       if (!id) return json({ ok: false, message: "Falta id." }, 400);
-      const { data: row, error: rowErr } = await admin.from("ferova_knowledge").select("owner_user_id, content, bitacora").eq("id", id).maybeSingle();
+      const { data: row, error: rowErr } = await admin.from("ferova_knowledge").select("owner_user_id, title, content, seccion, bitacora").eq("id", id).maybeSingle();
       if (esColumnaFaltante(rowErr)) return json({ ok: false, message: "La Memoria necesita una actualización de la base para editar y revisar notas. Avísale al equipo de Ferova." }, 409);
       if (!row) return json({ ok: false, message: "No existe." }, 404);
       if (!canManage(row.owner_user_id)) return json({ ok: false, message: "Sin permiso." }, 403);
+      const nuevoTitulo = typeof payload.title === "string" ? payload.title.trim() : row.title;
+      const nuevoContenido = typeof payload.content === "string" ? payload.content.trim() : row.content;
+      const sensible = detectarSensible(`${nuevoTitulo}\n${nuevoContenido}`);
+      if (sensible) return json({ ok: false, message: `No se guardó: trae ${sensible}. El cerebro no guarda datos sensibles.` }, 400);
+      const fuente = fuenteDe(payload.fuente);
+      // Un colaborador que edita lo del negocio propone el cambio.
+      if (row.owner_user_id === accountId && !esDueno) {
+        return await proponer({ owner: accountId, knowledge_id: id, titulo: nuevoTitulo, contenido: nuevoContenido, seccion: pickSeccion(payload.seccion) || row.seccion, fuente: fuente || (payload.cambio || "").toString().trim() });
+      }
 
       const patch: Record<string, unknown> = {};
       if (typeof payload.title === "string") patch.title = payload.title.trim();
@@ -206,14 +286,18 @@ Deno.serve(async (req) => {
       if (pickTipo(payload.tipo)) patch.tipo = payload.tipo;
       if (payload.area === null || pickArea(payload.area)) patch.area = payload.area;
       if (typeof payload.enlace_origen === "string") patch.enlace_origen = payload.enlace_origen.trim().slice(0, 500) || null;
+      if (pickSeccion(payload.seccion)) patch.seccion = payload.seccion;
+      if (fuente) patch.fuente = fuente;
       if (Object.keys(patch).length === 0) return json({ ok: false, message: "Nada que actualizar." }, 400);
+      patch.ultima_edicion_por = userId;
+      if (esDueno || row.owner_user_id === userId) patch.dueno_edito_at = new Date().toISOString();
       // Un tema = una página viva: cada edición deja qué cambió.
       patch.bitacora = [...(Array.isArray(row.bitacora) ? row.bitacora : []), entrada(userId, "editada", payload.cambio)].slice(-100);
 
       const { error } = await admin.from("ferova_knowledge").update(patch).eq("id", id);
       if (error) return json({ ok: false, message: error.message }, 500);
       if (typeof patch.content === "string" && patch.content !== row.content) await reembed(admin, id, patch.content as string);
-      return json({ ok: true });
+      return json({ ok: true, aviso: avisoPrecio(nuevoTitulo, nuevoContenido, (patch.seccion as string) || row.seccion) });
     }
 
     // Revisión: Por revisar → Aprobado | Requiere decisión | Archivado.
@@ -236,6 +320,59 @@ Deno.serve(async (req) => {
         bitacora: [...(Array.isArray(row.bitacora) ? row.bitacora : []), entrada(userId, `estado:${estado}`, nota)].slice(-100),
       }).eq("id", id);
       if (error) return json({ ok: false, message: error.message }, 500);
+      return json({ ok: true });
+    }
+
+    // ---- Bandeja ------------------------------------------------------------
+    const filaDeBandeja = async (id: string): Promise<FilaBandeja | null> => {
+      const { data } = await admin.from("ferova_brain_bandeja").select("*").eq("id", id).eq("account_id", accountId).maybeSingle();
+      return (data as FilaBandeja) || null;
+    };
+    // Decide sobre una propuesta quien es dueño de la nota que resultaría:
+    // el dueño de la cuenta (lo del negocio) o la persona (lo privado).
+    const puedeDecidir = (fila: FilaBandeja) => fila.owner_user_id === userId || (fila.owner_user_id === accountId && esDueno);
+
+    if (action === "bandeja_aplicar" || action === "bandeja_descartar") {
+      const fila = await filaDeBandeja((payload.id || "").toString());
+      if (!fila) return json({ ok: false, message: "No existe." }, 404);
+      if (!puedeDecidir(fila)) return json({ ok: false, message: "Solo el dueño de la cuenta decide sobre esta propuesta." }, 403);
+      if (fila.estado === "aplicada" || fila.estado === "rechazada") return json({ ok: false, message: "Esta propuesta ya se cerró." }, 400);
+      if (action === "bandeja_descartar") {
+        const nota = typeof payload.nota === "string" && payload.nota.trim() ? payload.nota.trim().slice(0, 400) : "Descartada a mano.";
+        await admin.from("ferova_brain_bandeja").update({ estado: "rechazada", nota_revision: nota, revisada_at: new Date().toISOString() }).eq("id", fila.id);
+        return json({ ok: true });
+      }
+      const r = await aplicarPropuestaManual(admin, fila, userId, esDueno, LOVABLE_API_KEY || null);
+      return r.ok ? json({ ok: true, id: r.id }) : json({ ok: false, message: r.message }, 400);
+    }
+
+    if (action === "revisar_ahora") {
+      if (!esDueno) return json({ ok: false, message: "Solo el dueño de la cuenta revisa la Bandeja." }, 403);
+      if (!cap.revisionNocturna) return json({ ok: false, message: "La revisión con IA es del plan Medio en adelante. En Gratis, aplica o descarta cada propuesta a mano." }, 403);
+      const r = await revisarBandejaCuenta(admin, accountId, { origen: "manual", apiKey: LOVABLE_API_KEY || null, ownerId: accountId });
+      return json({ ok: true, ...r });
+    }
+
+    // ---- Historial (Pro) ------------------------------------------------------
+    if (action === "versiones" || action === "restaurar") {
+      if (!cap.historial) return json({ ok: false, message: "El historial con deshacer es del plan Pro." }, 403);
+      const id = (payload.id || "").toString();
+      const { data: row } = await admin.from("ferova_knowledge").select("id, owner_user_id, bitacora").eq("id", id).maybeSingle();
+      if (!row) return json({ ok: false, message: "No existe." }, 404);
+      if (!canManage(row.owner_user_id) || (row.owner_user_id === accountId && !esDueno)) return json({ ok: false, message: "Sin permiso." }, 403);
+      if (action === "versiones") {
+        const { data } = await admin.from("ferova_brain_versiones").select("id, title, content, seccion, fuente, motivo, created_at").eq("knowledge_id", id).order("created_at", { ascending: false }).limit(50);
+        return json({ ok: true, versiones: data || [] });
+      }
+      const { data: v } = await admin.from("ferova_brain_versiones").select("title, content, seccion, fuente, created_at").eq("id", (payload.version_id || "").toString()).eq("knowledge_id", id).maybeSingle();
+      if (!v) return json({ ok: false, message: "Esa versión no existe." }, 404);
+      const { error } = await admin.from("ferova_knowledge").update({
+        title: v.title, content: v.content, seccion: v.seccion, fuente: v.fuente,
+        ultima_edicion_por: userId, dueno_edito_at: new Date().toISOString(),
+        bitacora: [...(Array.isArray(row.bitacora) ? row.bitacora : []), entrada(userId, "restaurada", `Versión del ${String(v.created_at).slice(0, 10)}`)].slice(-100),
+      }).eq("id", id);
+      if (error) return json({ ok: false, message: error.message }, 500);
+      await reembed(admin, id, v.content);
       return json({ ok: true });
     }
 
