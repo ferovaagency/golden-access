@@ -49,15 +49,31 @@ const entrada = (by: string, accion: string, nota?: string | null): BitacoraEntr
  */
 async function ensureEmbeddings(admin: any, ids: string[]) {
   if (!LOVABLE_API_KEY || !ids.length) return;
-  const { data: embedded } = await admin.from("ferova_knowledge_embeddings").select("knowledge_id").in("knowledge_id", ids);
-  const done = new Set((embedded || []).map((row: { knowledge_id: string }) => row.knowledge_id));
+  // Por lotes: un `.in()` con cientos de UUID arma una URL demasiado larga y
+  // la consulta falla; entonces todo parecía "sin indexar" y se reindexaba (y
+  // duplicaba) en cada apertura de la Memoria.
+  const done = new Set<string>();
+  for (let i = 0; i < ids.length; i += 80) {
+    const { data: embedded, error } = await admin.from("ferova_knowledge_embeddings").select("knowledge_id").in("knowledge_id", ids.slice(i, i + 80));
+    if (error) { console.error("[brain-knowledge] ensureEmbeddings lookup", error); return; }
+    for (const row of embedded || []) done.add((row as { knowledge_id: string }).knowledge_id);
+  }
   const missing = ids.filter((id) => !done.has(id)).slice(0, 5);
   if (!missing.length) return;
   const { data: rows } = await admin.from("ferova_knowledge").select("id, content").in("id", missing);
   for (const row of rows || []) {
-    try { await embedAndStoreChunks(admin, row.id, row.content, LOVABLE_API_KEY); }
+    try { await embedAndStoreChunks(admin, row.id, row.content, LOVABLE_API_KEY, { replace: true }); }
     catch (e) { console.error("[brain-knowledge] ensureEmbeddings", e); }
   }
+}
+
+/** Corre en segundo plano: el listado no espera a la IA (antes cada apertura
+ *  hacía hasta 5 notas × N trozos de embeddings en serie y podía agotar el
+ *  tiempo de la función). */
+function enSegundoPlano(p: Promise<unknown>) {
+  const guarded = p.catch((e) => console.error("[brain-knowledge] background", e));
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(guarded);
 }
 
 async function reembed(admin: any, knowledgeId: string, content: string) {
@@ -112,7 +128,7 @@ Deno.serve(async (req) => {
         .order("updated_at", { ascending: false })
         .limit(500);
       if (error) return json({ ok: false, message: error.message }, 500);
-      await ensureEmbeddings(admin, (data || []).map((k: any) => k.id));
+      enSegundoPlano(ensureEmbeddings(admin, (data || []).map((k: any) => k.id)));
       const items = (data || []).map((k: any) => ({
         ...k,
         // `global` es la etiqueta que la pantalla ya entiende como "lo que ve
