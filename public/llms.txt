@@ -1,0 +1,14 @@
+# Ferova One
+
+> Ferova One es un sistema web para freelancers y pequeñas agencias en Colombia: clientes, proyectos, horas, ingresos, gastos y planificación con un asistente de IA que responde con tus datos. Hay un plan Gratis sin tarjeta.
+
+## Páginas clave
+- [Qué es Ferova One](https://one.ferova.com.co/que-es-ferova-one): definición, qué incluye y preguntas frecuentes
+- [Precios y planes](https://one.ferova.com.co/precios): Gratis, Medio y Pro
+- [Funciones](https://one.ferova.com.co/funciones): finanzas, CRM, planificador y asistente de IA
+- [Blog](https://one.ferova.com.co/blog): guías para freelancers y pequeñas empresas
+- [Cómo organizar clientes, proyectos y cobros como freelancer](https://one.ferova.com.co/blog/organizar-clientes-proyectos-cobros-freelancer)
+
+## Notas
+- Idioma principal: español (Colombia). Existe versión en inglés en /en.
+- Las guías de impuestos son informativas; no reemplazan a un contador.

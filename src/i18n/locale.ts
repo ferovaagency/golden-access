@@ -13,7 +13,7 @@ export const localeFromPath = (pathname: string): Locale =>
   /^\/en(\/|$)/.test(pathname) ? "en" : "es";
 
 /** Páginas sin traducción: no tienen versión /en. Misma lista en scripts/generate-sitemap.mjs. */
-export const ES_ONLY_PATHS = ["/reembolsos", "/subencargados", "/seguridad", "/novedades"];
+export const ES_ONLY_PATHS = ["/reembolsos", "/subencargados", "/seguridad", "/novedades", "/que-es-ferova-one"];
 
 /** Ruta pública en el idioma pedido. Recibe siempre la ruta en español ("/precios"). */
 export const localizePath = (path: string, locale: Locale): string =>
