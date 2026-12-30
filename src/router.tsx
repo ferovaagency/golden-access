@@ -33,6 +33,7 @@ const PricingPage = lazy(() => import("./marketing/pages/PricingPage"));
 const ContratarPage = lazy(() => import("./marketing/pages/ContratarPage"));
 const ProfesionalesPage = lazy(() => import("./marketing/pages/ProfesionalesPage"));
 const FormatoCuentaCobroPage = lazy(() => import("./marketing/pages/FormatoCuentaCobroPage"));
+const PlantillaFlujoCajaPage = lazy(() => import("./marketing/pages/PlantillaFlujoCajaPage"));
 const BlogIndexPage = lazy(() => import("./blog/pages/BlogIndexPage"));
 const BlogCategoryPage = lazy(() => import("./blog/pages/BlogCategoryPage"));
 const BlogPostPage = lazy(() => import("./blog/pages/BlogPostPage"));
@@ -115,6 +116,8 @@ export function AppRoutes() {
             <Route path="/contratar" element={<ContratarPage />} />
             <Route path="/profesionales" element={<ProfesionalesPage />} />
             <Route path="/formato-cuenta-de-cobro" element={<FormatoCuentaCobroPage />} />
+
+            <Route path="/recursos/plantilla-flujo-de-caja" element={<PlantillaFlujoCajaPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
             <Route path="/blog/categoria/:slug" element={<BlogCategoryPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
