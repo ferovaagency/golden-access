@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { logAiUsage } from "./ai-usage.ts";
+import { detectarSensible, seccionPorDefecto } from "./cerebro.ts";
 
 // Segundo cerebro de Ferova: helpers de memoria semántica.
 // Embeddings vía Lovable AI Gateway (mismo modelo que el bot de WhatsApp).
@@ -175,6 +176,31 @@ export async function rememberKnowledge(
 ): Promise<string | null> {
   const owner = args.scope === "privado" ? args.userId : (args.accountId ?? null);
   const orgId = args.orgId ?? null;
+
+  // Cerebro (18-dic-2026): lo que guarda el asistente entra a la Bandeja como
+  // propuesta. Lo revisa la IA de noche (Medio y Pro) o la persona a mano; lo
+  // que pidió el dueño se aplica esa misma noche. Nada sensible entra.
+  if (owner && args.accountId) {
+    if (detectarSensible(`${args.title}\n${args.content}`)) return null;
+    const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+    const { data: fila, error: filaErr } = await admin.from("ferova_brain_bandeja").insert({
+      owner_user_id: owner,
+      org_id: orgId,
+      account_id: args.accountId,
+      titulo: args.title,
+      contenido: args.content,
+      seccion: seccionPorDefecto({ tipo: args.tipo, area: args.area }),
+      fuente: `Conversación con el asistente · ${hoy}`,
+      origen: "asistente",
+      es_del_dueno: args.scope === "privado" || args.userId === args.accountId,
+      created_by: args.userId,
+    }).select("id").single();
+    if (filaErr || !fila) {
+      console.error("[brain] bandeja insert error", filaErr);
+      return null;
+    }
+    return fila.id as string;
+  }
 
   // Si la empresa comparte por defecto, lo que se escriba en ella sube al
   // holding sin que nadie tenga que acordarse de marcarlo.

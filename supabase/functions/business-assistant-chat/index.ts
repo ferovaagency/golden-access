@@ -336,10 +336,10 @@ ${context}`,
             const id = await // Con accountId, "global" es del negocio activo (antes caía sin dueño: en el
             // cerebro interno de Ferova, invisible para un cliente en su Memoria).
             rememberKnowledge(admin, { title, content, scope: finalScope, userId, orgId, tipo, area, accountId }, apiKey);
-            if (id) registrarAccion("guardar_en_memoria", "ferova_knowledge", `El asistente guardó en memoria (${finalScope}) "${title}" — queda Por revisar.`, { title, scope: finalScope });
-            // Sistema documental: lo guardado por la IA entra "Por revisar" y no
-            // se usa para responder hasta que la persona lo apruebe en Memoria.
-            return id ? { ok: true, alcance: finalScope, estado: "Por revisar", nota: "Quedó en la bandeja Por revisar de la Memoria; se usará para responder cuando lo apruebes." } : { ok: false, message: "No se pudo guardar en la memoria." };
+            if (id) registrarAccion("guardar_en_memoria", "ferova_knowledge", `El asistente propuso a la Bandeja de la Memoria (${finalScope}) "${title}".`, { title, scope: finalScope });
+            // Cerebro: lo guardado por la IA entra a la Bandeja y no se usa para
+            // responder hasta que se aplique (revisión de la noche o a mano).
+            return id ? { ok: true, alcance: finalScope, estado: "En la Bandeja", nota: "Quedó en la Bandeja de la Memoria. En Medio y Pro la revisión de esta noche la aplica; en Gratis se aplica a mano desde la Bandeja. No guardes datos sensibles." } : { ok: false, message: "No se pudo guardar en la memoria (puede traer un dato sensible, que el cerebro no guarda)." };
           },
         }),
         crear_tarea: tool({
