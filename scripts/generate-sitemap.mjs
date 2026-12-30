@@ -26,6 +26,7 @@ const STATIC_ROUTES = [
   "/precios",
   "/contratar",
   "/profesionales",
+  "/formato-cuenta-de-cobro",
   "/blog",
   "/privacidad",
   "/terminos",
