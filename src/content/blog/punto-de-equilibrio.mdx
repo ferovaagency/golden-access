@@ -1,17 +1,19 @@
 import { BreakEvenCalculator } from '../../blog/components/BreakEvenCalculator';
+import { BreakEvenChart } from '../../blog/components/BreakEvenChart';
 
 export const meta = {
   title: 'Punto de equilibrio: fórmula, ejemplo y calculadora',
   slug: 'punto-de-equilibrio',
-  description: 'Cuánto tienes que vender antes de empezar a ganar dinero de verdad. Fórmula, ejemplo paso a paso y una calculadora para tu propio negocio.',
+  description: 'Qué es el punto de equilibrio y cómo se calcula: fórmula en unidades y en pesos, gráfico, ejemplo paso a paso, caso de un freelancer y calculadora.',
   publishedAt: '2026-07-03',
+  updatedAt: '2026-12-30',
   authorSlug: 'equipo-ferova',
   category: 'rentabilidad',
   tags: ['punto de equilibrio', 'rentabilidad', 'costos fijos'],
   relatedSlugs: ['costo-hora-freelancer', 'flujo-de-caja-servicios', 'cliente-rentable'],
   cta: { label: '¿Quieres ver tu punto de equilibrio actualizado automáticamente?', href: '/app' },
   status: 'published',
-  readingMinutes: 7,
+  readingMinutes: 9,
 };
 
 Vender más no siempre significa ganar más. Si no sabes exactamente cuánto necesitas vender antes de que cada peso adicional empiece a ser utilidad real, estás operando a ciegas. El punto de equilibrio es ese número: la línea que separa "estoy financiando mis costos" de "estoy ganando dinero".
@@ -20,24 +22,59 @@ Vender más no siempre significa ganar más. Si no sabes exactamente cuánto nec
 
 Es el nivel de ventas en el que tus ingresos cubren exactamente tus costos fijos y variables — ni pierdes ni ganas. Todo lo que vendas por encima de ese punto es, en gran parte, utilidad.
 
+Se puede expresar de dos maneras: en **unidades** (cuántos proyectos, productos u horas necesitas vender) o en **pesos** (cuánto tienes que facturar al mes). Las dos dicen lo mismo; usa la que te resulte más útil para decidir.
+
 ## La fórmula
+
+Antes de calcular nada, separa tus costos en dos grupos. Los **costos fijos** no cambian aunque vendas más o menos (arriendo, sueldos base, software). Los **costos variables** suben con cada venta (subcontratistas, comisiones, materiales). El **margen de contribución** es lo que le queda a cada venta después de cubrir su propio costo variable: precio de venta menos costo variable por unidad.
+
+### Fórmula del punto de equilibrio en unidades
 
 ```
 Punto de equilibrio (unidades) = Costos fijos / (Precio de venta - Costo variable por unidad)
 ```
 
-El denominador se llama **margen de contribución**: cuánto le queda a cada venta después de cubrir su propio costo variable, antes de tocar los costos fijos.
+El denominador es el margen de contribución. Responde a la pregunta "¿cuántas ventas necesito para pagar mis costos fijos?".
+
+### Fórmula del punto de equilibrio en pesos
+
+```
+Punto de equilibrio (pesos) = Costos fijos / (1 - Costo variable por unidad / Precio de venta)
+```
+
+Aquí el denominador es el margen de contribución expresado como porcentaje del precio. Responde a "¿cuánto tengo que facturar al mes para no perder?". Es la más práctica cuando vendes muchos productos o servicios con precios distintos, porque no necesitas una sola "unidad".
 
 ## Ejemplo paso a paso
 
 Una consultora tiene costos fijos de $ 4.000.000 al mes (oficina, sueldos base, software). Cada proyecto se vende en $ 120.000 y tiene un costo variable (subcontratistas, comisiones) de $ 30.000.
 
 - Margen de contribución: 120.000 − 30.000 = $ 90.000
-- Punto de equilibrio: 4.000.000 / 90.000 = **44,4 → 45 proyectos al mes**
+- Punto de equilibrio en unidades: 4.000.000 / 90.000 = **44,4 → 45 proyectos al mes**
+- Punto de equilibrio en pesos: 4.000.000 / (1 − 30.000 / 120.000) = 4.000.000 / 0,75 = **$ 5.333.333 al mes**
 
 Antes del proyecto 45, la consultora está pagando sus costos fijos. Desde el 45 en adelante, cada proyecto adicional aporta $ 90.000 de utilidad real.
 
+¿Por qué la fórmula en pesos da $ 5.333.333 y la calculadora de abajo muestra $ 5.400.000? No es un error: la fórmula en pesos usa el resultado exacto (44,4 proyectos), mientras que la calculadora redondea hacia arriba a 45 proyectos completos, porque no puedes vender 0,4 de un proyecto (45 × $ 120.000 = $ 5.400.000).
+
+## Gráfico del punto de equilibrio
+
+El gráfico muestra lo mismo en una imagen: la línea verde son tus ingresos, la naranja tus costos totales (costos fijos más costos variables) y el punto negro es donde se cruzan. A la izquierda del cruce estás en pérdida; a la derecha, en ganancia.
+
+<BreakEvenChart />
+
 <BreakEvenCalculator />
+
+## Ejemplo para un freelancer que cobra por hora
+
+Si trabajas por tu cuenta, tu "unidad" es la hora facturada. Supón estos números:
+
+- Costos fijos al mes: $ 2.000.000 (coworking, software, seguridad social, equipo)
+- Tarifa: $ 60.000 por hora
+- Costo variable por hora: $ 6.000 (comisiones de plataformas y herramientas por proyecto)
+
+El margen de contribución es 60.000 − 6.000 = $ 54.000 por hora. En unidades: 2.000.000 / 54.000 = 37,04, es decir, **38 horas facturadas al mes** para cubrir tus costos. En pesos: 2.000.000 / (1 − 6.000 / 60.000) = **$ 2.222.222 al mes**.
+
+Ese número depende de tu tarifa. Antes de fijar el precio, calcula cuánto vale realmente tu hora con la guía [cómo calcular tu costo hora como freelancer](/blog/costo-hora-freelancer).
 
 ## Errores comunes al calcularlo
 
@@ -48,3 +85,23 @@ Antes del proyecto 45, la consultora está pagando sus costos fijos. Desde el 45
 ## Qué hacer con este número
 
 Conocer tu punto de equilibrio cambia cómo tomas decisiones: cuántos clientes necesitas mínimo, si un descuento es sostenible, y cuánto margen real tienes antes de aceptar un proyecto más barato solo por llenar la agenda.
+
+Si quieres que el cálculo se mantenga solo con tus ingresos y costos reales, puedes [crear tu cuenta en Ferova One](/app) y ver tu punto de equilibrio actualizado sin hojas de cálculo.
+
+## Preguntas frecuentes
+
+### ¿Qué es el punto de equilibrio?
+
+Es el nivel de ventas en el que tus ingresos igualan tus costos totales: no hay pérdida ni ganancia. Por encima de ese nivel empiezas a tener utilidad.
+
+### ¿Cómo se calcula el punto de equilibrio?
+
+Divide tus costos fijos entre el margen de contribución (precio de venta menos costo variable por unidad). El resultado son las unidades que necesitas vender. Si prefieres pesos, divide los costos fijos entre (1 − costo variable / precio).
+
+### ¿Qué pasa si vendo por debajo del punto de equilibrio?
+
+Tus ingresos no alcanzan a cubrir los costos fijos y pierdes dinero cada mes. Las salidas son subir precios, bajar costos o vender más; el gráfico te muestra cuánto te falta para llegar al cruce.
+
+### ¿Cada cuánto debo recalcular el punto de equilibrio?
+
+Una vez al mes, y siempre que cambie un costo fijo, un precio o tu costo variable. Un número de hace un año suele estar desactualizado.
