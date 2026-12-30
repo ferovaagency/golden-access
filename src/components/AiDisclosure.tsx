@@ -6,13 +6,13 @@ type AiDisclosureVariant = 'inline' | 'banner' | 'report';
 
 const TEXTS_EN: Record<AiDisclosureVariant, string> = {
   inline: 'Automated response; it may use artificial intelligence when available. Verify the figures before deciding.',
-  banner: 'You are using an automated assistant that analyzes the data recorded in Ferova One and may use artificial intelligence when available. Always verify the figures. It does not replace accounting, tax or legal advice.',
+  banner: 'I am an artificial intelligence (AI) and I can make mistakes. You are using an automated assistant that analyzes the data recorded in Ferova One and may use artificial intelligence when available. Always verify the figures. It does not replace accounting, tax or legal advice.',
   report: 'Document generated automatically from the recorded data; it may use artificial intelligence when available. It is a simulation, not a certified projection or financial advice.',
 };
 
 const TEXTS: Record<AiDisclosureVariant, string> = {
   inline: 'Respuesta automatizada; puede usar inteligencia artificial cuando esté disponible. Verifica las cifras antes de decidir.',
-  banner: 'Estás usando un asistente automatizado que analiza los datos registrados en Ferova One y puede usar inteligencia artificial cuando esté disponible. Verifica siempre las cifras. No sustituye asesoría contable, tributaria ni legal.',
+  banner: 'Soy una inteligencia artificial (IA) y puedo equivocarme. Estás usando un asistente automatizado que analiza los datos registrados en Ferova One y puede usar inteligencia artificial cuando esté disponible. Verifica siempre las cifras. No sustituye asesoría contable, tributaria ni legal.',
   report: 'Documento generado automáticamente a partir de los datos registrados; puede usar inteligencia artificial cuando esté disponible. Es una simulación, no una proyección certificada ni asesoría financiera.',
 };
 
