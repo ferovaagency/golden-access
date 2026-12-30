@@ -61,7 +61,7 @@ export default function BlogPostPage() {
   return (
     <div className="min-h-screen bg-[var(--ferova-canvas)] text-[#1f1b16] font-sans">
       <SeoHead
-        title={post.meta.title}
+        title={post.meta.seoTitle ?? post.meta.title}
         description={post.meta.description}
         path={`/blog/${post.meta.slug}`}
         ogImage={post.meta.featuredImage}

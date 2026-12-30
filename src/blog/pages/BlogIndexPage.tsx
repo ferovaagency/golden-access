@@ -26,7 +26,7 @@ export default function BlogIndexPage() {
   return (
     <div className="min-h-screen bg-[var(--ferova-canvas)] text-[#1f1b16] font-sans">
       <SeoHead
-        title="Blog"
+        title={tr("Blog para freelancers y consultores", "Blog for freelancers and consultants")}
         description={tr("Guías prácticas de finanzas, ventas, operación y productividad para pequeñas empresas y freelancers en Colombia.", "Practical guides on finance, sales, operations and productivity for small businesses and freelancers in Colombia.")}
         path="/blog"
         jsonLd={collectionPageSchema({ name: tr("Blog de Ferova One", "Ferova One Blog"), description: tr("Biblioteca de decisiones para small business.", "A decision library for small businesses."), path: '/blog' })}

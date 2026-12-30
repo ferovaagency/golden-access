@@ -4,6 +4,8 @@ export type PostStatus = 'draft' | 'review' | 'published' | 'archived';
 
 export interface PostMeta {
   title: string;
+  /** Title corto para <title>/og:title (sin " | Ferova One") cuando `title` pasa de 60 caracteres con el sufijo. El H1 sigue usando `title`. */
+  seoTitle?: string;
   slug: string;
   description: string;
   publishedAt: string;
