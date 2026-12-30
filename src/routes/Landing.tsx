@@ -428,7 +428,7 @@ export default function Landing() {
                 {tr("oportunidades.", "opportunities.")}
               </h3>
               <p>
-                {tr("Clientes, objetivos, entregables y seguimiento comercial juntos. El CRM se activa a partir del plan Intermedio.", "Clients, goals, deliverables and sales follow-up together. The CRM comes with the Pro plan.")}
+                {tr("Clientes, objetivos, entregables y seguimiento comercial juntos. El CRM se activa con el plan Pro.", "Clients, goals, deliverables and sales follow-up together. The CRM comes with the Pro plan.")}
               </p>
               <div className="fo-client-example">
                 <span className="fo-client-avatar">N</span>
